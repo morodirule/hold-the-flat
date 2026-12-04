@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://cgfksn05tyam"]
+
+[ext_resource type="PackedScene" uid="uid://dvdc131ffvnja" path="res://assets/models/mieszkanie.glb" id="1_gfkyi"]
+
+[node name="mieszkanie" unique_id=88862925 instance=ExtResource("1_gfkyi")]

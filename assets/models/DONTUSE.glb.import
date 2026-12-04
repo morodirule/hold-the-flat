@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dnijwo7287byi"
-path="res://.godot/imported/pROTOTYP MIESZKANIA.glb-f97bd0483d8ec9bb021e2344a1871040.scn"
+path="res://.godot/imported/DONTUSE.glb-b70c2d57f220785db8918b7ff36fc405.scn"
 
 [deps]
 
-source_file="res://assets/models/pROTOTYP MIESZKANIA.glb"
-dest_files=["res://.godot/imported/pROTOTYP MIESZKANIA.glb-f97bd0483d8ec9bb021e2344a1871040.scn"]
+source_file="res://assets/models/DONTUSE.glb"
+dest_files=["res://.godot/imported/DONTUSE.glb-b70c2d57f220785db8918b7ff36fc405.scn"]
 
 [params]
 
