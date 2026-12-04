@@ -89,6 +89,7 @@ func _build_ui() -> void:
 	id_row.add_child(id_hint)
 
 	var split := HSplitContainer.new()
+	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(split)
 

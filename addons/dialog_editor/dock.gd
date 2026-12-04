@@ -43,6 +43,9 @@ func _open_editor() -> void:
 		_window.min_size = Vector2i(900, 600)
 		_window.close_requested.connect(_on_window_close)
 		_panel = DialogEditorPanel.new()
+		# Window NIE jest kontenerem: bez FULL_RECT panel zostaje w rozmiarze
+		# minimalnym w lewym górnym rogu (puste szare tło, ściśnięty graf).
+		_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_window.add_child(_panel)
 		add_child(_window)
 	_window.popup_centered()
