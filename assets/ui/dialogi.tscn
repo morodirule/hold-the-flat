@@ -1,20 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://ckmu35ng23b05"]
 
-[ext_resource type="Script" path="res://assets/scripts/dialog_ui.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/okno dialogowe.png" id="2_okno"]
-[ext_resource type="Texture2D" path="res://assets/ui/przewin dialog.png" id="3_arrow"]
-[ext_resource type="FontFile" path="res://assets/fonts/Video.otf" id="4_video"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
-content_margin_left = 40.0
-content_margin_top = 30.0
-content_margin_right = 40.0
-content_margin_bottom = 28.0
-texture = ExtResource("2_okno")
-texture_margin_left = 28.0
-texture_margin_top = 28.0
-texture_margin_right = 28.0
-texture_margin_bottom = 28.0
+[ext_resource type="Script" uid="uid://d15w4o6dll21w" path="res://assets/scripts/dialog_ui.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cl6smeught8wp" path="res://assets/ui/okno dialogowe.png" id="2_okno"]
+[ext_resource type="Texture2D" uid="uid://bo0ko5tmj4hvj" path="res://assets/ui/przewin dialog.png" id="3_arrow"]
+[ext_resource type="FontFile" uid="uid://dy4tv4ymiaaif" path="res://assets/fonts/Video.otf" id="4_video"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 28.0
@@ -57,8 +46,8 @@ Button/colors/font_color = Color(0.13, 0.1, 0.06, 1)
 Button/colors/font_focus_color = Color(0.13, 0.1, 0.06, 1)
 Button/colors/font_hover_color = Color(0.04, 0.03, 0.02, 1)
 Button/colors/font_pressed_color = Color(0.02, 0.01, 0, 1)
-Button/fonts/font = ExtResource("4_video")
 Button/font_sizes/font_size = 22
+Button/fonts/font = ExtResource("4_video")
 Button/styles/disabled = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/focus = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -68,7 +57,18 @@ Label/fonts/font = ExtResource("4_video")
 RichTextLabel/fonts/bold_font = ExtResource("4_video")
 RichTextLabel/fonts/normal_font = ExtResource("4_video")
 
-[node name="Dialogi" type="Control"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
+content_margin_left = 40.0
+content_margin_top = 30.0
+content_margin_right = 40.0
+content_margin_bottom = 28.0
+texture = ExtResource("2_okno")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
+
+[node name="Dialogi" type="Control" unique_id=1396088814]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -78,97 +78,93 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="DialogLayer" type="CanvasLayer" parent="."]
+[node name="DialogLayer" type="CanvasLayer" parent="." unique_id=826868805]
 layer = 10
 
-[node name="PromptLabel" type="Label" parent="DialogLayer"]
-visible = false
-anchor_left = 0.0
-anchor_right = 1.0
+[node name="PromptLabel" type="Label" parent="DialogLayer" unique_id=1221925816]
+anchors_preset = 12
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_right = 0.0
 offset_top = -150.0
 offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("4_video")
-theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4_video")
+theme_override_font_sizes/font_size = 22
 text = "[E] Rozmawiaj"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DialogBox" type="PanelContainer" parent="DialogLayer"]
-visible = false
-anchor_left = 0.0
-anchor_right = 1.0
+[node name="DialogBox" type="PanelContainer" parent="DialogLayer" unique_id=405661200]
+anchors_preset = 12
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 60.0
-offset_right = -60.0
 offset_top = -320.0
+offset_right = -60.0
 offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 0
 theme = SubResource("Theme_dialog")
 theme_override_styles/panel = SubResource("StyleBoxTexture_frame")
 
-[node name="VBox" type="VBoxContainer" parent="DialogLayer/DialogBox"]
+[node name="VBox" type="VBoxContainer" parent="DialogLayer/DialogBox" unique_id=1328776397]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="SpeakerLabel" type="Label" parent="DialogLayer/DialogBox/VBox"]
+[node name="SpeakerLabel" type="Label" parent="DialogLayer/DialogBox/VBox" unique_id=1094238209]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.13, 0.04, 1)
 theme_override_fonts/font = ExtResource("4_video")
 theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.36, 0.13, 0.04, 1)
 text = "Speaker"
 
-[node name="TextLabel" type="RichTextLabel" parent="DialogLayer/DialogBox/VBox"]
+[node name="TextLabel" type="RichTextLabel" parent="DialogLayer/DialogBox/VBox" unique_id=942404481]
 custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-bbcode_enabled = true
-scroll_active = false
 theme_override_colors/default_color = Color(0.12, 0.1, 0.07, 1)
-theme_override_fonts/bold_font = ExtResource("4_video")
 theme_override_fonts/normal_font = ExtResource("4_video")
+theme_override_fonts/bold_font = ExtResource("4_video")
 theme_override_font_sizes/normal_font_size = 22
 theme_override_font_sizes/bold_font_size = 22
+bbcode_enabled = true
 text = "Text"
 fit_content = true
+scroll_active = false
 
-[node name="ChoicesBox" type="VBoxContainer" parent="DialogLayer/DialogBox/VBox"]
-visible = false
+[node name="ChoicesBox" type="VBoxContainer" parent="DialogLayer/DialogBox/VBox" unique_id=1346116545]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HintLabel" type="Label" parent="DialogLayer/DialogBox/VBox"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("4_video")
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.35, 0.3, 0.25, 1)
-text = "[E / Spacja / klik] — dalej"
-
-[node name="ContinueArrow" type="TextureRect" parent="DialogLayer"]
-visible = false
+[node name="ContinueArrow" type="TextureRect" parent="DialogLayer" unique_id=1347062728]
+anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -112.0
-offset_top = -92.0
-offset_right = -62.0
-offset_bottom = -42.0
+offset_left = -120.0
+offset_top = -99.0
+offset_right = -95.0
+offset_bottom = -74.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("3_arrow")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="HintLabel" type="Label" parent="DialogLayer" unique_id=865094271]
+offset_left = 100.0
+offset_top = 578.0
+offset_right = 1052.0
+offset_bottom = 592.0
+theme_override_colors/font_color = Color(0.18941411, 0.16046664, 0.1273858, 1)
+theme_override_fonts/font = ExtResource("4_video")
+theme_override_font_sizes/font_size = 15
+text = "[E / Spacja / klik] — dalej"
