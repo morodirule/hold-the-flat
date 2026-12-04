@@ -24,7 +24,7 @@ static func validate(data: DialogData) -> Array:
 		var line: Dictionary = data.lines[id]
 
 		var text := str(line.get("text", ""))
-		if text.strip_edges() == "":
+		if text.strip_edges() == "" and not bool(line.get("end", false)):
 			issues.append(_issue("warning", "Linia '%s' nie ma tekstu." % line_id, line_id))
 
 		var is_end := bool(line.get("end", false))
