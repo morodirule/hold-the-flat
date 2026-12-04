@@ -5,5 +5,9 @@
 
 [node name="mieszkanie" unique_id=88862925 instance=ExtResource("1_gfkyi")]
 
-[node name="Player" parent="." index="27" unique_id=1011163129 instance=ExtResource("2_lnbl6")]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." index="0" unique_id=957828287]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Player" parent="." index="28" unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6944418, 0.3970524, 2.7820177)
