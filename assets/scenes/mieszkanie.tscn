@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://dvdc131ffvnja" path="res://assets/models/mieszkanie.glb" id="1_gfkyi"]
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="2_lnbl6"]
+[ext_resource type="PackedScene" path="res://assets/ui/dialogi.tscn" id="3_dialogi"]
+[ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="4_trigger"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_lnbl6"]
 sky_top_color = Color(0.30628395, 0.4169057, 0.7949587, 1)
@@ -32,8 +34,16 @@ shadow_enabled = true
 [node name="Player" parent="." index="29" unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6944418, 0.3970524, 2.7820177)
 
+<<<<<<< HEAD
 [node name="StaticBody3D" type="StaticBody3D" parent="." index="30" unique_id=337245969]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=852528195]
 transform = Transform3D(1.0710914, 0, 0, 0, 0.056027222, 0, 0, 0, 1.0710914, -1.0702386, -0.04002005, 0.024304897)
 shape = SubResource("ConcavePolygonShape3D_lnbl6")
+=======
+[node name="Dialogi" parent="." index="29" unique_id=599657096 instance=ExtResource("3_dialogi")]
+
+[node name="SasiadTrigger" parent="." index="30" unique_id=349923106 instance=ExtResource("4_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 0.5)
+prompt_text = "[E] Porozmawiaj z sąsiadem"
+>>>>>>> b35a032368b4d46360f34e847a885cabbec2029f

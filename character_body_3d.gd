@@ -8,10 +8,14 @@ const JUMP_VELOCITY = 4.5
 @export var min_pitch_deg := -89.0
 @export var max_pitch_deg := 89.0
 
+## Ustawiane przez DialogManager — blokuje ruch i rozglądanie w trakcie dialogu.
+var input_locked: bool = false
+
 @onready var camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
+	add_to_group("player")
 	_capture_mouse()
 
 
@@ -20,6 +24,8 @@ func _capture_mouse() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if input_locked:
+		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		# Normal case: pointer is locked, use relative motion directly.
@@ -45,6 +51,8 @@ func _apply_look(relative: Vector2) -> void:
 
 
 func _process(_delta: float) -> void:
+	if input_locked:
+		return
 	# ESC releases the mouse, ESC again (or click) recaptures.
 	# Polled here instead of _input so it works even if input was consumed elsewhere.
 	if Input.is_action_just_pressed("ui_cancel"):
@@ -62,6 +70,12 @@ func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+
+	if input_locked:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.z = move_toward(velocity.z, 0, SPEED)
+		move_and_slide()
+		return
 
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.

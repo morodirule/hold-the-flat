@@ -1,0 +1,187 @@
+extends Node
+## Autoload: DialogManager
+## Prosty system dialogów liniowych z wyborami, dane z plików JSON.
+##
+## JSON schema:
+## {
+##   "id": "sasiad",
+##   "start": "start",
+##   "lines": {
+##     "start": {"speaker": "Sąsiad", "text": "...", "next": "pytanie", "emit": "opcjonalny_sygnal"},
+##     "pytanie": {"speaker": "...", "text": "...",
+##       "choices": [{"text": "...", "next": "m13", "emit": "opcja_a"}]},
+##     "koniec": {"speaker": "", "text": "", "end": true}
+##   }
+## }
+## Linia kończy dialog gdy ma "end": true albo brak "next" i brak "choices".
+
+signal dialog_started(dialog_id: String)
+signal dialog_finished(dialog_id: String)
+signal line_changed(line_id: String)
+signal signal_requested(signal_name: String, dialog_id: String, line_id: String)
+
+var is_active: bool = false
+
+var _dialog_id: String = ""
+var _lines: Dictionary = {}
+var _current_line_id: String = ""
+var _current_choices: Array = []
+
+var ui: Control = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func register_ui(dialog_ui: Control) -> void:
+	ui = dialog_ui
+
+
+func set_prompt(text: String) -> void:
+	if is_active:
+		return
+	if is_instance_valid(ui) and ui.has_method("show_prompt"):
+		ui.call("show_prompt", text)
+
+
+func clear_prompt() -> void:
+	if is_instance_valid(ui) and ui.has_method("hide_prompt"):
+		ui.call("hide_prompt")
+
+
+func start_dialog(json_path: String) -> bool:
+	if is_active:
+		return false
+	if not FileAccess.file_exists(json_path):
+		push_error("[DialogManager] Brak pliku dialogu: %s" % json_path)
+		return false
+
+	var file := FileAccess.open(json_path, FileAccess.READ)
+	if file == null:
+		push_error("[DialogManager] Nie można otworzyć: %s" % json_path)
+		return false
+
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("[DialogManager] Zły format JSON: %s" % json_path)
+		return false
+
+	var data: Dictionary = parsed
+	if not data.has("lines") or not data.has("start"):
+		push_error("[DialogManager] JSON musi mieć pola 'start' i 'lines': %s" % json_path)
+		return false
+
+	_lines = data["lines"]
+	_dialog_id = str(data.get("id", json_path.get_file().get_basename()))
+	var start_id := str(data["start"])
+	if not _lines.has(start_id):
+		push_error("[DialogManager] Brak linii startowej '%s' w %s" % [start_id, json_path])
+		_lines = {}
+		return false
+
+	is_active = true
+	clear_prompt()
+	_set_player_locked(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	dialog_started.emit(_dialog_id)
+	_show_line(start_id)
+	return true
+
+
+func advance() -> void:
+	if not is_active:
+		return
+	# Jeśli UI jeszcze pisze na maszynie — dokończ zamiast przechodzić dalej.
+	if is_instance_valid(ui) and ui.has_method("is_typing") and bool(ui.call("is_typing")):
+		if ui.has_method("complete_line"):
+			ui.call("complete_line")
+		return
+	# Gdy są wybory, advance nic nie robi (gracz musi kliknąć).
+	if not _current_choices.is_empty():
+		return
+	var line: Dictionary = _lines.get(_current_line_id, {})
+	if line.get("end", false):
+		finish_dialog()
+		return
+	var next_id := str(line.get("next", ""))
+	if next_id == "" or not _lines.has(next_id):
+		finish_dialog()
+		return
+	_show_line(next_id)
+
+
+func choose(index: int) -> void:
+	if not is_active:
+		return
+	if index < 0 or index >= _current_choices.size():
+		return
+	var choice: Dictionary = _current_choices[index]
+	var emit_name := str(choice.get("emit", choice.get("signal", "")))
+	if emit_name != "":
+		signal_requested.emit(emit_name, _dialog_id, _current_line_id)
+	var next_id := str(choice.get("next", ""))
+	if next_id == "" or not _lines.has(next_id):
+		finish_dialog()
+		return
+	_show_line(next_id)
+
+
+func finish_dialog() -> void:
+	if not is_active:
+		return
+	var finished_id := _dialog_id
+	is_active = false
+	_dialog_id = ""
+	_lines = {}
+	_current_line_id = ""
+	_current_choices = []
+	if is_instance_valid(ui) and ui.has_method("hide_dialog"):
+		ui.call("hide_dialog")
+	_set_player_locked(false)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	dialog_finished.emit(finished_id)
+
+
+func _show_line(line_id: String) -> void:
+	_current_line_id = line_id
+	var line: Dictionary = _lines.get(line_id, {})
+	_current_choices = []
+	var raw_choices: Array = line.get("choices", [])
+	for c in raw_choices:
+		if typeof(c) == TYPE_DICTIONARY:
+			_current_choices.append(c)
+
+	var emit_name := str(line.get("emit", line.get("signal", "")))
+	if emit_name != "":
+		signal_requested.emit(emit_name, _dialog_id, line_id)
+
+	if is_instance_valid(ui) and ui.has_method("show_line"):
+		ui.call(
+			"show_line",
+			str(line.get("speaker", "")),
+			str(line.get("text", "")),
+			_current_choices
+		)
+	line_changed.emit(line_id)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_active:
+		return
+	# E (context) / Space / Enter przesuwa dialog. Klik myszy obsługuje UI.
+	if event.is_action_pressed("context") or event.is_action_pressed("ui_accept"):
+		advance()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		var k := (event as InputEventKey).keycode
+		if k >= KEY_1 and k <= KEY_4:
+			choose(int(k - KEY_1))
+			get_viewport().set_input_as_handled()
+
+
+func _set_player_locked(locked: bool) -> void:
+	var players := get_tree().get_nodes_in_group("player")
+	for p in players:
+		if "input_locked" in p:
+			p.set("input_locked", locked)

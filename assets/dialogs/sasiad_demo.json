@@ -1,0 +1,40 @@
+{
+  "id": "sasiad_demo",
+  "start": "start",
+  "lines": {
+	"start": {
+	  "speaker": "Sąsiad",
+	  "text": "Nie powinieneś tu być po zmroku. Słyszysz to? Klatka znowu oddycha.",
+	  "next": "pytanie"
+	},
+	"pytanie": {
+	  "speaker": "Sąsiad",
+	  "text": "Czego w ogóle szukasz w tym mieszkaniu?",
+	  "choices": [
+		{ "text": "Szukam mieszkania 13.", "next": "m13", "emit": "wybrano_m13" },
+		{ "text": "Nic. Tylko przechodziłem.", "next": "przechodzil", "emit": "wybrano_nic" }
+	  ]
+	},
+	"m13": {
+	  "speaker": "Sąsiad",
+	  "text": "Trzynastka? Na twoim miejscu bym nie pukał. Ostatni, co pukał, już nie schodził po schodach.",
+	  "next": "ostrzezenie"
+	},
+	"przechodzil": {
+	  "speaker": "Sąsiad",
+	  "text": "Nikt tu tylko nie przechodzi. Klatka sama wybiera, kogo zatrzymać.",
+	  "next": "ostrzezenie"
+	},
+	"ostrzezenie": {
+	  "speaker": "Sąsiad",
+	  "text": "Jeśli drzwi się same otworzą... nie wchodź od razu. Policz do trzech.",
+	  "next": "koniec",
+	  "emit": "ostrzezenie_uslyszane"
+	},
+	"koniec": {
+	  "speaker": "",
+	  "text": "",
+	  "end": true
+	}
+  }
+}
