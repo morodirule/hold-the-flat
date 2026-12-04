@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://mgp02mkor0at"]
 
-[ext_resource type="Script" uid="uid://82l1c27xikiy" path="res://character_body_3d.gd" id="1_a202f"]
+[ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="1_a202f"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_a202f"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -16,12 +16,6 @@ glow_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivmmi"]
 albedo_color = Color(0.21284965, 0.07707534, 0.0044026882, 1)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_y8y3b"]
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g6qjd"]
-radius = 0.54785156
-height = 2.1101074
 
 [node name="Node3D" type="Node3D" unique_id=1414711053]
 
@@ -75,17 +69,5 @@ flip_faces = true
 size = Vector3(0.19112492, 2.6021843, 2.3765936)
 material = SubResource("StandardMaterial3D_ivmmi")
 
-[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=1268205330]
-script = ExtResource("1_a202f")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterBody3D" unique_id=2033204870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23186564, 0)
-mesh = SubResource("CapsuleMesh_y8y3b")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=268563892]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02355957, 0)
-shape = SubResource("CapsuleShape3D_g6qjd")
-
-[node name="Camera3D" type="Camera3D" parent="CharacterBody3D" unique_id=442287506]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98215854, 0)
-current = true
+[node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_a202f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.083879, -0.3984778, -0.6974418)
