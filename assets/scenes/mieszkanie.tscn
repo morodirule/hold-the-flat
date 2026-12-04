@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="4_trigger"]
 [ext_resource type="PackedScene" uid="uid://daqtkhkf8bvmt" path="res://assets/modules/drzwi_kol.tscn" id="5_4e2d2"]
 [ext_resource type="PackedScene" uid="uid://b02lomehfdqa4" path="res://assets/modules/drzwi_exit.tscn" id="6_sfrkn"]
+[ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="7_fade"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4e2d2"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -459,3 +460,5 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.5
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.5357734, 0.6625514, -0.04222536)
 dialog_json_path = "res://assets/dialogs/DoorToStairs.json"
 prompt_text = "[E] Wyjdź na klatkę"
+
+[node name="FadeIn" parent="." index="37" unique_id=1789318292 instance=ExtResource("7_fade")]

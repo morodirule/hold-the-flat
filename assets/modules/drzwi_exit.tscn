@@ -5,7 +5,3 @@
 
 [node name="drzwi" unique_id=598019271 instance=ExtResource("1_tfk4o")]
 script = ExtResource("2_tfk4o")
-
-[node name="Timer" type="Timer" parent="." index="1" unique_id=679585696]
-
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
