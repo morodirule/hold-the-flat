@@ -44,7 +44,7 @@ func _apply_look(relative: Vector2) -> void:
 	camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	# ESC releases the mouse, ESC again (or click) recaptures.
 	# Polled here instead of _input so it works even if input was consumed elsewhere.
 	if Input.is_action_just_pressed("ui_cancel"):
@@ -52,19 +52,6 @@ func _process(delta: float) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
 			_capture_mouse()
-	# Keyboard fallback (Q/E yaw, R/F pitch) so camera moves even without a mouse.
-	var yaw_input := 0.0
-	if Input.is_key_pressed(KEY_Q):
-		yaw_input -= 1.0
-	if Input.is_key_pressed(KEY_E):
-		yaw_input += 1.0
-	var pitch_input := 0.0
-	if Input.is_key_pressed(KEY_R):
-		pitch_input -= 1.0
-	if Input.is_key_pressed(KEY_F):
-		pitch_input += 1.0
-	if yaw_input != 0.0 or pitch_input != 0.0:
-		_apply_look(Vector2(yaw_input, pitch_input) * 900.0 * delta)
 	# Click-to-capture fallback (covers cases where _input missed the click).
 	var left_held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	if left_held and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
