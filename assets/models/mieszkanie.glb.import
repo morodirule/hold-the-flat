@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ctqn0tni0n2vg"
-path="res://.godot/imported/drzwi.glb-9af626f5edc78793778b88c32cba6d08.scn"
+uid="uid://dvdc131ffvnja"
+path="res://.godot/imported/mieszkanie.glb-471c1cd0abb4d5e7ff03fdb8f0baeb8f.scn"
 
 [deps]
 
-source_file="res://assets/drzwi.glb"
-dest_files=["res://.godot/imported/drzwi.glb-9af626f5edc78793778b88c32cba6d08.scn"]
+source_file="res://assets/models/mieszkanie.glb"
+dest_files=["res://.godot/imported/mieszkanie.glb-471c1cd0abb4d5e7ff03fdb8f0baeb8f.scn"]
 
 [params]
 

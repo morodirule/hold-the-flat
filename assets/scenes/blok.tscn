@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ouluyl82vk0q"]
 
-[ext_resource type="PackedScene" uid="uid://dnijwo7287byi" path="res://assets/pROTOTYP MIESZKANIA.glb" id="1_tbr8h"]
+[ext_resource type="PackedScene" uid="uid://dnijwo7287byi" path="res://assets/models/pROTOTYP MIESZKANIA.glb" id="1_tbr8h"]
 [ext_resource type="PackedScene" uid="uid://3wh7qx62jt4p" path="res://assets/scenes/klatka_schodowa.tscn" id="2_7hdka"]
 
 [node name="Blok" type="Node3D" unique_id=1939910511]
