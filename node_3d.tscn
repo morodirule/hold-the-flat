@@ -31,9 +31,29 @@ light_color = Color(0.9360388, 0.64315486, 0.60249645, 1)
 shadow_enabled = true
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=749157417]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0953674, -1.2381452, -1.6624146)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3046494, -1.2381452, -5.152672)
 use_collision = true
-size = Vector3(5.9663696, 0.1430664, 6.485718)
+size = Vector3(9.184952, 0.1430664, 15.479599)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=653931742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7317467, 0.3325945, -5.192711)
+use_collision = true
+size = Vector3(0.33075714, 3.284546, 15.559677)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=1629124847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2000437, 0.3325945, -5.0110703)
+use_collision = true
+size = Vector3(0.33075714, 3.284546, 15.196396)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="." unique_id=1466069573]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2418642, 0.3325945, 2.701166)
+use_collision = true
+size = Vector3(0.33075714, 3.284546, 9.309677)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=166915340]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2418642, 0.3325945, -12.690982)
+use_collision = true
+size = Vector3(0.33075714, 3.284546, 9.309677)
 
 [node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=1268205330]
 script = ExtResource("1_a202f")
