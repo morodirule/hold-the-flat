@@ -142,7 +142,7 @@ scroll_active = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HintSpacer" type="Control" parent="DialogLayer/DialogBox/VBox"]
+[node name="HintSpacer" type="Control" parent="DialogLayer/DialogBox/VBox" unique_id=1287751246]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
@@ -152,7 +152,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.18941411, 0.16046664, 0.1273858, 1)
 theme_override_fonts/font = ExtResource("4_video")
 theme_override_font_sizes/font_size = 15
-text = "[E / Spacja / klik] — dalej"
+text = "[ E / Spacja / klik ] — dalej"
 
 [node name="ContinueArrow" type="TextureRect" parent="DialogLayer" unique_id=1347062728]
 anchors_preset = 3
