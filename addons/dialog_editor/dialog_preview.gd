@@ -23,7 +23,6 @@ var _choice_buttons: Array = []
 
 
 func _ready() -> void:
-	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_ui()
 	visible = false
 
@@ -111,7 +110,9 @@ func _build_ui() -> void:
 	_text.custom_minimum_size = Vector2(0, 80)
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_text.scroll_active = false
+	_text.mouse_filter = Control.MOUSE_FILTER_STOP
 	_text.add_theme_font_size_override("normal_font_size", 15)
+	_text.gui_input.connect(_on_text_gui_input)
 	box.add_child(_text)
 
 	_choices = VBoxContainer.new()
@@ -161,7 +162,7 @@ func _show_line(line_id: String) -> void:
 	elif bool(line.get("end", false)):
 		_hint.text = "Linia końcowa — kliknij «Od nowa», aby powtórzyć."
 	else:
-		_hint.text = "Kliknij «Dalej» lub naciśnij Spację."
+		_hint.text = "Kliknij tekst, aby przejść dalej."
 
 
 func _on_choice_pressed(index: int) -> void:
@@ -208,3 +209,11 @@ func _on_restart_pressed() -> void:
 	if _start_line == "" or not _lines.has(_start_line):
 		return
 	_show_line(_start_line)
+
+
+func _on_text_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			advance()
+			accept_event()

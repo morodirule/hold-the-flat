@@ -32,6 +32,7 @@ var _preview: DialogPreview
 var _file_dialog: FileDialog
 var _file_mode := 0
 var _confirm_new: ConfirmationDialog
+var _help_dialog: AcceptDialog
 var _popup: PopupMenu
 var _popup_pos := Vector2.ZERO
 
@@ -61,6 +62,7 @@ func _build_ui() -> void:
 	toolbar.add_child(VSeparator.new())
 	_add_toolbar_button(toolbar, "Dodaj linię", _on_add_line_pressed)
 	_add_toolbar_button(toolbar, "Testuj ▶", _on_test_pressed)
+	_add_toolbar_button(toolbar, "Pomoc", _on_help_pressed)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -96,6 +98,8 @@ func _build_ui() -> void:
 	_graph.custom_minimum_size = Vector2(480, 360)
 	_graph.show_grid = true
 	_graph.snapping_enabled = false
+	if "minimap_enabled" in _graph:
+		_graph.set("minimap_enabled", false)
 	_graph.connection_request.connect(_on_connection_request)
 	_graph.disconnection_request.connect(_on_disconnection_request)
 	_graph.delete_nodes_request.connect(_on_delete_nodes_request)
@@ -118,7 +122,8 @@ func _build_ui() -> void:
 	_build_details()
 
 	_preview = DialogPreview.new()
-	_preview.custom_minimum_size = Vector2(0, 260)
+	_preview.custom_minimum_size = Vector2(0, 240)
+	_preview.size_flags_vertical = Control.SIZE_FILL
 	_preview.close_requested.connect(_on_preview_close)
 	add_child(_preview)
 
@@ -136,6 +141,20 @@ func _build_ui() -> void:
 	_confirm_new.cancel_button_text = "Anuluj"
 	_confirm_new.confirmed.connect(_do_new_dialog)
 	add_child(_confirm_new)
+
+	_help_dialog = AcceptDialog.new()
+	_help_dialog.title = "Jak używać edytora"
+	_help_dialog.dialog_text = (
+		"1. Węzeł START wskazuje pierwszą linię — przeciągnij od jego kropki do linii.\n"
+		+ "2. \"Dodaj linię\" lub prawy przycisk na grafie tworzy nową linię.\n"
+		+ "3. Połącz linię z następną: przeciągnij od żółtej kropki \"Dalej\" po prawej.\n"
+		+ "4. Każdy wybór gracza ma własną zieloną kropkę — połącz go z docelową linią.\n"
+		+ "5. Zaznacz \"Koniec dialogu\" na ostatniej linii.\n"
+		+ "6. Pole \"Sygnał\" pozwala programiście zareagować w grze (np. otworzyć drzwi).\n"
+		+ "7. \"Testuj ▶\" uruchamia podgląd bez startowania gry.\n"
+		+ "8. \"Zapisz\" tworzy plik JSON w res://assets/dialogs/ — użyj go w DialogTrigger."
+	)
+	add_child(_help_dialog)
 
 	_popup = PopupMenu.new()
 	_popup.add_item("Nowa linia dialogowa", 0)
@@ -343,10 +362,19 @@ func _rebuild_graph(data: DialogData) -> void:
 	_start_node.set_slot(0, false, 0, Color.TRANSPARENT, true, 0, Color(0.4, 1.0, 0.5))
 
 	var index := 0
+	var auto_y := 40.0
 	for id in data.lines.keys():
 		var line_id := str(id)
-		var pos: Vector2 = data.positions.get(line_id, Vector2(340, 40 + index * 240))
-		_create_line_node(line_id, data.lines[id], pos)
+		var pos: Vector2
+		var has_saved_pos := data.positions.has(line_id)
+		if has_saved_pos:
+			pos = data.positions[line_id]
+		else:
+			pos = Vector2(340.0, auto_y)
+		var node := _create_line_node(line_id, data.lines[id], pos)
+		if not has_saved_pos:
+			# Przybliżona wysokość wierszy, żeby nowe pliki nie nachodziły na siebie.
+			auto_y += 300.0 + float(node.get_choice_count()) * 34.0 + 40.0
 		index += 1
 
 	_sync_all_connections()
@@ -742,3 +770,7 @@ func _on_test_pressed() -> void:
 
 func _on_preview_close() -> void:
 	_preview.visible = false
+
+
+func _on_help_pressed() -> void:
+	_help_dialog.popup_centered(Vector2i(620, 320))

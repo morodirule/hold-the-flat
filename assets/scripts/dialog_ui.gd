@@ -1,5 +1,5 @@
 extends Control
-## UI dialogów. Scena: assets/scenes/dialogi.tscn
+## UI dialogów. Scena: assets/ui/dialogi.tscn
 ## Rejestruje się w DialogManager i tylko renderuje — logika w Managerze.
 
 @export var chars_per_second: float = 45.0

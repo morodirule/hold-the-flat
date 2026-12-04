@@ -115,6 +115,58 @@ func _initialize() -> void:
 		else:
 			print("Zapis z panelu OK: %d linii, start=%s" % [reloaded.lines.size(), reloaded.start_line])
 
+	# Symulacja połączenia przez graf.
+	if panel._nodes.has("start"):
+		panel._on_connection_request(StringName("start"), 0, StringName("koniec"), 0)
+		await process_frame
+		var start_node: DialogLineNode = panel._nodes["start"]
+		print("Połączenie start->koniec: next_target=%s" % start_node.next_target)
+		if start_node.next_target != "koniec":
+			failures.append("łączenie przez graf nie ustawiło next_target")
+		panel._on_disconnection_request(StringName("start"), 0, StringName("koniec"), 0)
+		await process_frame
+		if start_node.next_target != "":
+			failures.append("rozłączenie nie wyczyściło next_target")
+		else:
+			print("Rozłączenie OK")
+
+	# Połączenie wyboru i usunięcie wyboru nie może zostawić martwego portu.
+	if pytanie != null:
+		panel._on_connection_request(StringName("pytanie"), 2, StringName("koniec"), 0)
+		await process_frame
+		var has_port2 := false
+		for c in panel._graph.get_connection_list():
+			if str(c["from_node"]) == "pytanie" and int(c["from_port"]) == 2:
+				has_port2 = true
+		if not has_port2:
+			failures.append("nie połączono portu wyboru 3")
+		pytanie._on_remove_choice_pressed(2)
+		await process_frame
+		for c in panel._graph.get_connection_list():
+			if str(c["from_node"]) == "pytanie" and int(c["from_port"]) > 2:
+				failures.append("po usunięciu wyboru został martwy port > 2")
+		print("Po usunięciu wyboru: połączeń=%d" % panel._graph.get_connection_list().size())
+
+	# Edycja przez panel szczegółów.
+	var m13_node: DialogLineNode = panel._nodes.get("m13")
+	if m13_node != null:
+		panel._on_node_selected(m13_node)
+		panel._d_speaker.text = "Sąsiad (zmiana)"
+		panel._on_detail_changed()
+		await process_frame
+		if str(m13_node.get_data().get("speaker", "")) != "Sąsiad (zmiana)":
+			failures.append("edycja w panelu szczegółów nie trafiła do węzła")
+		else:
+			print("Edycja szczegółów OK")
+		# Zaznaczenie "Koniec dialogu" musi wyczyścić połączenie "Dalej".
+		panel._d_end.button_pressed = true
+		panel._on_detail_toggled(true)
+		await process_frame
+		if str(m13_node.get_data().get("next", "")) != "":
+			failures.append("zaznaczenie końca nie wyczyściło next")
+		else:
+			print("Koniec dialogu czyści połączenie OK")
+
 	panel.queue_free()
 	preview.queue_free()
 	await process_frame
