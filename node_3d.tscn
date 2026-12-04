@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://mgp02mkor0at"]
 
 [ext_resource type="Script" uid="uid://82l1c27xikiy" path="res://character_body_3d.gd" id="1_a202f"]
+[ext_resource type="Script" uid="uid://b74aq41vgfphe" path="res://node_3d.gd" id="2_a0tk4"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_a202f"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -14,14 +15,14 @@ background_mode = 2
 sky = SubResource("Sky_noarx")
 glow_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivmmi"]
-albedo_color = Color(0.21284965, 0.07707534, 0.0044026882, 1)
-
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_y8y3b"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g6qjd"]
 radius = 0.54785156
 height = 2.1101074
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y8y3b"]
+albedo_color = Color(0.36412522, 0.18791679, 0.083102755, 1)
 
 [node name="Node3D" type="Node3D" unique_id=1414711053]
 
@@ -34,9 +35,9 @@ light_color = Color(0.9360388, 0.64315486, 0.60249645, 1)
 shadow_enabled = true
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=749157417]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3046494, -1.2381452, -5.152672)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3046494, -1.2381452, -8.534834)
 use_collision = true
-size = Vector3(9.184952, 0.1430664, 15.479599)
+size = Vector3(9.184952, 0.1430664, 22.243923)
 
 [node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=653931742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7317467, 0.3325945, -5.192711)
@@ -68,13 +69,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.1
 use_collision = true
 size = Vector3(0.33075714, 0.5669861, 2.3765936)
 
-[node name="door" type="CSGBox3D" parent="." unique_id=378646778]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.1742487, 0.12137282, -12.694918)
-use_collision = true
-flip_faces = true
-size = Vector3(0.19112492, 2.6021843, 2.3765936)
-material = SubResource("StandardMaterial3D_ivmmi")
-
 [node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=1268205330]
 script = ExtResource("1_a202f")
 
@@ -89,3 +83,11 @@ shape = SubResource("CapsuleShape3D_g6qjd")
 [node name="Camera3D" type="Camera3D" parent="CharacterBody3D" unique_id=442287506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98215854, 0)
 current = true
+
+[node name="Node3D" type="Node3D" parent="." unique_id=1180922599]
+transform = Transform3D(2.4257758, 0, 0, 0, 2.6737592, 0, 0, 0, 0.088820495, -1.2453873, 0, -12.700217)
+script = ExtResource("2_a0tk4")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Node3D" unique_id=234971140]
+use_collision = true
+material = SubResource("StandardMaterial3D_y8y3b")
