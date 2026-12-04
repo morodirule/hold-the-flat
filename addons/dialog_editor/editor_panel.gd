@@ -42,6 +42,7 @@ var _dialog_id := "nowy_dialog"
 
 
 func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_ui()
@@ -96,7 +97,8 @@ func _build_ui() -> void:
 	_graph = GraphEdit.new()
 	_graph.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_graph.custom_minimum_size = Vector2(480, 360)
+	_graph.size_flags_stretch_ratio = 3.0
+	_graph.custom_minimum_size = Vector2(360, 260)
 	_graph.show_grid = true
 	_graph.snapping_enabled = false
 	if "minimap_enabled" in _graph:
@@ -111,7 +113,8 @@ func _build_ui() -> void:
 	split.add_child(_graph)
 
 	var details_scroll := ScrollContainer.new()
-	details_scroll.custom_minimum_size = Vector2(330, 0)
+	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_scroll.custom_minimum_size = Vector2(260, 0)
 	details_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_child(details_scroll)
 
@@ -227,7 +230,11 @@ func _build_details() -> void:
 
 	_issues_list = ItemList.new()
 	_issues_list.custom_minimum_size = Vector2(0, 140)
+	_issues_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_issues_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_issues_list.auto_width = false
+	_issues_list.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_issues_list.max_text_lines = 3
 	_issues_list.select_mode = ItemList.SELECT_SINGLE
 	_details.add_child(_issues_list)
 

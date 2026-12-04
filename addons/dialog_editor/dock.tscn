@@ -3,5 +3,4 @@
 [ext_resource type="Script" path="res://addons/dialog_editor/dock.gd" id="1_dock"]
 
 [node name="DialogEditorDock" type="VBoxContainer"]
-custom_minimum_size = Vector2(240, 0)
 script = ExtResource("1_dock")
