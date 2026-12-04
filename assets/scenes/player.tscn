@@ -25,3 +25,5 @@ transform = Transform3D(0.6171177, 0, 0, 0, 0.6171177, 0, 0, 0, 0.6171177, 0, 0.
 current = true
 
 [node name="RetroNTSC" parent="." unique_id=1086070971 instance=ExtResource("2_s027a")]
+color_levels = 4
+curvature = 0.0
