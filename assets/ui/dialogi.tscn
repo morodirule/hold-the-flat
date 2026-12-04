@@ -1,8 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/dialog_ui.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/okno dialogowe.png" id="2_okno"]
 [ext_resource type="Texture2D" path="res://assets/ui/przewin dialog.png" id="3_arrow"]
+[ext_resource type="FontFile" path="res://assets/fonts/Video.otf" id="4_video"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
 content_margin_left = 40.0
@@ -56,12 +57,16 @@ Button/colors/font_color = Color(0.13, 0.1, 0.06, 1)
 Button/colors/font_focus_color = Color(0.13, 0.1, 0.06, 1)
 Button/colors/font_hover_color = Color(0.04, 0.03, 0.02, 1)
 Button/colors/font_pressed_color = Color(0.02, 0.01, 0, 1)
+Button/fonts/font = ExtResource("4_video")
 Button/font_sizes/font_size = 22
 Button/styles/disabled = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/focus = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+Label/fonts/font = ExtResource("4_video")
+RichTextLabel/fonts/bold_font = ExtResource("4_video")
+RichTextLabel/fonts/normal_font = ExtResource("4_video")
 
 [node name="Dialogi" type="Control"]
 layout_mode = 3
@@ -89,6 +94,7 @@ offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_override_fonts/font = ExtResource("4_video")
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -120,6 +126,7 @@ theme_override_constants/separation = 10
 
 [node name="SpeakerLabel" type="Label" parent="DialogLayer/DialogBox/VBox"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_video")
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36, 0.13, 0.04, 1)
 text = "Speaker"
@@ -130,6 +137,8 @@ layout_mode = 2
 bbcode_enabled = true
 scroll_active = false
 theme_override_colors/default_color = Color(0.12, 0.1, 0.07, 1)
+theme_override_fonts/bold_font = ExtResource("4_video")
+theme_override_fonts/normal_font = ExtResource("4_video")
 theme_override_font_sizes/normal_font_size = 22
 theme_override_font_sizes/bold_font_size = 22
 text = "Text"
@@ -142,6 +151,7 @@ theme_override_constants/separation = 8
 
 [node name="HintLabel" type="Label" parent="DialogLayer/DialogBox/VBox"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_video")
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.35, 0.3, 0.25, 1)
 text = "[E / Spacja / klik] — dalej"
