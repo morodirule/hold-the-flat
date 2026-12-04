@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://mgp02mkor0at"]
+
+[ext_resource type="Script" uid="uid://82l1c27xikiy" path="res://character_body_3d.gd" id="1_a202f"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_a202f"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_noarx"]
+sky_material = SubResource("ProceduralSkyMaterial_a202f")
+
+[sub_resource type="Environment" id="Environment_a0tk4"]
+background_mode = 2
+sky = SubResource("Sky_noarx")
+glow_enabled = true
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_y8y3b"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g6qjd"]
+radius = 0.54785156
+height = 2.1101074
+
+[node name="Node3D" type="Node3D" unique_id=1414711053]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1714828019]
+environment = SubResource("Environment_a0tk4")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1280925305]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_color = Color(0.9360388, 0.64315486, 0.60249645, 1)
+shadow_enabled = true
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=749157417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0953674, -1.2381452, -1.6624146)
+use_collision = true
+size = Vector3(5.9663696, 0.1430664, 6.485718)
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=1268205330]
+script = ExtResource("1_a202f")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterBody3D" unique_id=2033204870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23186564, 0)
+mesh = SubResource("CapsuleMesh_y8y3b")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=268563892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02355957, 0)
+shape = SubResource("CapsuleShape3D_g6qjd")
+
+[node name="Camera3D" type="Camera3D" parent="CharacterBody3D" unique_id=442287506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7212331, -0.33459377)
