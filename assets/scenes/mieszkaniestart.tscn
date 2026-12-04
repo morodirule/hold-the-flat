@@ -5,4 +5,4 @@
 [node name="Mieszkaniestart" type="Node3D" unique_id=9381295]
 
 [node name="pROTOTYP MIESZKANIA" parent="." unique_id=993469119 instance=ExtResource("1_va68q")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3626728, 0, -8.676996)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.626367, 0.8890176, -8.676996)
