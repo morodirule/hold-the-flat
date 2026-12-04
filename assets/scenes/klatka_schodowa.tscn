@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://3wh7qx62jt4p"]
+
+[node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=2020340218]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="CSGCombiner3D" unique_id=692936106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -0.22507739, -8.601754)
+size = Vector3(5.006439, 0.3701172, 9.586273)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1751575885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.80517, 0.896296, -8.479586)
+size = Vector3(1.1907196, 14.580902, 9.586273)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1014661078]
+transform = Transform3D(0.39149755, 0, 0, 0, 1.0133895, 0.2526159, 0, -0.58508074, 0.43754357, -13.897876, -1.4632608, -8.941185)
+size = Vector3(7.4751816, 0.3701172, 9.586273)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="CSGCombiner3D" unique_id=524184835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78706, -0.25028092, -5.3799734)
+size = Vector3(6.656334, 0.3701172, 3.1314201)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="CSGCombiner3D" unique_id=71732680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78706, -2.6550877, -11.917427)
+size = Vector3(6.656334, 0.3701172, 3.0685043)
+
+[node name="CSGBox3D6" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1925196565]
+transform = Transform3D(-0.39149755, 5.1149378e-08, -3.8251272e-08, 0, 1.0133895, 0.2526159, 3.4225803e-08, 0.5850807, -0.4375436, -10.985185, -3.9071527, -8.405634)
+size = Vector3(7.4751816, 0.3701172, 9.586273)
+
+[node name="CSGBox3D7" type="CSGBox3D" parent="CSGCombiner3D" unique_id=372461131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78706, -5.1225977, -5.3799734)
+size = Vector3(6.656334, 0.3701172, 3.1314201)
+
+[node name="CSGBox3D8" type="CSGBox3D" parent="CSGCombiner3D" unique_id=266668373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -5.138555, -8.601754)
+size = Vector3(5.006439, 0.3701172, 9.586273)
