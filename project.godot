@@ -15,10 +15,23 @@ run/main_scene="uid://cgfksn05tyam"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+DialogManager="*res://assets/scripts/dialog_manager.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/dialog_editor/plugin.cfg")
+
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor]
+
+version_control/plugin_name="GitPlugin"
+version_control/autoload_on_startup=true
 
 [input]
 

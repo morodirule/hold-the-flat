@@ -18,6 +18,9 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(action_name):
+		var manager := get_node_or_null("/root/DialogManager")
+		if manager != null and bool(manager.get("is_active")):
+			return
 		toggle_door()
 
 func toggle_door() -> void:
