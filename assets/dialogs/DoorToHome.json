@@ -1,0 +1,40 @@
+{
+	"id": "DoorToHome",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz wejść do mieszkania?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia",
+					"emit": "EnterHouse"
+				},
+				{
+					"text": "Nie",
+					"next": "linia"
+				}
+			]
+		},
+		"linia": {
+			"text": "",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				40.0,
+				40.0
+			],
+			"start": [
+				340.0,
+				40.0
+			],
+			"linia": [
+				820.2106323242188,
+				153.99813842773438
+			]
+		}
+	}
+}

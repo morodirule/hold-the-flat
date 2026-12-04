@@ -1,8 +1,33 @@
 [gd_scene format=3 uid="uid://3wh7qx62jt4p"]
 
+[ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="1_8ayim"]
+[ext_resource type="PackedScene" uid="uid://bvkmt8q4hlepx" path="res://assets/modules/drzwi_enter.tscn" id="2_2426m"]
+[ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="3_17i3m"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_2426m"]
+sky_material = SubResource("ProceduralSkyMaterial_8ayim")
+
+[sub_resource type="Environment" id="Environment_17i3m"]
+background_mode = 2
+sky = SubResource("Sky_2426m")
+glow_enabled = true
+
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=308011977]
+environment = SubResource("Environment_17i3m")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=976056622]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 1.3
+shadow_enabled = true
+
 [node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=2020340218]
+use_collision = true
 
 [node name="CSGBox3D" type="CSGBox3D" parent="CSGCombiner3D" unique_id=692936106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -0.22507739, -8.601754)
@@ -35,3 +60,14 @@ size = Vector3(6.656334, 0.3701172, 3.1314201)
 [node name="CSGBox3D8" type="CSGBox3D" parent="CSGCombiner3D" unique_id=266668373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -5.138555, -8.601754)
 size = Vector3(5.006439, 0.3701172, 9.586273)
+
+[node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_8ayim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0083485, 0.5308435, -5.780974)
+
+[node name="drzwi_enter" parent="." unique_id=598019271 instance=ExtResource("2_2426m")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.5156794, -0.50092745, -6.1546235)
+
+[node name="DialogTrigger" parent="drzwi_enter" unique_id=147036144 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.45301247, 0.50092745, -0.30718136)
+dialog_json_path = "res://assets/dialogs/DoorToHome.json"
+prompt_text = "[E] Wejdź do mieszkania"
