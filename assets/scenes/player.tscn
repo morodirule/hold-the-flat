@@ -25,5 +25,8 @@ transform = Transform3D(0.87373, 0, 0, 0, 0.87373, 0, 0, 0, 0.87373, 0, 0.773185
 current = true
 
 [node name="RetroNTSC" parent="." unique_id=1086070971 instance=ExtResource("2_s027a")]
-color_levels = 4
+ntsc = false
+dither_mode = 0
+color_levels = 24
+scanlines = false
 curvature = 0.0

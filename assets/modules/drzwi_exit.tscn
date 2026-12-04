@@ -7,6 +7,5 @@
 script = ExtResource("2_tfk4o")
 
 [node name="Timer" type="Timer" parent="." index="1" unique_id=679585696]
-wait_time = 2.0
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
