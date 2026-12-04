@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var action_name: String = "interact"
+@export var action_name: String = "context"
 @export var open_angle: float = 90.0
 @export var rotation_duration: float = 0.5
 @export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI

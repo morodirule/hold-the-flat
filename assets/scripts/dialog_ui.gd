@@ -6,15 +6,18 @@ extends Control
 
 @onready var _prompt: Label = $DialogLayer/PromptLabel
 @onready var _box: PanelContainer = $DialogLayer/DialogBox
-@onready var _speaker: Label = $DialogLayer/DialogBox/Margin/VBox/SpeakerLabel
-@onready var _text: RichTextLabel = $DialogLayer/DialogBox/Margin/VBox/TextLabel
-@onready var _choices: VBoxContainer = $DialogLayer/DialogBox/Margin/VBox/ChoicesBox
-@onready var _hint: Label = $DialogLayer/DialogBox/Margin/VBox/HintLabel
+@onready var _speaker: Label = $DialogLayer/DialogBox/VBox/SpeakerLabel
+@onready var _text: RichTextLabel = $DialogLayer/DialogBox/VBox/TextLabel
+@onready var _choices: VBoxContainer = $DialogLayer/DialogBox/VBox/ChoicesBox
+@onready var _hint: Label = $DialogLayer/DialogBox/VBox/HintLabel
+@onready var _arrow: TextureRect = $DialogLayer/ContinueArrow
 
 var _manager: Node = null
 var _full_text: String = ""
 var _typing: bool = false
 var _visible_chars: float = 0.0
+var _can_continue: bool = false
+var _blink_time: float = 0.0
 
 
 func _ready() -> void:
@@ -23,12 +26,17 @@ func _ready() -> void:
 		_manager.call("register_ui", self)
 	_box.visible = false
 	_prompt.visible = false
+	_arrow.visible = false
 	mouse_filter = MOUSE_FILTER_IGNORE
 	# Klik LPM w dowolnym miejscu pudełka przesuwa dialog dalej.
 	_box.gui_input.connect(_on_box_gui_input)
 
 
 func _process(delta: float) -> void:
+	# Pulsująca strzałka „dalej” (przewin dialog.png).
+	if _arrow.visible:
+		_blink_time += delta
+		_arrow.modulate.a = 0.55 + 0.45 * sin(_blink_time * 5.0)
 	if not _typing:
 		return
 	_visible_chars += chars_per_second * delta
@@ -44,6 +52,7 @@ func is_typing() -> bool:
 func complete_line() -> void:
 	_typing = false
 	_text.visible_characters = -1
+	_update_arrow()
 
 
 func show_prompt(text: String) -> void:
@@ -78,6 +87,9 @@ func show_line(speaker: String, text: String, choices: Array) -> void:
 		_typing = false
 		_text.visible_characters = -1
 
+	_can_continue = choices.is_empty()
+	_update_arrow()
+
 	if choices.is_empty():
 		_choices.visible = false
 		_hint.visible = true
@@ -102,8 +114,14 @@ func hide_dialog() -> void:
 	_box.visible = false
 	hide_prompt()
 	_typing = false
+	_can_continue = false
+	_arrow.visible = false
 	for child in _choices.get_children():
 		child.queue_free()
+
+
+func _update_arrow() -> void:
+	_arrow.visible = _box.visible and _can_continue and not _typing
 
 
 func _on_choice_pressed(index: int) -> void:

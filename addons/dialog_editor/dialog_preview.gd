@@ -131,8 +131,35 @@ func _build_ui() -> void:
 
 
 func _show_line(line_id: String) -> void:
-	_current_id = line_id
-	var line: Dictionary = _lines.get(line_id, {})
+	# Ciche linie (bez mówcy i tekstu) pomijamy tak samo jak gra —
+	# pokazujemy tylko ewentualny sygnał w logu i idziemy dalej.
+	var target := line_id
+	var visited := {}
+	while true:
+		if not _lines.has(target):
+			_end()
+			return
+		var silent_line: Dictionary = _lines.get(target, {})
+		if not _is_silent(silent_line):
+			break
+		var skip_emit := str(silent_line.get("emit", silent_line.get("signal", "")))
+		if skip_emit != "":
+			_log.text = "→ sygnał: %s" % skip_emit
+		if visited.has(target):
+			_end()
+			return
+		visited[target] = true
+		if bool(silent_line.get("end", false)):
+			_end()
+			return
+		var skip_next := str(silent_line.get("next", ""))
+		if skip_next == "" or not _lines.has(skip_next):
+			_end()
+			return
+		target = skip_next
+
+	_current_id = target
+	var line: Dictionary = _lines.get(target, {})
 	_speaker.text = str(line.get("speaker", ""))
 	_full_text = str(line.get("text", ""))
 	_text.text = _full_text
@@ -191,6 +218,18 @@ func _clear_choices() -> void:
 		if is_instance_valid(btn):
 			btn.queue_free()
 	_choice_buttons.clear()
+
+
+## Cicha linia: brak mówcy, brak tekstu i brak wyborów — nie ma czego pokazać.
+static func _is_silent(line: Dictionary) -> bool:
+	if str(line.get("speaker", "")).strip_edges() != "":
+		return false
+	if str(line.get("text", "")).strip_edges() != "":
+		return false
+	for c in line.get("choices", []):
+		if typeof(c) == TYPE_DICTIONARY:
+			return false
+	return true
 
 
 func _end() -> void:

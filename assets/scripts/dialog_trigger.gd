@@ -8,6 +8,8 @@ signal triggered_signal(signal_name: String, dialog_id: String, line_id: String)
 @export_file("*.json") var dialog_json_path: String = "res://assets/dialogs/sasiad_demo.json"
 @export var prompt_text: String = "[E] Rozmawiaj"
 @export var one_shot: bool = false
+## Akcja z InputMap otwierająca dialog (domyślnie "context", czyli E).
+@export var action_name: String = "context"
 
 var _player_in_range: bool = false
 var _used: bool = false
@@ -31,7 +33,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _manager != null and bool(_manager.get("is_active")):
 		return
-	if event.is_action_pressed("context"):
+	if event.is_action_pressed(action_name):
 		if _manager != null and _manager.has_method("start_dialog"):
 			var ok: bool = bool(_manager.call("start_dialog", dialog_json_path))
 			if ok and one_shot:

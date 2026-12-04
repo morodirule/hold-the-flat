@@ -14,6 +14,9 @@ extends Node
 ##   }
 ## }
 ## Linia kończy dialog gdy ma "end": true albo brak "next" i brak "choices".
+## Linia bez mówcy i bez tekstu jest CICHA: nie otwiera okna dialogowego,
+## tylko wykonuje ewentualny "emit" i przechodzi dalej (albo kończy dialog).
+## Przydatne np. na cichy koniec dialogu albo czystą akcję bez okna.
 
 signal dialog_started(dialog_id: String)
 signal dialog_finished(dialog_id: String)
@@ -144,8 +147,37 @@ func finish_dialog() -> void:
 
 
 func _show_line(line_id: String) -> void:
-	_current_line_id = line_id
-	var line: Dictionary = _lines.get(line_id, {})
+	# Ciche linie (bez mówcy i tekstu) nie renderują okna — wykonują tylko
+	# ewentualny sygnał i przechodzą dalej. Zabezpieczenie przed pętlą.
+	var target := line_id
+	var visited := {}
+	while true:
+		if not _lines.has(target):
+			finish_dialog()
+			return
+		var silent_line: Dictionary = _lines[target]
+		if not _is_silent(silent_line):
+			break
+		var emit_name := str(silent_line.get("emit", silent_line.get("signal", "")))
+		if emit_name != "":
+			signal_requested.emit(emit_name, _dialog_id, target)
+		line_changed.emit(target)
+		if visited.has(target):
+			push_error("[DialogManager] Pętla cichych linii przy '%s' — kończę dialog." % target)
+			finish_dialog()
+			return
+		visited[target] = true
+		if bool(silent_line.get("end", false)):
+			finish_dialog()
+			return
+		var skip_next := str(silent_line.get("next", ""))
+		if skip_next == "" or not _lines.has(skip_next):
+			finish_dialog()
+			return
+		target = skip_next
+
+	_current_line_id = target
+	var line: Dictionary = _lines[target]
 	_current_choices = []
 	var raw_choices: Array = line.get("choices", [])
 	for c in raw_choices:
@@ -154,7 +186,7 @@ func _show_line(line_id: String) -> void:
 
 	var emit_name := str(line.get("emit", line.get("signal", "")))
 	if emit_name != "":
-		signal_requested.emit(emit_name, _dialog_id, line_id)
+		signal_requested.emit(emit_name, _dialog_id, target)
 
 	if is_instance_valid(ui) and ui.has_method("show_line"):
 		ui.call(
@@ -163,7 +195,19 @@ func _show_line(line_id: String) -> void:
 			str(line.get("text", "")),
 			_current_choices
 		)
-	line_changed.emit(line_id)
+	line_changed.emit(target)
+
+
+## Cicha linia: brak mówcy, brak tekstu i brak wyborów — nie ma czego pokazać.
+static func _is_silent(line: Dictionary) -> bool:
+	if str(line.get("speaker", "")).strip_edges() != "":
+		return false
+	if str(line.get("text", "")).strip_edges() != "":
+		return false
+	for c in line.get("choices", []):
+		if typeof(c) == TYPE_DICTIONARY:
+			return false
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:

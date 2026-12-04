@@ -1,6 +1,72 @@
-[gd_scene format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/dialog_ui.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/okno dialogowe.png" id="2_okno"]
+[ext_resource type="Texture2D" path="res://assets/ui/przewin dialog.png" id="3_arrow"]
+[ext_resource type="FontFile" path="res://assets/fonts/Video.otf" id="4_video"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
+content_margin_left = 40.0
+content_margin_top = 30.0
+content_margin_right = 40.0
+content_margin_bottom = 28.0
+texture = ExtResource("2_okno")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.76, 0.71, 0.65, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.16, 0.13, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.9, 0.85, 0.79, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.07, 0.04, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.6, 0.55, 0.49, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.07, 0.04, 1)
+
+[sub_resource type="Theme" id="Theme_dialog"]
+Button/colors/font_color = Color(0.13, 0.1, 0.06, 1)
+Button/colors/font_focus_color = Color(0.13, 0.1, 0.06, 1)
+Button/colors/font_hover_color = Color(0.04, 0.03, 0.02, 1)
+Button/colors/font_pressed_color = Color(0.02, 0.01, 0, 1)
+Button/fonts/font = ExtResource("4_video")
+Button/font_sizes/font_size = 22
+Button/styles/disabled = SubResource("StyleBoxFlat_btn_normal")
+Button/styles/focus = SubResource("StyleBoxFlat_btn_hover")
+Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
+Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+Label/fonts/font = ExtResource("4_video")
+RichTextLabel/fonts/bold_font = ExtResource("4_video")
+RichTextLabel/fonts/normal_font = ExtResource("4_video")
 
 [node name="Dialogi" type="Control"]
 layout_mode = 3
@@ -28,6 +94,7 @@ offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_override_fonts/font = ExtResource("4_video")
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -49,41 +116,59 @@ offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 0
+theme = SubResource("Theme_dialog")
+theme_override_styles/panel = SubResource("StyleBoxTexture_frame")
 
-[node name="Margin" type="MarginContainer" parent="DialogLayer/DialogBox"]
+[node name="VBox" type="VBoxContainer" parent="DialogLayer/DialogBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
-
-[node name="VBox" type="VBoxContainer" parent="DialogLayer/DialogBox/Margin"]
-layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="SpeakerLabel" type="Label" parent="DialogLayer/DialogBox/Margin/VBox"]
+[node name="SpeakerLabel" type="Label" parent="DialogLayer/DialogBox/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_fonts/font = ExtResource("4_video")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.36, 0.13, 0.04, 1)
 text = "Speaker"
 
-[node name="TextLabel" type="RichTextLabel" parent="DialogLayer/DialogBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 110)
+[node name="TextLabel" type="RichTextLabel" parent="DialogLayer/DialogBox/VBox"]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 bbcode_enabled = true
 scroll_active = false
-theme_override_font_sizes/normal_font_size = 20
-theme_override_font_sizes/bold_font_size = 20
+theme_override_colors/default_color = Color(0.12, 0.1, 0.07, 1)
+theme_override_fonts/bold_font = ExtResource("4_video")
+theme_override_fonts/normal_font = ExtResource("4_video")
+theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/bold_font_size = 22
 text = "Text"
 fit_content = true
 
-[node name="ChoicesBox" type="VBoxContainer" parent="DialogLayer/DialogBox/Margin/VBox"]
+[node name="ChoicesBox" type="VBoxContainer" parent="DialogLayer/DialogBox/VBox"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="HintLabel" type="Label" parent="DialogLayer/DialogBox/Margin/VBox"]
+[node name="HintLabel" type="Label" parent="DialogLayer/DialogBox/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+theme_override_fonts/font = ExtResource("4_video")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.35, 0.3, 0.25, 1)
 text = "[E / Spacja / klik] — dalej"
+
+[node name="ContinueArrow" type="TextureRect" parent="DialogLayer"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -112.0
+offset_top = -92.0
+offset_right = -62.0
+offset_bottom = -42.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("3_arrow")
+expand_mode = 1
+stretch_mode = 5
