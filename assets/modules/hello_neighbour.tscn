@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://qov2eabg4gvn"]
+
+[ext_resource type="PackedScene" uid="uid://be3i5iful52a1" path="res://assets/models/drzwi.glb" id="1_tr1l2"]
+[ext_resource type="Script" uid="uid://cfe3c357mk3xw" path="res://assets/modules/hello_neighbour.gd" id="2_tr1l2"]
+
+[node name="drzwi" unique_id=598019271 instance=ExtResource("1_tr1l2")]
+script = ExtResource("2_tr1l2")

@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="1_8ayim"]
 [ext_resource type="PackedScene" uid="uid://bvkmt8q4hlepx" path="res://assets/modules/drzwi_enter.tscn" id="2_2426m"]
 [ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="3_17i3m"]
+[ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="4_m75gh"]
+[ext_resource type="PackedScene" uid="uid://qov2eabg4gvn" path="res://assets/modules/hello_neighbour.tscn" id="5_4x8w0"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -65,9 +67,23 @@ size = Vector3(5.006439, 0.3701172, 9.586273)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0083485, 0.5308435, -5.780974)
 
 [node name="drzwi_enter" parent="." unique_id=598019271 instance=ExtResource("2_2426m")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.5156794, -0.50092745, -6.1546235)
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -4.5156794, -0.077761024, -6.596441)
 
 [node name="DialogTrigger" parent="drzwi_enter" unique_id=147036144 instance=ExtResource("3_17i3m")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.45301247, 0.50092745, -0.30718136)
 dialog_json_path = "res://assets/dialogs/DoorToHome.json"
 prompt_text = "[E] Wejdź do mieszkania"
+
+[node name="Dialogi" parent="." unique_id=1396088814 instance=ExtResource("4_m75gh")]
+offset_left = 469.0
+offset_top = 15.0
+offset_right = 469.0
+offset_bottom = 15.0
+
+[node name="drzwi" parent="." unique_id=1054405724 instance=ExtResource("5_4x8w0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7875347, -0.040016174, -13.198793)
+
+[node name="DialogTrigger" parent="drzwi" unique_id=1496848334 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5265379, 0.69321525, 0)
+dialog_json_path = "res://assets/dialogs/NeighbourTest.json"
+prompt_text = "[E] Zapukaj"
