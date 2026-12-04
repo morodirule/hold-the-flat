@@ -1,0 +1,40 @@
+{
+	"id": "DoorToStairs",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz wyjść na klatke schodową?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia",
+					"emit": "ExitToStair"
+				},
+				{
+					"text": "Nie",
+					"next": "linia"
+				}
+			]
+		},
+		"linia": {
+			"text": "",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-45.0,
+				-65.0
+			],
+			"start": [
+				254.0,
+				-143.0
+			],
+			"linia": [
+				795.6337890625,
+				50.960723876953125
+			]
+		}
+	}
+}

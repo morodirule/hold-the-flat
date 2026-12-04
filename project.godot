@@ -24,10 +24,6 @@ DialogManager="*res://assets/scripts/dialog_manager.gd"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[gui]
-
-theme/custom_font="res://assets/fonts/Video.otf"
-
 [editor]
 
 version_control/plugin_name="GitPlugin"
@@ -36,6 +32,10 @@ version_control/autoload_on_startup=true
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/dialog_editor/plugin.cfg")
+
+[gui]
+
+theme/custom_font="res://assets/fonts/Video.otf"
 
 [input]
 

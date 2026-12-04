@@ -5,6 +5,20 @@
 [ext_resource type="PackedScene" path="res://assets/ui/dialogi.tscn" id="3_dialogi"]
 [ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="4_trigger"]
 [ext_resource type="PackedScene" uid="uid://daqtkhkf8bvmt" path="res://assets/modules/drzwi_kol.tscn" id="5_4e2d2"]
+[ext_resource type="PackedScene" uid="uid://b02lomehfdqa4" path="res://assets/modules/drzwi_exit.tscn" id="6_sfrkn"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4e2d2"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+energy_multiplier = 1.65
+
+[sub_resource type="Sky" id="Sky_sfrkn"]
+sky_material = SubResource("ProceduralSkyMaterial_4e2d2")
+
+[sub_resource type="Environment" id="Environment_gy1pe"]
+background_mode = 2
+sky = SubResource("Sky_sfrkn")
+glow_enabled = true
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_nahnm"]
 points = PackedVector3Array(6.4061966, -0.8158968, -0.4158793, -4.511797, -0.3041159, -4.511797, -4.3180366, 0.18949999, -4.3513393, -4.511797, -0.3041159, 4.529667, 6.212436, 0.18949999, 4.3692093, 4.0725317, 0.18949999, -4.3513393, 4.017618, -0.8158968, 4.529667, 4.017618, -0.8158968, -4.511797, -4.3180366, 0.18949999, 4.3692093, 6.4061966, 0.20766503, -0.4158793, 6.4061966, -0.8158968, 4.529667, 4.187544, -0.8158968, -4.511797)
@@ -182,20 +196,23 @@ points = PackedVector3Array(-0.43636835, -0.0543373, -0.8080373, 0.26743346, 0.0
 
 [node name="mieszkanie" unique_id=88862925 instance=ExtResource("1_gfkyi")]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." index="0" unique_id=957828287]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." index="0" unique_id=432819000]
+environment = SubResource("Environment_gy1pe")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." index="1" unique_id=957828287]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
 shadow_enabled = true
 
-[node name="Player" parent="." index="28" unique_id=1011163129 instance=ExtResource("2_lnbl6")]
+[node name="Player" parent="." index="29" unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6416543, 0.63263416, 2.3495169)
 
-[node name="Dialogi" parent="." index="29" unique_id=599657096 instance=ExtResource("3_dialogi")]
+[node name="Dialogi" parent="." index="30" unique_id=599657096 instance=ExtResource("3_dialogi")]
 
-[node name="SasiadTrigger" parent="." index="30" unique_id=349923106 instance=ExtResource("4_trigger")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.197691, 1, 0.5)
+[node name="SasiadTrigger" parent="." index="31" unique_id=349923106 instance=ExtResource("4_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5709388, 1, 3.268308)
 prompt_text = "[E] Porozmawiaj z sąsiadem"
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." index="31" unique_id=655587288]
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="32" unique_id=655587288]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=1037911038]
 transform = Transform3D(1.0710914, 0, 0, 0, 0.056027222, 0, 0, 0, 1.0710914, -1.0702386, -0.04002005, 0.024304897)
@@ -429,11 +446,16 @@ shape = SubResource("ConvexPolygonShape3D_egbtk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0689664, 0.79594177, -2.6119409)
 shape = SubResource("ConvexPolygonShape3D_qogdj")
 
-[node name="drzwi" parent="." index="32" unique_id=598019271 instance=ExtResource("5_4e2d2")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.47997, 0.025861263, -0.38034904)
+[node name="ExitTrigger" parent="." index="33" unique_id=855161925 instance=ExtResource("4_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.612734, 0.6649966, -0.92095065)
+dialog_json_path = "res://assets/dialogs/DoorToStairs.json"
+prompt_text = "[E] Wyjdź na klatkę"
 
-[node name="drzwi2" parent="." index="33" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
+[node name="drzwi2" parent="." index="34" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -1.4680536, 0.031499922, -1.4437014)
 
-[node name="drzwi3" parent="." index="34" unique_id=314505121 instance=ExtResource("5_4e2d2")]
+[node name="drzwi3" parent="." index="35" unique_id=314505121 instance=ExtResource("5_4e2d2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7840385, 0.031499922, -1.7687896)
+
+[node name="exit" parent="." index="36" unique_id=598019271 instance=ExtResource("6_sfrkn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.5705085, 0.002445221, -0.38517728)
