@@ -62,3 +62,4 @@ func toggle_door() -> void:
 	tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var target_angle = closed_rotation + open_angle if is_open else closed_rotation
 	tween.tween_property(self, "rotation_degrees:y", target_angle, rotation_duration)
+	

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://daqtkhkf8bvmt"]
+
+[ext_resource type="PackedScene" uid="uid://be3i5iful52a1" path="res://assets/models/drzwi.glb" id="1_c5osb"]
+[ext_resource type="Script" uid="uid://byyxpcijs8r2n" path="res://drzwi.gd" id="2_ki34d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uwip1"]
+size = Vector3(1.0168762, 2.5665283, 0.27928162)
+
+[node name="drzwi" unique_id=598019271 instance=ExtResource("1_c5osb")]
+script = ExtResource("2_ki34d")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="1" unique_id=447225384]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=1468534606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46915758, 0.78326416, -0.008872986)
+shape = SubResource("BoxShape3D_uwip1")
