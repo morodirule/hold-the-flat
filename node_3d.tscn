@@ -47,4 +47,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02355957, 0)
 shape = SubResource("CapsuleShape3D_g6qjd")
 
 [node name="Camera3D" type="Camera3D" parent="CharacterBody3D" unique_id=442287506]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7212331, -0.33459377)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
