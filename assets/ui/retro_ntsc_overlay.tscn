@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://blxh84sx2t0uw"]
+
+[ext_resource type="Script" uid="uid://b5hiax8b10fj5" path="res://assets/scripts/retro_ntsc.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://bwvx1noaurl8e" path="res://assets/shaders/retro_ntsc.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h0g15"]
+shader = ExtResource("2_shader")
+shader_parameter/pixelate = true
+shader_parameter/target_height = 240.0
+shader_parameter/ntsc = true
+shader_parameter/chroma_bleed = 0.75
+shader_parameter/dot_crawl = 0.35
+shader_parameter/ringing = 0.35
+shader_parameter/dither_mode = 1
+shader_parameter/dither_strength = 0.8
+shader_parameter/color_levels = 8
+shader_parameter/palette_mode = 0
+shader_parameter/scanlines = true
+shader_parameter/scanline_strength = 0.18
+shader_parameter/interlace = 0.0
+shader_parameter/curvature = 0.05
+shader_parameter/aberration = 0.35
+shader_parameter/vignette = 0.12
+shader_parameter/saturation = 1.05
+shader_parameter/contrast = 1.03
+shader_parameter/brightness = 1.02
+
+[node name="RetroNTSC" type="CanvasLayer" unique_id=1086070971]
+layer = 0
+script = ExtResource("1_script")
+
+[node name="Screen" type="ColorRect" parent="." unique_id=1608405951]
+material = SubResource("ShaderMaterial_h0g15")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
