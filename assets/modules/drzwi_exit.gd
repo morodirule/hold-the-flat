@@ -21,6 +21,15 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 	print("Recieved"+signal_name)
 	if dialog_id == "DoorToStairs" and signal_name == SignalName:
 		toggle_door()
+		SwitchScene()
+		
+		toggle_door()
+
+
+func SwitchScene() -> void:
+	var error = get_tree().change_scene_to_file("res://assets/scenes/klatka_schodowa.tscn")
+	if error != OK:
+		print("Failed to load scene!")
 
 func toggle_door() -> void:
 	print("Opening")
