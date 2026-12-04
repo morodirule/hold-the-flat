@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://3wh7qx62jt4p"]
 
+[ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="1_fade"]
+
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
 [node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=2020340218]
@@ -35,3 +37,5 @@ size = Vector3(6.656334, 0.3701172, 3.1314201)
 [node name="CSGBox3D8" type="CSGBox3D" parent="CSGCombiner3D" unique_id=266668373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -5.138555, -8.601754)
 size = Vector3(5.006439, 0.3701172, 9.586273)
+
+[node name="FadeIn" parent="." instance=ExtResource("1_fade")]
