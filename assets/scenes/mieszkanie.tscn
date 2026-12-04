@@ -1,5 +1,9 @@
 [gd_scene format=3 uid="uid://cgfksn05tyam"]
 
 [ext_resource type="PackedScene" uid="uid://dvdc131ffvnja" path="res://assets/models/mieszkanie.glb" id="1_gfkyi"]
+[ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="2_lnbl6"]
 
 [node name="mieszkanie" unique_id=88862925 instance=ExtResource("1_gfkyi")]
+
+[node name="Player" parent="." index="27" unique_id=1011163129 instance=ExtResource("2_lnbl6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6944418, 0.3970524, 2.7820177)
