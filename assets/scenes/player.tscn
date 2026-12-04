@@ -17,7 +17,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23186564, 0)
 mesh = SubResource("CapsuleMesh_s027a")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1731196215]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02355957, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22435874, 0)
 shape = SubResource("CapsuleShape3D_14505")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=2007343120]
