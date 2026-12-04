@@ -1,26 +1,48 @@
 extends Node3D
 
-@export var action_name: String = "context"
+@export var action_name: String = "interact"
 @export var open_angle: float = 90.0
 @export var rotation_duration: float = 0.5
-@export var hinge_side: int = 1 # WSADZ -1 ABY SIE OTWIERALY NA ODWROT
+@export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
+@export var max_interaction_distance: float = 3.0 # MAKS ZASIEG
 
 var is_open: bool = false
 var closed_rotation: float
 var tween: Tween
+var player: Node3D = null
+var player_in_range: bool = false
 
 func _ready() -> void:
 	closed_rotation = rotation_degrees.y
 	
+
 	for child in get_children():
 		if child is CSGBox3D:
 			child.position.x = (child.size.x / 2.0) * hinge_side
 
+
+	await get_tree().process_frame
+	var players = get_tree().get_nodes_in_group("player")
+	if not players.is_empty():
+		player = players[0]
+
+func _process(_delta: float) -> void:
+	if not player:
+		return
+		
+
+	var distance = global_position.distance_to(player.global_position)
+	var in_range = distance <= max_interaction_distance
+	
+	if in_range != player_in_range:
+		player_in_range = in_range
+		if player_in_range:
+			print("Press E to open door") # Replace this with your UI prompt call (e.g., DialogManager or UI Layer)
+		else:
+			print("Too far away") # Hide your prompt here
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(action_name):
-		var manager := get_node_or_null("/root/DialogManager")
-		if manager != null and bool(manager.get("is_active")):
-			return
+	if player_in_range and event.is_action_pressed(action_name):
 		toggle_door()
 
 func toggle_door() -> void:
