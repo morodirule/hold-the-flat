@@ -627,13 +627,10 @@ func _rebuild_chat() -> void:
 		var when := str(message.get("time", ""))
 		var head := who if when == "" else "%s · %s" % [who, when]
 		var body := str(message.get("text", ""))
-		if (head + "\n" + body).length() <= 80:
-			_chat_box.add_child(_bubble_card(body, head, outgoing))
-			continue
-		var first := true
-		for chunk in _chunk_text(body, 150):
-			_chat_box.add_child(_bubble_card(chunk, head if first else "", outgoing))
-			first = false
+		# Jeden dymek na wiadomość o dowolnej wysokości: NinePatch
+		# (StyleBoxTexture) rozciąga środek, ogon i ramka zostają ostre.
+		var full := body if head == "" else "%s\n%s" % [head, body]
+		_chat_box.add_child(_sms_bubble(full, outgoing))
 	if _typing_from != "" and _typing_from == _chat_with:
 		_chat_box.add_child(_typing_card(_typing_from))
 	var to_top := _chat_snap_top
@@ -644,9 +641,55 @@ func _rebuild_chat() -> void:
 		_snap_bottom(_sms_chat)
 
 
+## StyleBoxTexture z "chmurka wieksza.png" jako 9-slice: środek się
+## rozciąga, ramka 17 px i ogon na dole zostają ostre.
+## Pomiary ze źródła 1136x892: ramka ~17 px, dół korpusu ~780 px,
+## ogon ~771-891 px, więc bottom=150 łapie cały ogon w dolny pas.
+var _bubble_style: StyleBoxTexture = null
+
+
+func _get_bubble_style() -> StyleBoxTexture:
+	if _bubble_style != null:
+		return _bubble_style
+	var tex := load(BUBBLE_BIG) as Texture2D
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = 24.0
+	sb.texture_margin_right = 24.0
+	sb.texture_margin_top = 24.0
+	sb.texture_margin_bottom = 135.0
+	sb.content_margin_left = 26.0
+	sb.content_margin_right = 26.0
+	sb.content_margin_top = 20.0
+	sb.content_margin_bottom = 44.0
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	sb.draw_center = true
+	_bubble_style = sb
+	return sb
+
+
+## Jeden dymek SMS o dowolnej wysokości (cała wiadomość w jednym
+## bąblu, Label sam zawija — żadnych stałych wysokości i clipów).
+func _sms_bubble(text: String, _outgoing: bool = false) -> Control:
+	var bubble := PanelContainer.new()
+	bubble.size_flags_horizontal = Control.SIZE_FILL
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble.add_theme_stylebox_override("panel", _get_bubble_style())
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.clip_text = false
+	label.add_theme_font_size_override("font_size", _scaled(13))
+	label.add_theme_color_override("font_color", INK)
+	label.text = text if text != "" else "…"
+	bubble.add_child(label)
+	return bubble
+
+
 ## Dymek "X pisze…" na dole czatu. Kropki dopisuje _animate_typing.
 func _typing_card(sender: String) -> Control:
-	var card := _bubble_card("%s pisze" % sender, "", false)
+	var card := _sms_bubble("%s pisze" % sender, false)
 	card.name = "TypingCard"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for child in card.get_children():
@@ -768,10 +811,14 @@ func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: flo
 	return row
 
 
+## Zachowane dla kompatybilności: teraz jeden dymek NinePatch na tekst.
+func _sms_card(group: String, outgoing: bool = false) -> Control:
+	return _sms_bubble(group, outgoing)
+
+
 func _bubble_card(body_text: String, head: String, outgoing: bool = false) -> Control:
 	var full := body_text if head == "" else "%s\n%s" % [head, body_text]
-	var tex := BUBBLE_BIG if full.length() > 85 else BUBBLE_SMALL
-	return _art_card(tex, full, 13, 16.0, 10.0, 12.0, 18.0, false, outgoing)
+	return _sms_bubble(full, outgoing)
 
 
 # ------------------------------------------------------------------ zadania
