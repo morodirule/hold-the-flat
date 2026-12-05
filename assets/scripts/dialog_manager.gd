@@ -42,6 +42,10 @@ var _current_choices: Array = []
 
 var ui: Control = null
 
+## Historia dialogów do ekranu dziennika (bez TTS): [{dialog, speaker, text}].
+var history: Array = []
+const HISTORY_MAX := 80
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,16 +55,53 @@ func register_ui(dialog_ui: Control) -> void:
 	ui = dialog_ui
 
 
-func set_prompt(text: String) -> void:
+## Ostatnio ustawiony prompt (właściciel + tekst). Własność zapobiega
+## czyszczeniu cudzego promptu przy nakładających się strefach: wyjście ze
+## strefy A nie gasi promptu strefy B, w której gracz nadal stoi.
+var current_prompt_text: String = ""
+var current_prompt_owner: Object = null
+
+
+func set_prompt(text: String, owner: Object = null) -> void:
+	current_prompt_text = text
+	current_prompt_owner = owner
 	if is_active:
 		return
 	if is_instance_valid(ui) and ui.has_method("show_prompt"):
 		ui.call("show_prompt", text)
 
 
-func clear_prompt() -> void:
+func clear_prompt(owner: Object = null) -> void:
+	# Cudzego promptu nie czyścimy: tylko właściciel albo globalny clear
+	# (owner == null, np. start_dialog) może go zgasić.
+	if owner != null and current_prompt_owner != null and owner != current_prompt_owner:
+		return
+	current_prompt_text = ""
+	current_prompt_owner = null
 	if is_instance_valid(ui) and ui.has_method("hide_prompt"):
 		ui.call("hide_prompt")
+
+
+## Czy prompt jest aktualnie widoczny na ekranie.
+func is_prompt_visible() -> bool:
+	if is_instance_valid(ui) and ui.has_method("is_prompt_visible"):
+		return bool(ui.call("is_prompt_visible"))
+	return false
+
+
+## Ponów własny prompt, jeśli z jakiegoś powodu zgasł (bezpiecznik na klatkę).
+## Nie rusza promptu należącego do innego właściciela.
+func refresh_prompt_for(owner: Object, text: String) -> void:
+	if is_active:
+		return
+	if current_prompt_owner != null and current_prompt_owner != owner:
+		if is_instance_valid(current_prompt_owner):
+			return
+	current_prompt_text = text
+	current_prompt_owner = owner
+	if not is_prompt_visible():
+		if is_instance_valid(ui) and ui.has_method("show_prompt"):
+			ui.call("show_prompt", text)
 
 
 func start_dialog(json_path: String) -> bool:
@@ -222,6 +263,7 @@ func _show_line(line_id: String) -> void:
 			str(line.get("text", "")),
 			_current_choices
 		)
+	_push_history(str(line.get("speaker", "")), str(line.get("text", "")))
 	line_changed.emit(target)
 
 
@@ -309,14 +351,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_active:
 		return
 	# E (context) / Space / Enter przesuwa dialog. Klik myszy obsługuje UI.
+	# Pad: A (joy 0) = ui_accept, więc działa bez dodatkowego kodu.
 	if event.is_action_pressed("context") or event.is_action_pressed("ui_accept"):
 		advance()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		var k := (event as InputEventKey).keycode
+		var k := (event as InputEventKey).physical_keycode
+		if k == 0:
+			k = (event as InputEventKey).keycode
 		if k >= KEY_1 and k <= KEY_4:
 			choose(int(k - KEY_1))
 			get_viewport().set_input_as_handled()
+
+
+func _push_history(speaker: String, text: String) -> void:
+	if text.strip_edges() == "" and speaker.strip_edges() == "":
+		return
+	history.append({"dialog": _dialog_id, "speaker": speaker, "text": text})
+	while history.size() > HISTORY_MAX:
+		history.pop_front()
 
 
 func _set_player_locked(locked: bool) -> void:

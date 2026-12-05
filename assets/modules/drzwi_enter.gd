@@ -28,7 +28,7 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 
 
 func SwitchScene() -> void:
-	var error = get_tree().change_scene_to_file("res://assets/scenes/mieszkanie.tscn")
+	var error = get_tree().change_scene_to_file("res://assets/scenes/levels/mieszkanie.tscn")
 	if error != OK:
 		print("Failed to load scene!")
 

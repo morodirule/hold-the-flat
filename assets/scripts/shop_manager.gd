@@ -19,17 +19,17 @@ const SHOPS: Dictionary = {
 	"sklep": {
 		"display_name": "Sklep",
 		"icon": "res://assets/mapa/sklep.png",
-		"scene": "res://assets/scenes/sklep_sklep.tscn",
+		"scene": "res://assets/scenes/levels/sklep_sklep.tscn",
 	},
 	"apteka": {
 		"display_name": "Apteka",
 		"icon": "res://assets/mapa/apteka.png",
-		"scene": "res://assets/scenes/sklep_apteka.tscn",
+		"scene": "res://assets/scenes/levels/sklep_apteka.tscn",
 	},
 	"stonka": {
 		"display_name": "Stonka",
 		"icon": "res://assets/mapa/stonka.png",
-		"scene": "res://assets/scenes/sklep_stonka.tscn",
+		"scene": "res://assets/scenes/levels/sklep_stonka.tscn",
 	},
 }
 
@@ -66,15 +66,18 @@ func enter_shop(shop_id: String) -> bool:
 	if not SHOPS.has(shop_id):
 		shop_blocked.emit(shop_id, "unknown_shop")
 		_prompt("Nieznany sklep: %s." % shop_id)
+		_play_blocked()
 		return false
 	if not can_enter(shop_id):
 		shop_blocked.emit(shop_id, "one_shop_per_day")
 		var prev_name: String = str(SHOPS.get(visited_shop_today, {}).get("display_name", visited_shop_today))
 		_prompt("Dziś byłeś już w sklepie (%s). Wróć jutro." % prev_name)
+		_play_blocked()
 		return false
 	visited_shop_today = shop_id
 	shop_entered.emit(shop_id)
-	var scene_path: String = str(SHOPS[shop_id].get("scene", "res://assets/scenes/sklep_%s.tscn" % shop_id))
+	_play_click()
+	var scene_path: String = str(SHOPS[shop_id].get("scene", "res://assets/scenes/levels/sklep_%s.tscn" % shop_id))
 	if ResourceLoader.exists(scene_path):
 		var fade: Node = get_tree().get_first_node_in_group("fade_overlay")
 		if fade != null and fade.has_method("fade_to_scene"):
@@ -95,3 +98,15 @@ func _prompt(text: String) -> void:
 	var dm: Node = get_node_or_null("/root/DialogManager")
 	if dm != null and dm.has_method("set_prompt"):
 		dm.call("set_prompt", text)
+
+
+func _play_click() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_ui_click"):
+		am.call("play_ui_click")
+
+
+func _play_blocked() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_blocked"):
+		am.call("play_blocked")

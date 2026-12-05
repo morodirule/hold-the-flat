@@ -56,7 +56,7 @@ DialogManager.condition_checker = func(expr: String) -> bool:
 
 ## Użycie w grze
 
-Na scenie dodaj `DialogTrigger` (albo instancję `assets/scenes/dialog_trigger.tscn`)
+Na scenie dodaj `DialogTrigger` (albo instancję `assets/scenes/prefabs/dialog_trigger.tscn`)
 i ustaw `dialog_json_path` na zapisany plik.
 
 Reakcja na sygnał z dialogu:

@@ -42,11 +42,14 @@ func _pick_up() -> void:
 		push_error("[ItemPickup] Brak autoload InventoryManager — nie mogę dodać '%s'." % item_id)
 		return
 	_inventory.call("add_item", item_id, maxi(item_count, 1))
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_pickup"):
+		am.call("play_pickup")
 	if one_shot:
 		_used = true
 		_hide_pickup()
 	if _manager != null and _manager.has_method("clear_prompt"):
-		_manager.call("clear_prompt")
+		_manager.call("clear_prompt", self)
 
 
 func _hide_pickup() -> void:
@@ -67,7 +70,17 @@ func _on_body_entered(body: Node3D) -> void:
 	if _manager != null and bool(_manager.get("is_active")):
 		return
 	if _manager != null and _manager.has_method("set_prompt"):
-		_manager.call("set_prompt", _make_prompt())
+		_manager.call("set_prompt", _make_prompt(), self)
+
+
+func _physics_process(_delta: float) -> void:
+	# Bezpiecznik jak w DialogTrigger: prompt wraca sam, gdyby zgasł.
+	if not _player_in_range or (_used and one_shot):
+		return
+	if _manager == null or bool(_manager.get("is_active")):
+		return
+	if _manager.has_method("refresh_prompt_for"):
+		_manager.call("refresh_prompt_for", self, _make_prompt())
 
 
 func _on_body_exited(body: Node3D) -> void:
@@ -76,7 +89,7 @@ func _on_body_exited(body: Node3D) -> void:
 	_player_in_range = false
 	if _manager != null and _manager.has_method("clear_prompt"):
 		if not bool(_manager.get("is_active")):
-			_manager.call("clear_prompt")
+			_manager.call("clear_prompt", self)
 
 
 func _make_prompt() -> String:

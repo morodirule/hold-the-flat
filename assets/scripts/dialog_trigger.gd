@@ -60,7 +60,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if _manager != null and bool(_manager.get("is_active")):
 		return
 	if _manager != null and _manager.has_method("set_prompt"):
-		_manager.call("set_prompt", prompt_text)
+		_manager.call("set_prompt", _quest_marker() + prompt_text, self)
 
 
 func _on_body_exited(body: Node3D) -> void:
@@ -70,7 +70,19 @@ func _on_body_exited(body: Node3D) -> void:
 	if _manager != null and _manager.has_method("clear_prompt"):
 		# Nie czyść promptu w trakcie aktywnego dialogu (Manager i tak go ukrył).
 		if not bool(_manager.get("is_active")):
-			_manager.call("clear_prompt")
+			_manager.call("clear_prompt", self)
+
+
+func _physics_process(_delta: float) -> void:
+	# Bezpiecznik: dopóki gracz stoi w strefie i nie ma dialogu, prompt
+	# ma być widoczny — odtwarza go, gdyby zgasł (np. wyczyszczony
+	# przez sąsiednią strefę przed poprawką własności).
+	if not _player_in_range or (_used and one_shot):
+		return
+	if _manager == null or bool(_manager.get("is_active")):
+		return
+	if _manager.has_method("refresh_prompt_for"):
+		_manager.call("refresh_prompt_for", self, _quest_marker() + prompt_text)
 
 
 func _on_manager_signal(signal_name: String, dialog_id: String, line_id: String) -> void:
@@ -83,7 +95,26 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 	# Po końcu dialogu pokaż prompt ponownie, jeśli gracz dalej stoi w strefie.
 	if _player_in_range and not (_used and one_shot):
 		if _manager != null and _manager.has_method("set_prompt"):
-			_manager.call("set_prompt", prompt_text)
+			_manager.call("set_prompt", _quest_marker() + prompt_text, self)
+
+
+func _quest_marker() -> String:
+	# Znacznik dostępności: * gdy dialog da nowe zadanie / ma gotowe do oddania.
+	# (ASCII: font Video.otf nie ma glyfów ★/✓/▶.)
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null:
+		return ""
+	var eff := _effective_dialog_id()
+	if tm.has_method("get_dialog_stage") and tm.has_method("get_definition_by_dialog"):
+		var stage := str(tm.call("get_dialog_stage", eff))
+		var def: Dictionary = tm.call("get_definition_by_dialog", eff)
+		if not def.is_empty() and stage == "before":
+			return "* "
+		if not def.is_empty() and stage == "active":
+			var tid := str(def.get("id", ""))
+			if tm.has_method("is_task_ready_to_complete") and bool(tm.call("is_task_ready_to_complete", tid)):
+				return ">> "
+	return ""
 
 
 func _effective_dialog_id() -> String:

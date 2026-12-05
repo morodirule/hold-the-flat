@@ -37,9 +37,9 @@ func _process(_delta: float) -> void:
 	if in_range != player_in_range:
 		player_in_range = in_range
 		if player_in_range:
-			print("Press E to open door") # Replace this with your UI prompt call (e.g., DialogManager or UI Layer)
+			print("Press E to open door")
 		else:
-			print("Too far away") # Hide your prompt here
+			print("Too far away")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if player_in_range and event.is_action_pressed(action_name):

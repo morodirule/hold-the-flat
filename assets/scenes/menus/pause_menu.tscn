@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/pause_menu.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bkorj80em5iti" path="res://assets/ui/graj.png" id="2_graj"]
+[ext_resource type="Texture2D" uid="uid://b6sv5fy22kjp3" path="res://assets/ui/ustawienia.png" id="3_ust"]
+[ext_resource type="Texture2D" uid="uid://d8rf6d1hwlui" path="res://assets/ui/wyjscie.png" id="4_wyj"]
+[ext_resource type="Texture2D" uid="uid://cl6smeught8wp" path="res://assets/ui/okno dialogowe.png" id="5_okno"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_frame"]
+content_margin_left = 40.0
+content_margin_top = 30.0
+content_margin_right = 40.0
+content_margin_bottom = 30.0
+texture = ExtResource("5_okno")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.76, 0.71, 0.65, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.16, 0.13, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.6, 0.55, 0.49, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.07, 0.04, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.9, 0.85, 0.79, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.07, 0.04, 1)
+
+[node name="PauseMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="PauseOverlay" type="Control" parent="MenuLayer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="MenuLayer/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="MenuLayer/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/PauseOverlay/Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PauseLabel" type="Label" parent="MenuLayer/PauseOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 56
+text = "PAUZA"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="TextureButton" parent="MenuLayer/PauseOverlay/Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("2_graj")
+texture_pressed = ExtResource("2_graj")
+texture_hover = ExtResource("2_graj")
+texture_focused = ExtResource("2_graj")
+
+[node name="SettingsButton" type="TextureButton" parent="MenuLayer/PauseOverlay/Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("3_ust")
+texture_pressed = ExtResource("3_ust")
+texture_hover = ExtResource("3_ust")
+texture_focused = ExtResource("3_ust")
+
+[node name="ExitButton" type="TextureButton" parent="MenuLayer/PauseOverlay/Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("4_wyj")
+texture_pressed = ExtResource("4_wyj")
+texture_hover = ExtResource("4_wyj")
+texture_focused = ExtResource("4_wyj")
+
+[node name="SettingsOverlay" type="Control" parent="MenuLayer/PauseOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="MenuLayer/PauseOverlay/SettingsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="MenuLayer/PauseOverlay/SettingsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsPanel" type="PanelContainer" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_frame")
+
+[node name="SettingsVBox" type="VBoxContainer" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_font_sizes/font_size = 36
+text = "USTAWIENIA"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VolumeLabel" type="Label" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox/VolumeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_font_sizes/font_size = 22
+text = "Głośność"
+
+[node name="VolumeSlider" type="HSlider" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox/VolumeRow"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.8
+
+[node name="FullscreenCheck" type="CheckButton" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_font_sizes/font_size = 22
+text = "Pełny ekran"
+
+[node name="BackButton" type="Button" parent="MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_colors/font_focus_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_colors/font_pressed_color = Color(0.02, 0.01, 0, 1)
+theme_override_colors/font_hover_color = Color(0.04, 0.03, 0.02, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "WRÓĆ"

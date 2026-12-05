@@ -1,0 +1,134 @@
+class_name SettingsBuilder
+extends RefCounted
+## Wspólny budowniczy ustawień dostępności dla main_menu i pause_menu.
+## build_into(vbox) dokleja wiersze do istniejącego SettingsVBox.
+## Bez TTS (na życzenie): brak syntezy mowy.
+
+static func build_into(vbox: VBoxContainer) -> void:
+	var sm := _settings()
+	if sm == null or not is_instance_valid(vbox):
+		return
+	# Wszystko w zwijanych sekcjach w ScrollContainer: panel zostaje zwarty
+	# (tytuł + głośność + fullscreen + nagłówki + WRÓĆ), reszta na życzenie.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(560, 360)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	vbox.add_child(scroll)
+	var sections := VBoxContainer.new()
+	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sections.add_theme_constant_override("separation", 6)
+	scroll.add_child(sections)
+
+	var snd := _add_section(sections, _label("Dźwięk", "Audio"))
+	_add_slider(snd, "SFX", "sfx_volume", 0.0, 1.0, 0.01)
+
+	var img := _add_section(sections, _label("Obraz", "Video"))
+	_add_slider(img, _label("Skala UI", "UI scale"), "ui_scale", 1.0, 1.5, 0.05)
+	_add_slider(img, _label("Skala tekstu", "Text scale"), "text_scale", 1.0, 1.5, 0.05)
+	_add_slider(img, _label("Jasność", "Brightness"), "brightness", 0.7, 1.3, 0.05)
+	_add_check(img, _label("Wysoki kontrast", "High contrast"), "high_contrast")
+	_add_check(img, _label("Prosty font (czytelny)", "Plain font (legible)"), "plain_font")
+
+	var cam := _add_section(sections, _label("Kamera", "Camera"))
+	_add_slider(cam, _label("Czułość myszy", "Mouse sensitivity"), "mouse_sensitivity", 0.0005, 0.005, 0.0001)
+	_add_slider(cam, _label("Szybkość rozglądania padem", "Gamepad look speed"), "gamepad_look_speed", 0.5, 5.0, 0.1)
+	_add_check(cam, _label("Odwróć oś Y", "Invert Y"), "invert_y")
+	_add_slider(cam, _label("Pole widzenia (FOV)", "Field of view (FOV)"), "fov", 60.0, 90.0, 1.0)
+
+	var dlg := _add_section(sections, _label("Dialogi i tekst", "Dialogs & text"))
+	_add_speed_option(dlg)
+	_add_check(dlg, _label("Auto-dalej w dialogach", "Auto-advance dialogs"), "auto_advance")
+	_add_slider(dlg, _label("Auto-dalej: opóźnienie (s)", "Auto-advance delay (s)"), "auto_advance_delay", 1.0, 8.0, 0.5)
+	_add_check(dlg, _label("Przytrzymaj E zamiast klikać", "Hold E instead of clicking"), "hold_to_skip")
+
+
+## Zwijana sekcja: nagłówek-przycisk + chowane ciało. Zwraca ciało.
+static func _add_section(parent: VBoxContainer, title: String) -> VBoxContainer:
+	var header := Button.new()
+	header.toggle_mode = true
+	header.button_pressed = false
+	header.text = ">  " + title
+	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	header.add_theme_font_size_override("font_size", 22)
+	header.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	header.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
+	header.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
+	parent.add_child(header)
+	var body := VBoxContainer.new()
+	body.visible = false
+	body.add_theme_constant_override("separation", 8)
+	parent.add_child(body)
+	header.toggled.connect(func(on: bool) -> void:
+		body.visible = on
+		header.text = ("v  " if on else ">  ") + title
+	)
+	return body
+
+
+static func _settings() -> Node:
+	# Statyczny kontekst: sięgnij przez drzewo głównego okna.
+	var root := Engine.get_main_loop()
+	if root is SceneTree:
+		return (root as SceneTree).root.get_node_or_null("/root/SettingsManager")
+	return null
+
+
+static func _label(pl: String, _en: String) -> String:
+	return pl
+
+
+static func _add_slider(vbox: VBoxContainer, title: String, key: String, mn: float, mx: float, step: float) -> void:
+	var sm := _settings()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var lab := Label.new()
+	lab.text = title
+	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lab.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	lab.add_theme_font_size_override("font_size", 20)
+	lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(lab)
+	var slider := HSlider.new()
+	slider.custom_minimum_size = Vector2(220, 0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.min_value = mn
+	slider.max_value = mx
+	slider.step = step
+	slider.value = float(sm.get(key))
+	slider.value_changed.connect(func(v: float) -> void: sm.call("set_value", key, v))
+	row.add_child(slider)
+	vbox.add_child(row)
+
+
+static func _add_check(vbox: VBoxContainer, title: String, key: String) -> void:
+	var sm := _settings()
+	var check := CheckButton.new()
+	check.text = title
+	check.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	check.add_theme_font_size_override("font_size", 20)
+	check.set_pressed_no_signal(bool(sm.get(key)))
+	check.toggled.connect(func(on: bool) -> void: sm.call("set_value", key, on))
+	vbox.add_child(check)
+
+
+static func _add_speed_option(vbox: VBoxContainer) -> void:
+	var sm := _settings()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var lab := Label.new()
+	lab.text = _label("Tempo tekstu", "Text speed")
+	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lab.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	lab.add_theme_font_size_override("font_size", 20)
+	row.add_child(lab)
+	var opt := OptionButton.new()
+	opt.add_item("Błyskawiczny", 0)
+	opt.add_item("Wolny", 1)
+	opt.add_item("Normalny", 2)
+	opt.add_item("Szybki", 3)
+	opt.selected = int(sm.get("dialog_speed"))
+	opt.item_selected.connect(func(idx: int) -> void: sm.call("set_value", "dialog_speed", opt.get_item_id(idx)))
+	row.add_child(opt)
+	vbox.add_child(row)

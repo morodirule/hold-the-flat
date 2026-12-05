@@ -131,6 +131,13 @@ func show_phone() -> void:
 	_putting_away = false
 	_hide_screen()
 	_set_player_phone_mode(true)
+	if _instant_show():
+		if anim != null:
+			anim.show()
+			anim.stop()
+			anim.frame = maxi(0, _frame_count(ANIM_OUT) - 1)
+		_show_screen(false)
+		return
 	if _use_frames and anim != null:
 		anim.show()
 		# Resume from the current frame when interrupting put-away,
@@ -155,6 +162,16 @@ func hide_phone() -> void:
 	# Clear phone mode on the F press, not when the reverse animation ends, so
 	# the flashlight goes out immediately.
 	_set_player_phone_mode(false)
+	if _instant_show():
+		_phone_visible = false
+		_putting_away = false
+		if anim != null:
+			anim.stop()
+			anim.hide()
+		if video != null:
+			video.stop()
+			video.hide()
+		return
 	if _use_frames and anim != null and anim.visible:
 		# Hiding mid-gesture: end poses differ (0054 vs 0043), so reversing
 		# would pop — just vanish with the screen instead.
@@ -318,6 +335,9 @@ func _fit_anim() -> void:
 func _update_bob(delta: float) -> void:
 	if anim == null or not bob_enabled:
 		return
+	if _reduce_motion():
+		_anim_offset_reset()
+		return
 
 	var speed_ratio := 0.0
 	if _phone_visible and anim.visible:
@@ -356,3 +376,20 @@ func _apply_anim_transform() -> void:
 		return
 	anim.position = _anim_base_position + _bob_offset
 	anim.rotation = _anim_base_rotation + _bob_roll
+
+
+func _reduce_motion() -> bool:
+	return false
+
+
+func _anim_offset_reset() -> void:
+	_bob_time = 0.0
+	_bob_weight = 0.0
+	_bob_offset = Vector2.ZERO
+	_bob_roll = 0.0
+	_apply_anim_transform()
+
+
+## Reduce-motion: telefon pojawia się natychmiast, bez animacji gestu.
+func _instant_show() -> bool:
+	return _reduce_motion()

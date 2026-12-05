@@ -25,9 +25,9 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 func SwitchScene() -> void:
 	var fade = get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
-		await fade.fade_to_scene("res://assets/scenes/klatka_schodowa.tscn")
+		await fade.fade_to_scene("res://assets/scenes/levels/klatka_schodowa.tscn")
 		return
-	var error = get_tree().change_scene_to_file("res://assets/scenes/klatka_schodowa.tscn")
+	var error = get_tree().change_scene_to_file("res://assets/scenes/levels/klatka_schodowa.tscn")
 	if error != OK:
 		print("Failed to load scene!")
 

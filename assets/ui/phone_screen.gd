@@ -34,7 +34,11 @@ func _ready() -> void:
 	pivot_offset = size * 0.5
 	resized.connect(_update_pivot)
 	_action_button.pressed.connect(_toggle_flashlight)
+	_action_button.tooltip_text = "Przełącz latarkę (Enter / Q / pad)"
 	_connect_task_signals()
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null and sm.has_signal("settings_changed"):
+		sm.settings_changed.connect(_on_settings_changed)
 	_update_clock()
 	_update_battery()
 	_refresh()
@@ -60,6 +64,12 @@ func show_screen(_instant: bool = false, reset: bool = true) -> void:
 	_update_battery()
 	_update_pivot()
 	_refresh()
+	if _reduce_motion():
+		scale = Vector2.ONE
+		modulate = Color.WHITE
+		_focus_active_control.call_deferred()
+		screen_opened.emit()
+		return
 	if _show_tween != null and _show_tween.is_valid():
 		_show_tween.kill()
 	# Krótki "power-on": ekran rozciąga się w pionie i rozjaśnia.
@@ -114,10 +124,15 @@ func _focus_active_control() -> void:
 
 func _refresh() -> void:
 	var app := current_app()
+	# Stan nie tylko kolorem: aktywna zakładka w nawiasach + podkreślenie.
+	_tab_flash.text = "[LATARKA]" if app == "flashlight" else "LATARKA"
+	_tab_sms.text = "[SMS]" if app == "sms" else "SMS"
+	_tab_tasks.text = "[ZADANIA]" if app == "tasks" else "ZADANIA"
 	_tab_flash.modulate = TAB_ON if app == "flashlight" else TAB_OFF
 	_tab_sms.modulate = TAB_ON if app == "sms" else TAB_OFF
 	_tab_tasks.modulate = TAB_ON if app == "tasks" else TAB_OFF
 	_action_button.visible = app == "flashlight"
+	_apply_text_settings()
 	match app:
 		"flashlight":
 			_app_body.text = _flashlight_text()
@@ -139,20 +154,53 @@ func _sms_text() -> String:
 
 func _tasks_text() -> String:
 	var manager := get_node_or_null("/root/TaskManager")
+	var im := get_node_or_null("/root/InventoryManager")
 	if manager == null or not manager.has_method("get_tasks"):
 		return "BRAK ZADAŃ"
 	var tasks: Array = manager.call("get_tasks")
 	if tasks.is_empty():
-		return "BRAK ZADAŃ\n\nPogdaj z sąsiadem."
+		return "BRAK ZADAŃ\n\nPogdaj z sąsiadem.\n[J otwiera dziennik]"
 	var lines: Array[String] = []
 	for task in tasks:
+		var is_ready := bool(task.get("ready", false))
+		var mark := "[X] " if is_ready else "[ ] "
 		var desc := str(task.get("description", "?"))
-		lines.append("• %s" % desc)
+		lines.append("%s%s" % [mark, desc])
+		for o in task.get("objectives", []):
+			var om := "[X]" if bool(o.get("done", false)) else "[ ]"
+			lines.append("  %s %s %d/%d" % [om, str(o.get("text", "")), int(o.get("current", 0)), int(o.get("amount", 1))])
+	if im != null and im.has_method("get_item_list"):
+		var items: Array = im.call("get_item_list")
+		if not items.is_empty():
+			var parts: Array[String] = []
+			for it in items:
+				parts.append("%sx%d" % [str(it.get("name", it.get("id", "?"))), int(it.get("count", 1))])
+			lines.append("\nEKWIPUNEK: " + ", ".join(parts))
 	if manager.has_method("get_completed_tasks"):
 		var done: Array = manager.call("get_completed_tasks")
 		if not done.is_empty():
 			lines.append("\nUKOŃCZONE: %d" % done.size())
 	return "\n".join(lines)
+
+
+func _apply_text_settings() -> void:
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm == null:
+		return
+	var ts := clampf(float(sm.get("text_scale")), 1.0, 1.5)
+	var hc := bool(sm.get("high_contrast"))
+	# Podnieś minimalne fonty telefonu: 8-11 px -> min. 12-14 px.
+	_tab_flash.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
+	_tab_sms.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
+	_tab_tasks.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
+	_app_body.add_theme_font_size_override("normal_font_size", maxi(13, int(10 * ts)))
+	_clock.add_theme_font_size_override("font_size", maxi(12, int(10 * ts)))
+	_battery.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
+	_action_button.add_theme_font_size_override("font_size", maxi(13, int(10 * ts)))
+	if hc:
+		_app_body.add_theme_color_override("default_color", Color(0.95, 0.93, 0.82))
+	else:
+		_app_body.remove_theme_color_override("default_color")
 
 
 func _toggle_flashlight() -> void:
@@ -199,3 +247,11 @@ func _update_battery() -> void:
 		if percent < 0:
 			percent = 87
 	_battery.text = "%d%%" % percent
+
+
+func _on_settings_changed(_key: String) -> void:
+	_refresh()
+
+
+func _reduce_motion() -> bool:
+	return false

@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cc8ggp5cgblaw" path="res://assets/mapa/galeria.png" id="7_galeria"]
 [ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="8_dialogi"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="9_fade"]
+[ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="10_pause"]
 
 [node name="Dwor" type="Node2D" unique_id=2079589117]
 script = ExtResource("1_map")
@@ -152,3 +153,5 @@ script = ExtResource("2_shop")
 [node name="Dialogi" parent="." unique_id=1703362122 instance=ExtResource("8_dialogi")]
 
 [node name="FadeIn" parent="." unique_id=1972478879 instance=ExtResource("9_fade")]
+
+[node name="PauseMenu" parent="." unique_id=1972478880 instance=ExtResource("10_pause")]

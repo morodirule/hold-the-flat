@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://n8c2tpaxwrfk"]
 
-[ext_resource type="Script" uid="uid://82l1c27xikiy" path="res://character_body_3d.gd" id="1_rwm0n"]
+[ext_resource type="Script" uid="uid://82l1c27xikiy" path="res://assets/scripts/player.gd" id="1_rwm0n"]
 [ext_resource type="PackedScene" uid="uid://blxh84sx2t0uw" path="res://assets/ui/retro_ntsc_overlay.tscn" id="2_s027a"]
 [ext_resource type="PackedScene" uid="uid://bn6wbhitbtkn1" path="res://assets/ui/player_ui.tscn" id="3_playerui"]
 

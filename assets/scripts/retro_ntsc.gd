@@ -2,7 +2,6 @@ extends CanvasLayer
 
 ## Full-screen retro / NTSC post-process overlay.
 ## Drop ui/retro_ntsc_overlay.tscn into a 3D scene; tweak the exports at runtime.
-## F2 toggles the effect.
 
 const _UNIFORMS := {
 	"pixelate": "pixelate",
@@ -121,14 +120,30 @@ const _UNIFORMS := {
 var _material: ShaderMaterial
 
 func _ready() -> void:
+	add_to_group("retro_ntsc")
+	enabled = true
 	_material = _screen.material as ShaderMaterial
 	_push_all()
 	_update_visibility()
+	_apply_settings()
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null and sm.has_signal("settings_changed"):
+		sm.settings_changed.connect(_on_settings_changed)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
-		enabled = not enabled
-		get_viewport().set_input_as_handled()
+
+func _on_settings_changed(_key: String) -> void:
+	_apply_settings()
+
+
+func _apply_settings() -> void:
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm == null:
+		return
+	# Retro zawsze włączone — brak przełącznika i brak reduce_motion.
+	if not enabled:
+		enabled = true
+		_update_visibility()
+	brightness = clampf(float(sm.get("brightness")), 0.7, 1.3)
 
 func _push_all() -> void:
 	for uniform: String in _UNIFORMS:

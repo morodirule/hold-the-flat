@@ -1,21 +1,21 @@
 extends Control
-## Main menu logic for res://assets/scenes/main_menu.tscn
+## Main menu logic for res://assets/scenes/menus/main_menu.tscn
 ## Wires up Graj / Ustawienia / Wyjscie buttons and the settings overlay
 ## (volume slider, fullscreen toggle, back button).
 
-@export var first_scene_path: String = "res://assets/scenes/mieszkanie.tscn"
+@export var first_scene_path: String = "res://assets/scenes/levels/mieszkanie.tscn"
 @export var hover_scale: float = 1.06
 @export var hover_duration: float = 0.12
 @export var press_scale: float = 0.96
 @export var hover_brighten: float = 1.12
 
-@onready var _graj_button: TextureButton = $Background/GrajButton
-@onready var _ustawienia_button: TextureButton = $Background/UstawieniaButton
-@onready var _wyjscie_button: TextureButton = $Background/WyjscieButton
-@onready var _settings_overlay: Control = $SettingsOverlay
-@onready var _volume_slider: HSlider = $SettingsOverlay/Center/SettingsPanel/SettingsVBox/VolumeRow/VolumeSlider
-@onready var _fullscreen_check: CheckButton = $SettingsOverlay/Center/SettingsPanel/SettingsVBox/FullscreenCheck
-@onready var _back_button: Button = $SettingsOverlay/Center/SettingsPanel/SettingsVBox/BackButton
+@onready var _graj_button: TextureButton = $MenuLayer/Background/GrajButton
+@onready var _ustawienia_button: TextureButton = $MenuLayer/Background/UstawieniaButton
+@onready var _wyjscie_button: TextureButton = $MenuLayer/Background/WyjscieButton
+@onready var _settings_overlay: Control = $MenuLayer/SettingsOverlay
+@onready var _volume_slider: HSlider = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/VolumeRow/VolumeSlider
+@onready var _fullscreen_check: CheckButton = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/FullscreenCheck
+@onready var _back_button: Button = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/BackButton
 
 
 var _base_scales: Dictionary = {}
@@ -23,12 +23,16 @@ var _hover_tweens: Dictionary = {}
 
 
 func _ready() -> void:
+	# Menu zawsze z widocznym kursorem, niezależnie od tego, z jakiej sceny
+	# tu trafiono (sceny 3D grają z myszą przechwyconą).
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_graj_button.pressed.connect(_on_graj_pressed)
 	_ustawienia_button.pressed.connect(_on_ustawienia_pressed)
 	_wyjscie_button.pressed.connect(_on_wyjscie_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
 	_volume_slider.value_changed.connect(_on_volume_changed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
+	_apply_accessible_names()
 
 	for button in [_graj_button, _ustawienia_button, _wyjscie_button]:
 		_setup_hover_button(button)
@@ -36,9 +40,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_center_pivots()
 
-	# Sync settings UI with current state.
-	_volume_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
-	_fullscreen_check.set_pressed_no_signal(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_sync_settings_ui()
+	_build_accessibility_rows()
+	_add_continue_button()
 
 	_settings_overlay.visible = false
 	_graj_button.grab_focus()
@@ -76,14 +80,91 @@ func _on_back_pressed() -> void:
 
 
 func _on_volume_changed(value: float) -> void:
-	var db := -80.0 if value <= 0.001 else linear_to_db(value)
-	AudioServer.set_bus_volume_db(0, db)
+	_settings_set("volume", value)
 
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
-	DisplayServer.window_set_mode(
-		DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED
-	)
+	_settings_set("fullscreen", enabled)
+
+
+func _sync_settings_ui() -> void:
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm == null:
+		_volume_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
+		_fullscreen_check.set_pressed_no_signal(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
+	_volume_slider.value = clampf(float(sm.get("volume")), 0.0, 1.0)
+	_fullscreen_check.set_pressed_no_signal(bool(sm.get("fullscreen")))
+
+
+func _settings_set(key: String, value: Variant) -> void:
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null and sm.has_method("set_value"):
+		sm.call("set_value", key, value)
+	else:
+		if key == "volume":
+			var db := -80.0 if float(value) <= 0.001 else linear_to_db(float(value))
+			AudioServer.set_bus_volume_db(0, db)
+		elif key == "fullscreen":
+			DisplayServer.window_set_mode(
+				DisplayServer.WINDOW_MODE_FULLSCREEN if bool(value) else DisplayServer.WINDOW_MODE_WINDOWED
+			)
+
+
+func _build_accessibility_rows() -> void:
+	# VBox bierzemy z żywego rodzica BackButton (nie z zahardkodowanej
+	# ścieżki), żeby przetrwać reorganizacje sceny (np. MenuLayer).
+	var vbox := _back_button.get_parent() as VBoxContainer
+	if vbox == null:
+		return
+	var back := _back_button
+	if is_instance_valid(back) and back.get_parent() == vbox:
+		vbox.remove_child(back)
+	const Builder := preload("res://assets/scripts/settings_builder.gd")
+	Builder.build_into(vbox)
+	if is_instance_valid(back) and back.get_parent() != vbox:
+		vbox.add_child(back)
+	_sync_settings_ui()
+
+
+func _apply_accessible_names() -> void:
+	# Obrazkowe przyciski nie mają tekstu — nadaj nazwy dla czytników / tooltipy.
+	_graj_button.tooltip_text = "Graj — rozpocznij grę"
+	_ustawienia_button.tooltip_text = "Ustawienia dostępności"
+	_wyjscie_button.tooltip_text = "Wyjście z gry"
+
+
+func _add_continue_button() -> void:
+	var sv := get_node_or_null("/root/SaveManager")
+	if sv == null or not bool(sv.call("has_save")):
+		return
+	var btn := Button.new()
+	btn.text = "Kontynuuj (wczytaj zapis)"
+	btn.add_theme_font_size_override("font_size", 22)
+	btn.pressed.connect(_on_continue_pressed)
+	# Rodzic z żywego node'a (Background pod MenuLayer) — nie ścieżka na sztywno.
+	var bg := _graj_button.get_parent()
+	if bg != null:
+		bg.add_child(btn)
+		btn.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		btn.offset_left = 60.0
+		btn.offset_right = -60.0
+		btn.offset_top = -70.0
+		btn.offset_bottom = -20.0
+	_update_continue_tooltip(btn)
+
+
+func _update_continue_tooltip(btn: Button) -> void:
+	var sv := get_node_or_null("/root/SaveManager")
+	if sv != null and sv.has_method("save_summary"):
+		btn.tooltip_text = str(sv.call("save_summary"))
+
+
+func _on_continue_pressed() -> void:
+	var sv := get_node_or_null("/root/SaveManager")
+	if sv != null and sv.has_method("load_game"):
+		if not bool(sv.call("load_game")):
+			_graj_button.grab_focus()
 
 
 func _setup_hover_button(button: TextureButton) -> void:

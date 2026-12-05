@@ -30,7 +30,7 @@ func fade_in() -> void:
 	_rect.visible = true
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(_rect, "color:a", 0.0, fade_duration)
+	_tween.tween_property(_rect, "color:a", 0.0, _eff_duration())
 	_tween.tween_callback(_on_fade_done)
 
 
@@ -39,7 +39,7 @@ func fade_out() -> void:
 	_rect.visible = true
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(_rect, "color:a", 1.0, fade_duration)
+	_tween.tween_property(_rect, "color:a", 1.0, _eff_duration())
 	_tween.tween_callback(_on_fade_done)
 
 
@@ -54,6 +54,11 @@ func fade_to_scene(scene_path: String) -> void:
 
 func is_fading() -> bool:
 	return _tween != null and _tween.is_valid()
+
+
+## Zawsze pełny fade (bez reduce-motion).
+func _eff_duration() -> float:
+	return fade_duration
 
 
 func _kill_tween() -> void:

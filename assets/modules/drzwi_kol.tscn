@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://daqtkhkf8bvmt"]
 
 [ext_resource type="PackedScene" uid="uid://be3i5iful52a1" path="res://assets/models/drzwi.glb" id="1_c5osb"]
-[ext_resource type="Script" uid="uid://byyxpcijs8r2n" path="res://drzwi.gd" id="2_ki34d"]
+[ext_resource type="Script" uid="uid://byyxpcijs8r2n" path="res://assets/modules/drzwi_kol.gd" id="2_ki34d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uwip1"]
 size = Vector3(1.0168762, 2.5665283, 0.27928162)
