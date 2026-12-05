@@ -1,0 +1,30 @@
+{
+	"id": "ExpeditionIntro",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam",
+			"text": "Lista zrobiona. Czas, żeby wykorzystać maskę i iść po rzeczy. Nikt inny nie będzie ryzykował.",
+			"next": "wybor"
+		},
+		"wybor": {
+			"speaker": "Adam",
+			"text": "Niestety mam bardzo mało czasu. Mogę pójść tylko do jednego sklepu. Gotowy?",
+			"choices": [
+				{"text": "Tak", "next": "tak"},
+				{"text": "Nie", "next": "nie"}
+			]
+		},
+		"tak": {
+			"speaker": "Adam (myśli)",
+			"text": "Dobra. Jeden sklep, biorę co się da i wracam rozdać.",
+			"emit": "TaskObjective:d1_ekspedycja:sklep:1",
+			"end": true
+		},
+		"nie": {
+			"speaker": "Adam (myśli)",
+			"text": "Jeszcze chwila... sprawdzę listę i wrócę.",
+			"end": true
+		}
+	}
+}

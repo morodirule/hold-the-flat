@@ -72,7 +72,14 @@
 			"next": "linia_10"
 		},
 		"linia_10": {
-			"text": "Dziękuję. Do widzenia."
+			"text": "Dziękuję. Do widzenia.",
+			"emit": "GiveQuest",
+			"next": "linia_12"
+		},
+		"linia_12": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"end": true
 		},
 		"linia_11": {
 			"speaker": "Mężczyzna",

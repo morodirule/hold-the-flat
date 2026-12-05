@@ -54,7 +54,17 @@
 		"podzieka": {
 			"speaker": "Antonina",
 			"text": "Dziękuję! Nie wiem, co bym bez pana zrobiła.",
-			"emit": "CompleteTask:pomoc_dla_antoniny",
+			"emit": "CompleteTask:d1_antonina",
+			"next": "dostawa"
+		},
+		"dostawa": {
+			"text": "",
+			"emit": "TaskObjective:d1_dostawa:antonina:1",
+			"next": "dostawa2"
+		},
+		"dostawa2": {
+			"text": "",
+			"emit": "CompleteTask:d1_dostawa",
 			"next": "zamknij"
 		},
 		"idzie": {

@@ -51,8 +51,7 @@
 		},
 		"final": {
 			"speaker": "Sprzedawca",
-			"text": "Działa! Dzięki wielkie. Weź sobie ten łom ze skrzyni — i tak tylko zawadza. Na zapleczu sam sobie pogrzeb, ja się nie schylam.",
-			"emit": "GiveItem:crowbar",
+			"text": "Działa! Dzięki wielkie. Łomu szukaj w piwnicy — tam zawsze coś leży.",
 			"next": "podzieka"
 		},
 		"podzieka": {

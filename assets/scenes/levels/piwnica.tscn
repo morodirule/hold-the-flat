@@ -1,8 +1,65 @@
 [gd_scene format=3 uid="uid://fbm27c2cuhnt"]
 
 [ext_resource type="PackedScene" uid="uid://b7v68thopcvi5" path="res://assets/models/piwnica.glb" id="1_uhk6e"]
+[ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/prefabs/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="3_dialogi"]
+[ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="4_fade"]
+[ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="5_pause"]
+[ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="6_interact"]
 
 [node name="Piwnica" type="Node3D" unique_id=2107571602]
 
-[node name="piwnica" parent="." unique_id=545955775 instance=ExtResource("1_uhk6e")]
+[node name="Geometry" type="Node3D" parent="." unique_id=3107571603]
+
+[node name="piwnica" parent="Geometry" unique_id=545955775 instance=ExtResource("1_uhk6e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1729641, 0, -1.0840025)
+
+[node name="Interactables" type="Node3D" parent="." unique_id=3107571604]
+
+[node name="Generator" parent="Interactables" unique_id=900300101 instance=ExtResource("6_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.0, -1.0)
+prompt_text = "[E] Sprawdź agregat"
+dialog_json_path = "res://assets/dialogs/PiwnicaGenerator.json"
+
+[node name="Maska" parent="Interactables" unique_id=900300102 instance=ExtResource("6_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.0, 0.5)
+prompt_text = "[E] Weź maskę"
+give_item = "mask"
+give_count = 1
+one_shot = true
+
+[node name="Lom" parent="Interactables" unique_id=900300103 instance=ExtResource("6_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.0, -0.5)
+prompt_text = "[E] Weź łom"
+give_item = "crowbar"
+give_count = 1
+one_shot = true
+
+[node name="Radio" parent="Interactables" unique_id=900300104 instance=ExtResource("6_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.0, 0.5)
+prompt_text = "[E] Weź krótkofalówkę"
+give_item = "radio"
+give_count = 1
+one_shot = true
+
+[node name="Bojler" parent="Interactables" unique_id=900300105 instance=ExtResource("6_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.0, -2.5)
+prompt_text = "[E] Sprawdź bojler"
+set_flag = "bojler_checked"
+set_flag_value = "true"
+
+[node name="Wyjscie" parent="Interactables" unique_id=900300106 instance=ExtResource("6_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.5)
+prompt_text = "[E] Wróć na klatkę"
+target_scene = "res://assets/scenes/levels/klatka_schodowa.tscn"
+
+[node name="UI" type="Node" parent="." unique_id=3107571605]
+
+[node name="FadeIn" parent="UI" unique_id=3107571606 instance=ExtResource("4_fade")]
+
+[node name="Dialogi" parent="UI" unique_id=3107571607 instance=ExtResource("3_dialogi")]
+
+[node name="PauseMenu" parent="UI" unique_id=3107571608 instance=ExtResource("5_pause")]
+
+[node name="Player" parent="." unique_id=3107571609 instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

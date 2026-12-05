@@ -1,0 +1,11 @@
+{
+	"id": "DialogKarolinaMarek118",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Karolina",
+			"text": "Dziękujemy jeszcze raz. Marek już spokojniejszy.",
+			"end": true
+		}
+	}
+}

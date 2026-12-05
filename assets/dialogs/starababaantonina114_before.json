@@ -103,6 +103,11 @@
 			"speaker": "Adam",
 			"text": "Przyniosę pani jedzenie. Proszę na mnie poczekać.",
 			"emit": "GiveQuest",
+			"next": "spis"
+		},
+		"spis": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
 			"next": "koniec"
 		},
 		"koniec": {

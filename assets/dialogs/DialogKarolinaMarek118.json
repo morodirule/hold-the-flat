@@ -226,7 +226,14 @@
 		},
 		"linia_29": {
 			"speaker": "Karolina",
-			"text": "Dziękujemy bardzo. Jesteśmy naprawde wdzięczni."
+			"text": "Dziękujemy bardzo. Jesteśmy naprawde wdzięczni.",
+			"emit": "GiveQuest",
+			"next": "linia_30"
+		},
+		"linia_30": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"end": true
 		}
 	},
 	"_editor": {

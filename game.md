@@ -610,7 +610,7 @@ Adam (wybór)
 
 —------------------------------------------------------------------------------------------------------------------------
 
-Jeśli adam otworzy nieznajomemu drzwi to się zarazi i wkrótce umrze, to skutkuje końcem gry i rozpoczęciem jej od ostatniego save.  Rozmywa się ekran i wo
+Jeśli adam otworzy nieznajomemu drzwi to się zarazi i wkrótce umrze, to skutkuje końcem gry i rozpoczęciem jej od ostatniego save.  Rozmywa się ekran i w ogóle. 
 
 —------------------------------------------------------------------------------------------------------------------------
 
@@ -618,3 +618,131 @@ Jeśli nie otworzy to gra toczy się dalej
 
 —------------------------------------------------------------------------------------------------------------------------
 
+Do recepcji przychodzi Kasjusz
+
+Kasjusz
+
+- Woda, którą wczoraj przyniosłeś była zatruta\! 
+
+Adam
+
+- Jak to zatruta? To niemożliwe. 
+
+Kasjusz
+
+- Okropnie się po niej czuje. Poinformowałem już resztę, żeby jej nie pili\! 
+
+Adam (wybór)
+
+- Niepotrzebnie siejesz panikę\! Niemożliwe żeby była zatruta\! Butelki były fabrycznie zamknięte\!  
+    
+- Ta… jasne. Jeszcze zobaczymy czy jesteś taki pomocny. 
+
+- Przestań kłamać\! Przestrzegaj zasad i wróć do swojego mieszkania. Jeśli chcesz się kontaktować to skorzystaj z telefonu na recepcję.
+
+
+Kasjusz
+
+- Nie kłamię\! Pewnie sabotujesz cały nasz blok.   
+- 
+
+Adam:
+
+- Mylisz się. Chce dla nas dobrze. Chce abyśmy dotrwali do ewakuacji i wyszli stąd cało. 
+
+
+Kasjusz:
+
+- Ta… akurat. Jeszcze zobaczymy.   
+   
+
+Adam:
+
+- Ah... Dlaczego on się tak czepia.   
+- Mam nadzieję, że nie planuje nic dziwnego. 
+
+—------------------------------------------------------------------------------------------------------------------------
+
+Dzwoni telefon spod 118
+
+Mama z synem. Okazuje się, że potrzebne są produkty, których nie przyniosłeś dzień wcześniej. (albo baton, albo insulina)
+
+Przypadek 1\. 
+
+Karolina:
+
+- Pilnie potrzebna jest insulina\! Prosze przynieś mi ją do wieczora inaczej Marek może dostać kwasicy ketonowej\! 
+
+Adam:
+
+- Jasne, zrobię to priorytetowo. 
+
+W tym wypadku weźmie też leki dla babuszki antoniny. 
+
+Przypadek 2\. 
+
+- Marek ma spadek cukru\! Pilnie potrzebny jest jakiś słodki baton\! Prosze przynieś mi go do wieczora, inaczej mój syn dostać drgawek albo co gorsza zapaść w śpiączke\! 
+
+Adam:
+
+- Jasne, zrobię to priorytetowo. 
+
+W tym wypadku przynosisz dodatkowo jedzonko dla babuszki i Julii i dla samego siebie. 
+
+—------------------------------------------------------------------------------------------------------------------------
+
+ Przed samym wyjściem gasną światła w całym budynku
+
+Postanawiasz załatwić to po powrocie ze sklepu
+
+Adam:
+
+- Cholera\! Jeszcze tego mi brakowało. 
+
+Jeśli dzień wcześniej zabrałeś ze sobą paliwo do agregatu to jest opcja włączenia prądu przed wyjściem po rzeczy. 
+
+Opcja 1  
+Adam (wybór)
+
+- Priorytetem jest  insulina. Nie mogę się ociągać.  
+- Szybko załatwię sytuację z brakiem prądu i pójdę do sklepu. 
+
+
+Opcja 2\.   
+Adam (wybór)
+
+- Priorytetem jest baton. Nie mogę się ociągać.  
+  Szybko załatwię sytuację z brakiem prądu i pójdę do sklepu.
+
+
+Jeśli nie zabrał wcześniej paliwa to od razu udaje się na ekspedycje (Jednak może iść tylko do jednego sklepu) Jeśli wybierze sklep z paliwem i nie pomoże Markowi, to gra się zakończy. Jeśli jednak wybierze aptekę to uratuje dziecko i gra będzie kontynuowana. 
+
+Jeśli natomiast nie ma ani tego ani tego to priorytetem jest apteka.
+
+Opcja 3\. 
+
+- Muszę zdobyć insulinę za wszelką cenę.   
+- Muszę zdobyć paliwo, aby zasilić agregat i włączyć prąd. 
+
+
+Opcja 4\.
+
+- Muszę zdobyć batona za wszelką cenę.   
+- Muszę zdobyć paliwo, aby zasilić agregat i włączyć prąd. 
+
+Pamiętaj, gra się zakończy jeśli jakiś członek z mieszkań umrze. 
+
+1. STONKA  
+- Aby ją otworzyć potrzeba łomu  
+- W środku znajdują się produkty spożywcze, woda, batonik, podpaski oraz baterie do słuchawek. 
+
+
+2. GALERIA   
+- W środku znajdują się: produkty spożywcze, woda, paliwo, podpaski    
+3. APTEKA  
+- W środku znajdują się: leki na serce, zgrzewka wody, insulina, baterie do słuchawek i podpaski. 
+
+
+4. SKLEP SPOŻYWCZY  
+- znajduje się tu dużo produktów spożywczych, dużo zgrzewek wody oraz baton   
+- 

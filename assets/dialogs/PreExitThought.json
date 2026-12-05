@@ -1,0 +1,16 @@
+{
+	"id": "PreExitThought",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam (myśli)",
+			"text": "Zanim zacznę obchód, powinienem sprawdzić czym dysponujemy w piwnicy.",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "Maska, łom, krótkofalówka... i agregat. Bez prądu długo nie pociągniemy.",
+			"end": true
+		}
+	}
+}

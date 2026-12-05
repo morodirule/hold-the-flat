@@ -52,7 +52,13 @@
 		},
 		"linia_6": {
 			"speaker": "Adam",
-			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  "
+			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  ",
+			"emit": "SetFlag:kasjusz_door_knocked:true",
+			"next": "linia_7"
+		},
+		"linia_7": {
+			"text": "",
+			"end": true
 		}
 	},
 	"_editor": {

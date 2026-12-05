@@ -94,7 +94,14 @@
 		},
 		"linia_13": {
 			"speaker": "Julia",
-			"text": "Dobrze, dziękuję. Czekam na informacje."
+			"text": "Dobrze, dziękuję. Czekam na informacje.",
+			"emit": "GiveQuest",
+			"next": "linia_14"
+		},
+		"linia_14": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"end": true
 		}
 	},
 	"_editor": {

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="7_pause"]
 [ext_resource type="PackedScene" uid="uid://cquk7gm1qidak" path="res://assets/models/korytarz.glb" id="8_visual"]
 [ext_resource type="Script" uid="uid://rh7xrrj8rupv" path="res://assets/scripts/collider_visual_hider.gd" id="9_hider"]
+[ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="10_interact"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -62,6 +63,75 @@ DialougeID = "starababaantonina114"
 transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
 dialog_json_path = "res://assets/dialogs/starababaantonina114_before.json"
 dialog_id = "starababaantonina114"
+
+[node name="Door_Julia115" parent="Interactables" unique_id=900400101 instance=ExtResource("4_4x8w0")]
+transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, -0.5, 2.107554, -8.5)
+DialougeID = "DialogJulia115"
+
+[node name="DialogTrigger_Julia" parent="Interactables/Door_Julia115" unique_id=900400102 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+dialog_json_path = "res://assets/dialogs/DialogJulia115.json"
+dialog_id = "DialogJulia115"
+
+[node name="Door_Karolina118" parent="Interactables" unique_id=900400103 instance=ExtResource("4_4x8w0")]
+transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 0.5, 2.107554, -8.8)
+DialougeID = "DialogKarolinaMarek118"
+
+[node name="DialogTrigger_Karolina" parent="Interactables/Door_Karolina118" unique_id=900400104 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+dialog_json_path = "res://assets/dialogs/DialogKarolinaMarek118.json"
+dialog_id = "DialogKarolinaMarek118"
+
+[node name="Door_Mateusz113" parent="Interactables" unique_id=900400105 instance=ExtResource("4_4x8w0")]
+transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 1.5, 2.107554, -9.0)
+DialougeID = "Mateusz113"
+
+[node name="DialogTrigger_Mateusz" parent="Interactables/Door_Mateusz113" unique_id=900400106 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+dialog_json_path = "res://assets/dialogs/Mateusz113.json"
+dialog_id = "Mateusz113"
+
+[node name="Door_Kasjusz116" parent="Interactables" unique_id=900400107 instance=ExtResource("4_4x8w0")]
+transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 3.0, 2.107554, -9.3)
+DialougeID = "Dialog116Kasjusz"
+
+[node name="DialogTrigger_Kasjusz" parent="Interactables/Door_Kasjusz116" unique_id=900400108 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+dialog_json_path = "res://assets/dialogs/Dialog116Kasjusz.json"
+dialog_id = "Dialog116Kasjusz"
+
+[node name="ReceptionBoard" parent="Interactables" unique_id=900400109 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.5, -7.0)
+prompt_text = "[E] Powieś regulamin"
+dialog_json_path = "res://assets/dialogs/ReceptionBoard.json"
+
+[node name="ReceptionReport" parent="Interactables" unique_id=900400110 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.5, -7.0)
+prompt_text = "[E] Zgłoś spis mieszkańców"
+dialog_json_path = "res://assets/dialogs/ReceptionReport.json"
+
+[node name="ReceptionKasjusz" parent="Interactables" unique_id=900400111 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 1.5, -7.0)
+prompt_text = "[E] Porozmawiaj (recepcja)"
+dialog_json_path = "res://assets/dialogs/Kasjusz_konfrontacja_na_recepcji.json"
+dialog_id = "Kasjusz_konfrontacja_na_recepcji"
+
+[node name="BasementDoor" parent="Interactables" unique_id=900400112 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 1.0, -7.5)
+prompt_text = "[E] Zejdź do piwnicy"
+target_scene = "res://assets/scenes/levels/piwnica.tscn"
+
+[node name="ExitDwor" parent="Interactables" unique_id=900400113 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.0, -7.5)
+prompt_text = "[E] Wyjdź na dwór (ekspedycja)"
+requires_task = "d1_spis,d1_regulamin,d1_piwnica"
+locked_prompt = "Najpierw ukończ spis, regulamin i piwnicę."
+target_scene = "res://assets/scenes/levels/dwor.tscn"
+
+[node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.5, -10.5)
+prompt_text = "[E] Wróć do mieszkania"
+target_scene = "res://assets/scenes/levels/mieszkanie.tscn"
 
 [node name="UI" type="Node" parent="." unique_id=1396088815]
 

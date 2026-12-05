@@ -1,0 +1,34 @@
+{
+	"id": "EveningSleep",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam",
+			"text": "Na dzisiaj wystarczy. Udało się zdobyć potrzebne rzeczy. Powinno wystarczyć na jakiś czas.",
+			"next": "lista"
+		},
+		"lista": {
+			"speaker": "Adam (myśli)",
+			"text": "Sprawdzam listę... wszyscy odhaczeni. Jutro ewakuacja coraz bliżej.",
+			"emit": "TaskObjective:d1_wieczor:sen:1",
+			"next": "sms"
+		},
+		"sms": {
+			"speaker": "Mateusz (SMS)",
+			"text": "Oby udało się dotrwać do ewakuacji bez problemów...",
+			"next": "odp"
+		},
+		"odp": {
+			"speaker": "Adam (SMS)",
+			"text": "Dokładnie. Odezwij się jakbyś czegoś potrzebował. Idę spać, miałem ciężki dzień.",
+			"emit": "SetFlag:day1_complete:true",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "DZIEŃ 1 UKOŃCZONY. Dzień 2 — w przygotowaniu.",
+			"emit": "CompleteTask:d1_wieczor",
+			"end": true
+		}
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"id": "PaperRegulamin",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam (myśli)",
+			"text": "Dobra, spisuję zasady. Siedem punktów, krótko i na temat.",
+			"next": "regulamin"
+		},
+		"regulamin": {
+			"speaker": "REGULAMIN",
+			"text": "1. Całkowity zakaz opuszczania budynku.\n2. Wspólne zapasy podlegają ustalonemu podziałowi.\n3. Zakaz wpuszczania osób z zewnątrz.\n4. Ograniczyć kontakty między mieszkańcami do minimum.\n5. Zakaz rozpowszechniania niepotwierdzonych informacji.\n6. W razie zagrożenia pozostań w mieszkaniu i czekaj na instrukcję.\n7. Zaleca się pozostawanie w mieszkaniach.",
+			"emit": "TaskObjective:d1_regulamin:spisanie:1",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "Gotowe. Teraz wywiesić to przy recepcji na parterze.",
+			"emit": "SetFlag:regulamin_written:true",
+			"end": true
+		}
+	}
+}

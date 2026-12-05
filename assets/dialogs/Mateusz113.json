@@ -1,0 +1,45 @@
+{
+	"id": "Mateusz113",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 113?",
+			"choices": [
+				{"text": "Tak", "next": "puk"},
+				{"text": "Nie"}
+			]
+		},
+		"puk": {
+			"speaker": "Mateusz",
+			"text": "Adam! Wchodź. Słyszałem, że bierzesz dowodzenie.",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Robię spis mieszkańców przed ewakuacją. Mieszkasz sam?",
+			"next": "mateusz"
+		},
+		"mateusz": {
+			"speaker": "Mateusz",
+			"text": "Sam. Na razie nic nie potrzebuję, ale jedzenie na zapas się przyda. Jakby co, pełnię wartę gdy wyjdziesz.",
+			"emit": "GiveQuest",
+			"next": "spis"
+		},
+		"spis": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"next": "spis2"
+		},
+		"spis2": {
+			"text": "",
+			"emit": "TaskObjective:d1_mateusz:rozmowa:1",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam",
+			"text": "Dzięki. W razie czego dzwoń na recepcję.",
+			"emit": "CompleteTask:d1_mateusz",
+			"end": true
+		}
+	}
+}

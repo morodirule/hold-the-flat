@@ -1,0 +1,29 @@
+{
+	"id": "ReceptionBoard",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "regulamin_written",
+			"next_true": "wywies",
+			"next_false": "brak"
+		},
+		"brak": {
+			"speaker": "Adam (myśli)",
+			"text": "Najpierw muszę spisać regulamin w mieszkaniu. Bez kartki nie mam co wieszać.",
+			"end": true
+		},
+		"wywies": {
+			"speaker": "Adam",
+			"text": "Wywieszam regulamin przy recepcji. Siedem zasad, czytelnie.",
+			"emit": "TaskObjective:d1_regulamin:wywieszenie:1",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "Regulamin wisi. Teraz obchód po mieszkańcach.",
+			"emit": "CompleteTask:d1_regulamin",
+			"end": true
+		}
+	}
+}

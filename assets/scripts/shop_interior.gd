@@ -18,32 +18,34 @@ const SHOP_DATA: Dictionary = {
 		"subtitle": "Spożywczy — weź, czego potrzebujesz.",
 		"accent": Color(0.95, 0.78, 0.40),
 		"items": [
-			{"id": "cukierek", "count": 1},
-			{"id": "food", "count": 1},
-			{"id": "water", "count": 1},
+			{"id": "food", "count": 4},
+			{"id": "water", "count": 4},
 			{"id": "sugar_food", "count": 1},
-			{"id": "toilet_paper", "count": 2},
-			{"id": "pads", "count": 1},
+			{"id": "toilet_paper", "count": 1},
 		],
 	},
 	"apteka": {
 		"title": "APTEKA",
-		"subtitle": "Farmaceuta — leki i środki opatrunkowe.",
+		"subtitle": "Apteka — leki i środki opatrunkowe.",
 		"accent": Color(0.55, 0.80, 0.90),
 		"items": [
 			{"id": "heart_meds", "count": 1},
+			{"id": "water", "count": 2},
 			{"id": "insulin", "count": 1},
-			{"id": "mask", "count": 1},
+			{"id": "hearing_batteries", "count": 1},
+			{"id": "pads", "count": 1},
 		],
 	},
 	"stonka": {
 		"title": "STONKA",
-		"subtitle": "Second hand — taniej niż wszędzie.",
+		"subtitle": "Second hand — gratownia (potrzebny łom).",
 		"accent": Color(0.86, 0.62, 0.45),
 		"items": [
+			{"id": "food", "count": 2},
+			{"id": "water", "count": 2},
+			{"id": "sugar_food", "count": 1},
+			{"id": "pads", "count": 1},
 			{"id": "hearing_batteries", "count": 1},
-			{"id": "radio", "count": 1},
-			{"id": "fuel", "count": 1},
 		],
 	},
 	"galeria": {
@@ -51,16 +53,17 @@ const SHOP_DATA: Dictionary = {
 		"subtitle": "Galeria handlowa — wszystko w jednym miejscu.",
 		"accent": Color(0.72, 0.62, 0.95),
 		"items": [
-			{"id": "food", "count": 1},
-			{"id": "hearing_batteries", "count": 1},
-			{"id": "mask", "count": 1},
+			{"id": "food", "count": 3},
+			{"id": "water", "count": 3},
+			{"id": "fuel", "count": 1},
+			{"id": "pads", "count": 1},
 		],
 	},
 }
 
 ## Id przedmiotu odblokowującego przeszukiwanie gratów w Stonce.
-## Łom wręcza sprzedawca w dialogu stonka_dialog (po oddaniu baterii),
-## więc celowo NIE ma go na półce (nie dałoby się go inaczej zdobyć).
+## Łom leży w piwnicy (game.md: maska, łom, krótkofalówki z piwnicy),
+## więc gratownia wymaga wcześniejszego obrotu piwnicy.
 const CROWBAR_ITEM_ID := "crowbar"
 
 ## Który sklep otworzyć — ustawiane w każdej scenie wnętrza.
@@ -379,13 +382,25 @@ func _on_item_picked(item_id: String, count: int) -> void:
 	if is_instance_valid(_feedback):
 		_feedback.text = "Wzięto: %s +%d" % [display_name, count]
 	_refresh_inventory()
+	_try_complete_supply_tasks()
 
 
 func _on_back_pressed() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_try_complete_supply_tasks()
 	var fade := get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
 		fade.call("fade_to_scene", back_scene)
 		return
 	if get_tree().change_scene_to_file(back_scene) != OK:
 		push_error("[ShopInterior] Nie mogę wrócić do sceny: %s" % back_scene)
+
+
+## Po podniesieniu zapasów spróbuj domknąć zadania typu item (uzupełnij/paliwo).
+func _try_complete_supply_tasks() -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null or not tm.has_method("is_task_ready_to_complete"):
+		return
+	for tid in ["d1_uzupelnij", "d1_paliwo", "d1_antonina", "d1_julia", "d1_karolina"]:
+		if bool(tm.call("is_task_ready_to_complete", tid)):
+			tm.call("complete_task", tid)

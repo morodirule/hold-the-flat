@@ -1,0 +1,11 @@
+{
+	"id": "DialogJulia115",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Julia",
+			"text": "Dziękuję jeszcze raz. Proszę na siebie uważać na zewnątrz.",
+			"end": true
+		}
+	}
+}

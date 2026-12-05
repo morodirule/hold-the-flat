@@ -7,8 +7,24 @@
 			"description": "Sprawdź swoje zapasy",
 			"priority": 2,
 			"day": 1,
+			"stars_max": 2,
 			"objectives": [
-				{"id": "lodowka", "text": "Zajrzyj do lodówki", "type": "interact", "target": "fridge"}
+				{"id": "lodowka", "text": "Zajrzyj do lodówki", "type": "interact", "target": "fridge", "amount": 1}
+			],
+			"unlocks": ["d1_uzupelnij"]
+		},
+		{
+			"id": "d1_uzupelnij",
+			"dialog_id": "intro_fridge",
+			"title": "Uzupełnij zapasy",
+			"description": "Uzupełnij swoje zapasy (jedzenie i woda)",
+			"priority": 2,
+			"day": 1,
+			"stars_max": 2,
+			"requires": ["d1_zapasy"],
+			"objectives": [
+				{"id": "food", "text": "Zdobądź jedzenie", "type": "item", "target": "food", "amount": 1},
+				{"id": "water", "text": "Zdobądź wodę", "type": "item", "target": "water", "amount": 1}
 			]
 		},
 		{
@@ -18,20 +34,10 @@
 			"description": "Napisz regulamin i wywieś go na parterze",
 			"priority": 1,
 			"day": 1,
+			"stars_max": 2,
 			"objectives": [
-				{"id": "spisanie", "text": "Spisz zasady bloku", "type": "interact", "target": "paper"},
-				{"id": "wywieszenie", "text": "Wywieś regulamin przy recepcji", "type": "interact", "target": "reception_board"}
-			]
-		},
-		{
-			"id": "d1_spis",
-			"dialog_id": "intro_spis",
-			"title": "Spis mieszkańców",
-			"description": "Sporządź listę mieszkańców",
-			"priority": 1,
-			"day": 1,
-			"objectives": [
-				{"id": "mieszkancy", "text": "Odwiedź mieszkańców", "type": "talk", "target": "mieszkancy", "amount": 4}
+				{"id": "spisanie", "text": "Spisz zasady bloku", "type": "interact", "target": "paper", "amount": 1},
+				{"id": "wywieszenie", "text": "Wywieś regulamin przy recepcji", "type": "interact", "target": "reception_board", "amount": 1}
 			]
 		},
 		{
@@ -41,8 +47,152 @@
 			"description": "Przeszukaj piwnicę",
 			"priority": 1,
 			"day": 1,
+			"stars_max": 3,
 			"objectives": [
-				{"id": "obchod", "text": "Zrób obchód piwnicy", "type": "interact", "target": "piwnica"}
+				{"id": "obchod", "text": "Zrób obchód piwnicy (agregat)", "type": "interact", "target": "piwnica", "amount": 1},
+				{"id": "maska", "text": "Zabierz maskę (opcjonalnie)", "type": "item", "target": "mask", "amount": 1, "optional": true},
+				{"id": "lom", "text": "Zabierz łom (opcjonalnie)", "type": "item", "target": "crowbar", "amount": 1, "optional": true},
+				{"id": "radio", "text": "Zabierz krótkofalówkę (opcjonalnie)", "type": "item", "target": "radio", "amount": 1, "optional": true}
+			],
+			"unlocks": ["d1_paliwo"]
+		},
+		{
+			"id": "d1_paliwo",
+			"dialog_id": "intro_paliwo",
+			"title": "Paliwo",
+			"description": "Zdobądź paliwo do agregatu",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 2,
+			"requires": ["d1_piwnica"],
+			"objectives": [
+				{"id": "paliwo", "text": "Przynieś paliwo", "type": "item", "target": "fuel", "amount": 1}
+			]
+		},
+		{
+			"id": "d1_spis",
+			"dialog_id": "intro_spis",
+			"title": "Spis mieszkańców",
+			"description": "Sporządź listę mieszkańców i zgłoś ją na recepcji",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 3,
+			"objectives": [
+				{"id": "mieszkancy", "text": "Porozmawiaj z mieszkańcami (113, 114, 115, 116, 118)", "type": "talk", "target": "mieszkancy", "amount": 5},
+				{"id": "raport", "text": "Zgłoś listę na recepcji", "type": "interact", "target": "reception_report", "amount": 1}
+			],
+			"unlocks": ["d1_ekspedycja"]
+		},
+		{
+			"id": "d1_ekspedycja",
+			"dialog_id": "intro_ekspedycja",
+			"title": "Ekspedycja",
+			"description": "Wybierz jeden sklep i przynieś zapasy",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 2,
+			"requires": ["d1_spis", "d1_regulamin", "d1_piwnica"],
+			"objectives": [
+				{"id": "sklep", "text": "Wejdź do jednego sklepu", "type": "interact", "target": "dwor", "amount": 1}
+			],
+			"unlocks": ["d1_dostawa"]
+		},
+		{
+			"id": "d1_dostawa",
+			"dialog_id": "intro_dostawa",
+			"title": "Dostawa",
+			"description": "Roznieś zapasy pod drzwi mieszkańców",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 3,
+			"requires": ["d1_ekspedycja"],
+			"objectives": [
+				{"id": "antonina", "text": "Dostarcz Antoninie (114)", "type": "deliver", "target": "antonina", "amount": 1},
+				{"id": "julia", "text": "Dostarcz Julii (115)", "type": "deliver", "target": "julia", "amount": 1},
+				{"id": "karolina", "text": "Dostarcz Karolinie i Markowi (118)", "type": "deliver", "target": "karolina", "amount": 1},
+				{"id": "kasjusz_extra", "text": "Dodatkowo: Kasjusz (116, opcjonalnie)", "type": "deliver", "target": "kasjusz", "amount": 1, "optional": true},
+				{"id": "mateusz_extra", "text": "Dodatkowo: Mateusz (113, opcjonalnie)", "type": "deliver", "target": "mateusz", "amount": 1, "optional": true}
+			],
+			"unlocks": ["d1_wieczor"]
+		},
+		{
+			"id": "d1_wieczor",
+			"dialog_id": "intro_wieczor",
+			"title": "Wieczór",
+			"description": "Sprawdź listę, zjedz coś i połóż się spać",
+			"priority": 2,
+			"day": 1,
+			"stars_max": 2,
+			"requires": ["d1_dostawa"],
+			"objectives": [
+				{"id": "sen", "text": "Połóż się spać", "type": "interact", "target": "bed", "amount": 1}
+			]
+		},
+		{
+			"id": "d1_antonina",
+			"dialog_id": "starababaantonina114",
+			"title": "Pomoc Antoninie (114)",
+			"description": "Przynieś jedzenie i leki dla Antoniny",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 3,
+			"objectives": [
+				{"id": "food", "text": "Jedzenie dla Antoniny", "type": "item", "target": "food", "amount": 1},
+				{"id": "heart_meds", "text": "Leki na serce", "type": "item", "target": "heart_meds", "amount": 1},
+				{"id": "batteries", "text": "Baterie do aparatu (opcjonalnie)", "type": "item", "target": "hearing_batteries", "amount": 1, "optional": true}
+			]
+		},
+		{
+			"id": "d1_julia",
+			"dialog_id": "DialogJulia115",
+			"title": "Pomoc Julii (115)",
+			"description": "Przynieś jedzenie, wodę i podpaski dla Julii",
+			"priority": 2,
+			"day": 1,
+			"stars_max": 2,
+			"objectives": [
+				{"id": "food", "text": "Jedzenie", "type": "item", "target": "food", "amount": 1},
+				{"id": "water", "text": "Woda", "type": "item", "target": "water", "amount": 1},
+				{"id": "pads", "text": "Podpaski", "type": "item", "target": "pads", "amount": 1}
+			]
+		},
+		{
+			"id": "d1_karolina",
+			"dialog_id": "DialogKarolinaMarek118",
+			"title": "Pomoc Karolinie i Markowi (118)",
+			"description": "Przynieś wodę, papier i coś słodkiego dla Marka",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 3,
+			"objectives": [
+				{"id": "water", "text": "Woda", "type": "item", "target": "water", "amount": 1},
+				{"id": "toilet_paper", "text": "Papier toaletowy", "type": "item", "target": "toilet_paper", "amount": 1},
+				{"id": "sugar_food", "text": "Coś słodkiego dla Marka", "type": "item", "target": "sugar_food", "amount": 1},
+				{"id": "insulin", "text": "Insulina (opcjonalnie, na zapas)", "type": "item", "target": "insulin", "amount": 1, "optional": true}
+			]
+		},
+		{
+			"id": "d1_mateusz",
+			"dialog_id": "Mateusz113",
+			"title": "Lista: Mateusz (113)",
+			"description": "Wpisz Mateusza na listę mieszkańców",
+			"priority": 3,
+			"day": 1,
+			"stars_max": 2,
+			"objectives": [
+				{"id": "rozmowa", "text": "Porozmawiaj z Mateuszem", "type": "talk", "target": "mateusz", "amount": 1}
+			]
+		},
+		{
+			"id": "d1_kasjusz",
+			"dialog_id": "Kasjusz_konfrontacja_na_recepcji",
+			"title": "Spis: Kasjusz (116)",
+			"description": "Uzupełnij spis o Kasjusza z recepcji",
+			"priority": 2,
+			"day": 1,
+			"stars_max": 2,
+			"objectives": [
+				{"id": "woda", "text": "Woda dla Kasjusza (opcjonalnie)", "type": "item", "target": "water", "amount": 1, "optional": true}
 			]
 		},
 		{
@@ -53,9 +203,9 @@
 		},
 		{
 			"id": "pomoc_dla_antoniny",
-			"dialog_id": "starababaantonina114",
-			"description": "Przynieś jedzenie i leki dla Antoniny (114)",
-			"priority": 1
+			"dialog_id": "starababaantonina114_LEGACY",
+			"description": "[DEV] Stary quest Antoniny — nieużywany (zastąpiony przez d1_antonina)",
+			"priority": 3
 		},
 		{
 			"id": "baterie_do_aparatu",

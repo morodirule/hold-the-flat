@@ -1,0 +1,40 @@
+{
+	"id": "PiwnicaGenerator",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam (myśli)",
+			"text": "Agregat... bak prawie pusty. Bez paliwa nie ruszy.",
+			"next": "sprawdz"
+		},
+		"sprawdz": {
+			"type": "if",
+			"condition": "has_fuel",
+			"next_true": "zalej",
+			"next_false": "brak"
+		},
+		"zalej": {
+			"speaker": "Adam",
+			"text": "Mam paliwo. Dolewam do agregatu.",
+			"emit": "TaskObjective:d1_paliwo:paliwo:=1",
+			"next": "paliwo_done"
+		},
+		"paliwo_done": {
+			"text": "",
+			"emit": "CompleteTask:d1_paliwo",
+			"next": "koniec"
+		},
+		"brak": {
+			"speaker": "Adam (myśli)",
+			"text": "Muszę zdobyć paliwo. Galeria powinna je mieć. Zanotuję do dziennika.",
+			"emit": "TaskObjective:d1_piwnica:obchod:1",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "Piwnica sprawdzona. Maska, łom i krótkofalówka się przydadzą. Bojler wygląda na sprawny.",
+			"emit": "CompleteTask:d1_piwnica",
+			"end": true
+		}
+	}
+}

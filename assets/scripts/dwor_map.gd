@@ -52,6 +52,8 @@ func _ready() -> void:
 			_shop_manager.connect("shop_entered", _on_shop_entered)
 	_refresh_shop_visuals()
 	(_buttons["sklep"] as TextureButton).call_deferred("grab_focus")
+	_ensure_ekspedycja_task()
+	call_deferred("_maybe_play_intro")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,6 +97,7 @@ func _on_shop_pressed(shop_id: String) -> void:
 
 func _on_shop_entered(_shop_id: String) -> void:
 	_refresh_shop_visuals()
+	_report_ekspedycja()
 
 
 ## Przygasza sklepy niedostępne dziś (limit 1 sklep / dzień), żeby gracz
@@ -165,3 +168,44 @@ func _check_map_textures() -> void:
 	for tex_path in MAP_TEXTURES:
 		if not FileAccess.file_exists(tex_path):
 			push_warning("[Dwor] Brak pliku arta (dodaj go do repo): %s" % tex_path)
+
+
+## Day 1: ekspedycja — intro raz + raport wejścia do sklepu.
+func _maybe_play_intro() -> void:
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	if bool(flags.get("expedition_intro_shown", false)):
+		return
+	if bool(dm.get("is_active")):
+		return
+	await get_tree().process_frame
+	if dm != null and dm.has_method("start_dialog"):
+		if bool(dm.call("start_dialog", "res://assets/dialogs/ExpeditionIntro.json")):
+			flags["expedition_intro_shown"] = true
+
+
+func _ensure_ekspedycja_task() -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null or not tm.has_method("grant_task"):
+		return
+	if tm.has_method("is_granted") and bool(tm.call("is_granted", "d1_ekspedycja")):
+		return
+	tm.call("grant_task", "d1_ekspedycja")
+
+
+func _report_ekspedycja() -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null:
+		return
+	if tm.has_method("report_objective"):
+		tm.call("report_objective", "d1_ekspedycja", "sklep", 1)
+	if tm.has_method("is_task_ready_to_complete") and tm.has_method("complete_task"):
+		if bool(tm.call("is_task_ready_to_complete", "d1_ekspedycja")):
+			tm.call("complete_task", "d1_ekspedycja")
+		# Zapasy uzupełnione? Spróbuj domknąć po powrocie ze sklepu.
+		for tid in ["d1_uzupelnij", "d1_paliwo"]:
+			if tm.has_method("is_task_ready_to_complete"):
+				if bool(tm.call("is_task_ready_to_complete", tid)):
+					tm.call("complete_task", tid)

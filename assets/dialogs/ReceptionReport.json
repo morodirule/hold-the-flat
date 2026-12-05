@@ -1,0 +1,29 @@
+{
+	"id": "ReceptionReport",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_obj_d1_spis_mieszkancy",
+			"next_true": "raport",
+			"next_false": "brak"
+		},
+		"brak": {
+			"speaker": "Adam (myśli)",
+			"text": "Najpierw muszę obejść wszystkie mieszkania: 113, 114, 115, 116 i 118.",
+			"end": true
+		},
+		"raport": {
+			"speaker": "Adam",
+			"text": "Lista gotowa: Antonina, Julia, Karolina z Markiem, Mateusz i Kasjusz. Zgłaszam do administracji.",
+			"emit": "TaskObjective:d1_spis:raport:1",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "Spis zgłoszony. Mogę iść na ekspedycję po zapasy.",
+			"emit": "CompleteTask:d1_spis",
+			"end": true
+		}
+	}
+}
