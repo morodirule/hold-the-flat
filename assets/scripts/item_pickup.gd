@@ -96,7 +96,7 @@ func _make_prompt() -> String:
 	var label := item_label.strip_edges()
 	if label == "":
 		label = item_id
-	return "%s (%s)" % [prompt_text, label]
+	return "%s: %s" % [prompt_text, label]
 
 
 func _is_player(body: Node) -> bool:

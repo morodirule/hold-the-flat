@@ -64,9 +64,6 @@ func _input(event: InputEvent) -> void:
 		elif _is_paused:
 			resume_game()
 			get_viewport().set_input_as_handled()
-		elif _is_journal_open():
-			# Dziennik sam zamyka się na Esc — nie pauzuj wtedy.
-			pass
 		else:
 			# Pauza dozwolona także w trakcie dialogu (DialogManager ma
 			# PROCESS_ALWAYS, więc okno dialogu nie zamarza).
@@ -187,11 +184,6 @@ func _apply_accessible_names() -> void:
 	_resume_button.tooltip_text = "Wróć — wznów grę"
 	_settings_button.tooltip_text = "Ustawienia dostępności"
 	_exit_button.tooltip_text = "Wyjście do menu głównego"
-
-
-func _is_journal_open() -> bool:
-	var j := get_node_or_null("/root/JournalOverlay")
-	return j != null and j.has_method("is_open") and bool(j.call("is_open"))
 
 
 func _is_dialog_active() -> bool:

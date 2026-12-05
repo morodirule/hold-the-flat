@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/item_pickup_2d.gd" id="1_pickup"]
+
+[node name="ItemPickup2D" type="Button"]
+custom_minimum_size = Vector2(380, 112)
+focus_mode = 2
+script = ExtResource("1_pickup")

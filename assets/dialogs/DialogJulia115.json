@@ -1,0 +1,164 @@
+{
+	"id": "DialogJulia115",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 115?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"linia": {
+			"speaker": "Kobieta",
+			"text": "Tak?",
+			"next": "linia_2"
+		},
+		"linia_2": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Przeprowadzam spis mieszkańców budynku. Czy mogłaby pani poświęcić mi chwilę?",
+			"next": "linia_3"
+		},
+		"linia_3": {
+			"speaker": "Kobieta",
+			"text": "Jasne, słucham.",
+			"next": "linia_4"
+		},
+		"linia_4": {
+			"speaker": "Adam",
+			"text": "Potrzebuję imienia i nazwiska, oraz informacji ile osób tutaj mieszka?",
+			"next": "linia_5"
+		},
+		"linia_5": {
+			"speaker": "Kobieta",
+			"text": "Julia Tykwa, mieszkam sama. ",
+			"choices": [
+				{
+					"text": "Czy ma pani jakieś szczególne potrzeby zdrowotne albo potrzebuje leków?",
+					"next": "linia_6"
+				},
+				{
+					"text": "Potrzebuje pani jakiś podstawowych produktów?",
+					"next": "linia_8"
+				}
+			]
+		},
+		"linia_6": {
+			"speaker": "Julia",
+			"text": "Nie, nic takiego.\n",
+			"choices": [
+				{
+					"text": "Potrzebuje pani jakiś podstawowych produktów?",
+					"next": "linia_7"
+				}
+			]
+		},
+		"linia_7": {
+			"speaker": "Julia",
+			"text": "Przydałoby się jedzenie, woda, jedzenie i podpaski. Nie robiłam większych zakupów przed tym wszystkim.",
+			"next": "linia_10"
+		},
+		"linia_8": {
+			"speaker": "Julia",
+			"text": "Przydałoby się jedzenie, woda, jedzenie i podpaski. Nie robiłam większych zakupów przed tym wszystkim.",
+			"choices": [
+				{
+					"text": "Czy ma pani jakieś szczególne potrzeby zdrowotne albo potrzebuje leków?",
+					"next": "linia_9"
+				}
+			]
+		},
+		"linia_9": {
+			"text": "Nie, nic takiego.\n",
+			"next": "linia_10"
+		},
+		"linia_10": {
+			"speaker": "Adam ",
+			"text": "Jasnę, zapiszę.",
+			"next": "linia_11"
+		},
+		"linia_11": {
+			"speaker": "Julia",
+			"text": "Wie pan może, kiedy nas stąd zabiorą?",
+			"next": "linia_12"
+		},
+		"linia_12": {
+			"speaker": "Adam",
+			"text": "Na ten moment nikt nic nie wie. W razie czego będziemy informować. Jeśli by pani czegoś potrzebowała to proszę dzwonić na recepcję.",
+			"next": "linia_13"
+		},
+		"linia_13": {
+			"speaker": "Julia",
+			"text": "Dobrze, dziękuję. Czekam na informacje."
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-435.3974914550781,
+				17.93514060974121
+			],
+			"start": [
+				-179.4117889404297,
+				-439.63238525390625
+			],
+			"linia": [
+				-115.05146789550781,
+				38.96113586425781
+			],
+			"linia_2": [
+				-44.41777038574219,
+				455.77264404296875
+			],
+			"linia_3": [
+				404.7714538574219,
+				494.3492736816406
+			],
+			"linia_4": [
+				485.7078552246094,
+				76.08362579345703
+			],
+			"linia_5": [
+				452.4040832519531,
+				-411.0025634765625
+			],
+			"linia_6": [
+				1024.580810546875,
+				-376.0226745605469
+			],
+			"linia_7": [
+				1658.8824462890625,
+				-383.91607666015625
+			],
+			"linia_8": [
+				1033.4600830078125,
+				58.34090042114258
+			],
+			"linia_9": [
+				1649.6693115234375,
+				59.98750305175781
+			],
+			"linia_10": [
+				2187.383544921875,
+				-352.8593444824219
+			],
+			"linia_11": [
+				2193.10595703125,
+				13.434969902038574
+			],
+			"linia_12": [
+				2194.102783203125,
+				346.5975341796875
+			],
+			"linia_13": [
+				2819.259765625,
+				161.2823944091797
+			]
+		}
+	}
+}

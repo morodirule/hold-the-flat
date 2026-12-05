@@ -51,7 +51,13 @@
 		},
 		"final": {
 			"speaker": "Sprzedawca",
-			"text": "Działa! Dzięki wielkie, jesteś uratowany... to znaczy ja jestem uratowany.",
+			"text": "Działa! Dzięki wielkie. Weź sobie ten łom ze skrzyni — i tak tylko zawadza. Na zapleczu sam sobie pogrzeb, ja się nie schylam.",
+			"emit": "GiveItem:crowbar",
+			"next": "podzieka"
+		},
+		"podzieka": {
+			"speaker": "Sprzedawca",
+			"text": "Graty na zapleczu są twoje. Powodzenia.",
 			"emit": "CompleteTask:baterie_do_aparatu",
 			"end": true
 		},

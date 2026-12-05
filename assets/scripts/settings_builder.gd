@@ -29,18 +29,18 @@ static func build_into(vbox: VBoxContainer) -> void:
 	_add_slider(img, _label("Skala tekstu", "Text scale"), "text_scale", 1.0, 1.5, 0.05)
 	_add_slider(img, _label("Jasność", "Brightness"), "brightness", 0.7, 1.3, 0.05)
 	_add_check(img, _label("Wysoki kontrast", "High contrast"), "high_contrast")
-	_add_check(img, _label("Prosty font (czytelny)", "Plain font (legible)"), "plain_font")
+	_add_check(img, _label("Prosty font, czytelny", "Plain font, legible"), "plain_font")
 
 	var cam := _add_section(sections, _label("Kamera", "Camera"))
 	_add_slider(cam, _label("Czułość myszy", "Mouse sensitivity"), "mouse_sensitivity", 0.0005, 0.005, 0.0001)
 	_add_slider(cam, _label("Szybkość rozglądania padem", "Gamepad look speed"), "gamepad_look_speed", 0.5, 5.0, 0.1)
 	_add_check(cam, _label("Odwróć oś Y", "Invert Y"), "invert_y")
-	_add_slider(cam, _label("Pole widzenia (FOV)", "Field of view (FOV)"), "fov", 60.0, 90.0, 1.0)
+	_add_slider(cam, _label("Pole widzenia — FOV", "Field of view — FOV"), "fov", 60.0, 90.0, 1.0)
 
 	var dlg := _add_section(sections, _label("Dialogi i tekst", "Dialogs & text"))
 	_add_speed_option(dlg)
 	_add_check(dlg, _label("Auto-dalej w dialogach", "Auto-advance dialogs"), "auto_advance")
-	_add_slider(dlg, _label("Auto-dalej: opóźnienie (s)", "Auto-advance delay (s)"), "auto_advance_delay", 1.0, 8.0, 0.5)
+	_add_slider(dlg, _label("Auto-dalej: opóźnienie w sek.", "Auto-advance delay, sec."), "auto_advance_delay", 1.0, 8.0, 0.5)
 	_add_check(dlg, _label("Przytrzymaj E zamiast klikać", "Hold E instead of clicking"), "hold_to_skip")
 
 

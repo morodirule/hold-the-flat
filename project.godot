@@ -24,7 +24,6 @@ InventoryManager="*res://assets/scripts/inventory_manager.gd"
 CampaignManager="*res://assets/scripts/campaign_manager.gd"
 AudioManager="*res://assets/scripts/audio_manager.gd"
 SaveManager="*res://assets/scripts/save_manager.gd"
-JournalOverlay="*res://assets/scripts/journal_overlay.gd"
 
 [display]
 

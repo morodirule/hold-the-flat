@@ -34,7 +34,7 @@ func _ready() -> void:
 	pivot_offset = size * 0.5
 	resized.connect(_update_pivot)
 	_action_button.pressed.connect(_toggle_flashlight)
-	_action_button.tooltip_text = "Przełącz latarkę (Enter / Q / pad)"
+	_action_button.tooltip_text = "Przełącz latarkę: Enter / Q / pad"
 	_connect_task_signals()
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm != null and sm.has_signal("settings_changed"):

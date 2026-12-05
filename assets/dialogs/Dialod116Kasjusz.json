@@ -1,0 +1,94 @@
+{
+	"id": "Dialog116Kasjusz",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 116?",
+			"choices": [
+				{
+					"text": "Tak ",
+					"next": "linia"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"linia": {
+			"text": "Cisza. Nikt nie odpowiada.",
+			"choices": [
+				{
+					"text": "Zapukaj jeszcze raz. ",
+					"next": "linia_2"
+				}
+			]
+		},
+		"linia_2": {
+			"speaker": "Adam",
+			"text": "Halo?",
+			"choices": [
+				{
+					"text": "Zapukaj ponownie. ",
+					"next": "linia_5"
+				},
+				{
+					"text": "Odpuść ",
+					"next": "linia_6"
+				}
+			]
+		},
+		"linia_3": {
+			"speaker": "Adam",
+			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  "
+		},
+		"linia_4": {
+			"text": "Brak odpowiedzi.",
+			"next": "linia_3"
+		},
+		"linia_5": {
+			"speaker": "Adam",
+			"text": "Halo? Jest tam ktoś? Przeprowadzam spis mieszkańców. Prosze otworzyć! ",
+			"next": "linia_4"
+		},
+		"linia_6": {
+			"speaker": "Adam",
+			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  "
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				18.155784606933594,
+				-20.678377151489258
+			],
+			"start": [
+				354.9228210449219,
+				-46.5639533996582
+			],
+			"linia": [
+				846.7887573242188,
+				-7.372348785400391
+			],
+			"linia_2": [
+				1387.6317138671875,
+				-39.973182678222656
+			],
+			"linia_3": [
+				2754.63818359375,
+				17.150169372558594
+			],
+			"linia_4": [
+				2323.29052734375,
+				5.69326639175415
+			],
+			"linia_5": [
+				1885.6259765625,
+				0.6277464032173157
+			],
+			"linia_6": [
+				1878.2501220703125,
+				415.2262268066406
+			]
+		}
+	}
+}

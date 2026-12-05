@@ -1,0 +1,360 @@
+{
+	"id": "DalogKarolinaMarek118",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 118?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"linia": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Nazywam się Adam, mieszkam naprzeciwko. Sporządzam ewidencję mieszkańców przed planowaną ewakuacją.",
+			"next": "linia_3"
+		},
+		"linia_2": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"choices": [
+				{
+					"text": "Potrzebują państwo jakiś produktów?",
+					"next": "linia_6"
+				},
+				{
+					"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?",
+					"next": "linia_8"
+				}
+			]
+		},
+		"linia_3": {
+			"speaker": "Kobieta",
+			"text": "Dzień Dobry. Oczywiście, nazywam się Karolina Trąbkowicz. A to mój synek Marek.",
+			"choices": [
+				{
+					"text": "Ile Marek ma lat?",
+					"next": "linia_2"
+				},
+				{
+					"text": "Potrzebują państwo jakiś produktów?",
+					"next": "linia_4"
+				},
+				{
+					"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?",
+					"next": "linia_5"
+				}
+			]
+		},
+		"linia_4": {
+			"speaker": "Karolina",
+			"text": "Wody, papieru toaletowego i czegoś słodkiego dla Marka, na wypadek spadku cukru.",
+			"choices": [
+				{
+					"text": "Ile Marek ma lat?",
+					"next": "linia_14"
+				},
+				{
+					"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?",
+					"next": "linia_18"
+				}
+			]
+		},
+		"linia_5": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_22"
+		},
+		"linia_6": {
+			"speaker": "Karolina",
+			"text": "Wody, papieru toaletowego i czegoś słodkiego dla Marka, na wypadek spadku cukru.",
+			"choices": [
+				{
+					"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?",
+					"next": "linia_7"
+				}
+			]
+		},
+		"linia_7": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_10"
+		},
+		"linia_8": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_11"
+		},
+		"linia_10": {
+			"speaker": "Adam",
+			"text": "Czy mają państwo wystarczający zapas?\n",
+			"next": "linia_9"
+		},
+		"linia_9": {
+			"speaker": "Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"next": "linia_28"
+		},
+		"linia_11": {
+			"speaker": "Adam ",
+			"text": "Czy mają państwo wystarczający zapas?",
+			"next": "linia_12"
+		},
+		"linia_12": {
+			"speaker": "Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"choices": [
+				{
+					"text": "Potrzebują państwo jakiś produktów?",
+					"next": "linia_13"
+				}
+			]
+		},
+		"linia_13": {
+			"speaker": "Karolina",
+			"text": "Wody, papieru toaletowego i czegoś słodkiego dla Marka, na wypadek spadku cukru.",
+			"next": "linia_28"
+		},
+		"linia_14": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"choices": [
+				{
+					"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?",
+					"next": "linia_15"
+				}
+			]
+		},
+		"linia_15": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_16"
+		},
+		"linia_16": {
+			"speaker": "Adam",
+			"text": "Czy mają państwo wystarczający zapas?",
+			"next": "linia_17"
+		},
+		"linia_17": {
+			"speaker": "Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"next": "linia_28"
+		},
+		"linia_18": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_20"
+		},
+		"linia_19": {
+			"speaker": " Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"choices": [
+				{
+					"text": "Ile lat ma Marek?",
+					"next": "linia_21"
+				}
+			]
+		},
+		"linia_20": {
+			"speaker": "Adam",
+			"text": "Czy mają państwo wystarczający zapas?",
+			"next": "linia_19"
+		},
+		"linia_21": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"next": "linia_28"
+		},
+		"linia_22": {
+			"speaker": "Adam",
+			"text": "Czy mają państwo wystarczający zapas?",
+			"next": "linia_23"
+		},
+		"linia_23": {
+			"speaker": "Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"choices": [
+				{
+					"text": "Ile Marek ma lat?",
+					"next": "linia_24"
+				},
+				{
+					"text": "Potrzebują państwo jakiś produktów?",
+					"next": "linia_26"
+				}
+			]
+		},
+		"linia_24": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"choices": [
+				{
+					"text": "Potrzebują państwo jakiś produktów? ",
+					"next": "linia_25"
+				}
+			]
+		},
+		"linia_25": {
+			"speaker": "Karolina",
+			"text": "Wody, papieru toaletowego i czegoś słodkiego dla Marka, na wypadek spadku cukru.",
+			"next": "linia_28"
+		},
+		"linia_26": {
+			"speaker": "Karolina",
+			"text": "Wody, papieru toaletowego i czegoś słodkiego dla Marka, na wypadek spadku cukru.",
+			"choices": [
+				{
+					"text": "Ile Marek ma lat?",
+					"next": "linia_27"
+				}
+			]
+		},
+		"linia_27": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"next": "linia_28"
+		},
+		"linia_28": {
+			"speaker": "Adam",
+			"text": "Dobrze. Zapisałem insulinę w specjalnych potrzebach.",
+			"next": "linia_29"
+		},
+		"linia_29": {
+			"speaker": "Karolina",
+			"text": "Dziękujemy bardzo. Jesteśmy naprawde wdzięczni."
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				40.0,
+				40.0
+			],
+			"start": [
+				286.8463439941406,
+				-304.3305969238281
+			],
+			"linia": [
+				243.63092041015625,
+				181.1746826171875
+			],
+			"linia_2": [
+				751.9986572265625,
+				237.84837341308594
+			],
+			"linia_3": [
+				217.00714111328125,
+				596.9131469726563
+			],
+			"linia_4": [
+				806.846435546875,
+				806.3268432617188
+			],
+			"linia_5": [
+				770.5791015625,
+				1636.408447265625
+			],
+			"linia_6": [
+				1248.6431884765625,
+				56.47859191894531
+			],
+			"linia_7": [
+				1734.4462890625,
+				76.9817123413086
+			],
+			"linia_8": [
+				1273.913818359375,
+				427.2955322265625
+			],
+			"linia_10": [
+				2188.190185546875,
+				78.5647201538086
+			],
+			"linia_9": [
+				2633.084228515625,
+				85.07684326171875
+			],
+			"linia_11": [
+				1715.8223876953125,
+				432.5519104003906
+			],
+			"linia_12": [
+				2182.167236328125,
+				430.9487609863281
+			],
+			"linia_13": [
+				2659.1123046875,
+				467.78118896484375
+			],
+			"linia_14": [
+				1293.5927734375,
+				801.2797241210938
+			],
+			"linia_15": [
+				1716.8515625,
+				813.936767578125
+			],
+			"linia_16": [
+				2187.478271484375,
+				828.5848388671875
+			],
+			"linia_17": [
+				2688.793701171875,
+				843.8334350585938
+			],
+			"linia_18": [
+				1269.9327392578125,
+				1189.646484375
+			],
+			"linia_19": [
+				2192.038818359375,
+				1203.0341796875
+			],
+			"linia_20": [
+				1731.885009765625,
+				1206.61767578125
+			],
+			"linia_21": [
+				2686.3544921875,
+				1227.2845458984375
+			],
+			"linia_22": [
+				1221.563720703125,
+				1645.3851318359375
+			],
+			"linia_23": [
+				1689.6016845703125,
+				1652.46875
+			],
+			"linia_24": [
+				2208.37353515625,
+				1661.9981689453125
+			],
+			"linia_25": [
+				2709.236572265625,
+				1663.3416748046875
+			],
+			"linia_26": [
+				2194.33642578125,
+				2040.5535888671875
+			],
+			"linia_27": [
+				2721.037109375,
+				2055.633056640625
+			],
+			"linia_28": [
+				3222.314453125,
+				1059.4293212890625
+			],
+			"linia_29": [
+				3678.4609375,
+				1059.3897705078125
+			]
+		}
+	}
+}

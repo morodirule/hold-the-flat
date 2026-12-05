@@ -48,48 +48,29 @@ anchor_right = 1.0
 offset_top = 24.0
 offset_bottom = 94.0
 grow_horizontal = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 46
-text = "DWÓR — wybierz sklep (1 sklep / dzień)"
-horizontal_alignment = 1
-
-[node name="SklepBtn" type="TextureButton" parent="UI" unique_id=1260050728]
-offset_left = 793.0
-offset_top = 129.0
-offset_right = 1256.0
-offset_bottom = 556.0
-pivot_offset = Vector2(231, 213)
-tooltip_text = "Sklep [1]"
-texture_normal = ExtResource("4_sklep")
-
-[node name="SklepLabel" type="Label" parent="UI" unique_id=916163381]
-offset_left = 824.0
-offset_top = 566.0
-offset_right = 1224.0
-offset_bottom = 610.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 28
-text = "1. Sklep"
+text = "DWÓR — wybierz sklep, 1 sklep / dzień"
 horizontal_alignment = 1
 
 [node name="AptekaBtn" type="TextureButton" parent="UI" unique_id=2009133668]
-offset_left = 447.0
-offset_top = 173.0
-offset_right = 793.0
-offset_bottom = 547.0
+offset_left = 460.0
+offset_top = 162.0
+offset_right = 806.0
+offset_bottom = 536.0
 pivot_offset = Vector2(173, 187)
 tooltip_text = "Apteka [2]"
 texture_normal = ExtResource("5_apteka")
 
 [node name="AptekaLabel" type="Label" parent="UI" unique_id=67772893]
-offset_left = 420.0
-offset_top = 557.0
-offset_right = 820.0
-offset_bottom = 601.0
+offset_left = 433.0
+offset_top = 546.0
+offset_right = 833.0
+offset_bottom = 590.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
@@ -97,21 +78,43 @@ theme_override_font_sizes/font_size = 28
 text = "2. Apteka"
 horizontal_alignment = 1
 
+[node name="SklepBtn" type="TextureButton" parent="UI" unique_id=1260050728]
+offset_left = 752.0
+offset_top = 112.0
+offset_right = 1215.0
+offset_bottom = 539.0
+pivot_offset = Vector2(231, 213)
+tooltip_text = "Sklep [1]"
+texture_normal = ExtResource("4_sklep")
+
+[node name="SklepLabel" type="Label" parent="UI" unique_id=916163381]
+offset_left = 783.0
+offset_top = 549.0
+offset_right = 1183.0
+offset_bottom = 593.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "1. Sklep"
+horizontal_alignment = 1
+
 [node name="StonkaBtn" type="TextureButton" parent="UI" unique_id=1106704903]
-offset_left = 1002.0
-offset_top = 637.0
-offset_right = 1467.0
-offset_bottom = 983.0
-pivot_offset = Vector2(232, 173)
-stretch_mode = 0
+offset_left = 1204.0
+offset_top = 548.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+pivot_offset = Vector2(358, 266)
 tooltip_text = "Stonka [3]"
 texture_normal = ExtResource("6_stonka")
 
 [node name="StonkaLabel" type="Label" parent="UI" unique_id=1871139076]
-offset_left = 1034.0
-offset_top = 993.0
-offset_right = 1434.0
-offset_bottom = 1037.0
+offset_left = 1362.0
+offset_top = 990.0
+offset_right = 1762.0
+offset_bottom = 1034.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
@@ -128,6 +131,7 @@ offset_top = -64.0
 offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6

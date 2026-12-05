@@ -1,0 +1,135 @@
+{
+	"id": "Kasjusz konfrontacja na recepcji",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Mężczyzna",
+			"text": "Te zasady! Kto to wymyślił?",
+			"next": "linia"
+		},
+		"linia": {
+			"speaker": "Adam",
+			"text": "Słucham? To zasady obowiązujące mieszkańców do czasu ewakuacji. \n",
+			"next": "linia_2"
+		},
+		"linia_2": {
+			"speaker": "Mężczyzna",
+			"text": "I ty pilnujesz tego wszystkiego? \n",
+			"next": "linia_3"
+		},
+		"linia_3": {
+			"speaker": "Adam",
+			"text": "Tak, to ja odpowiadam za organizację. \n",
+			"next": "linia_4"
+		},
+		"linia_4": {
+			"speaker": "Mężczyzna",
+			"text": "No to życze powodzenia. Nie zamierzam siedzieć tutaj zamknięty. \n",
+			"choices": [
+				{
+					"text": "Rozumiem, ale naprawde bardzo proszę o stosowanie się do zasad.",
+					"next": "linia_6"
+				},
+				{
+					"text": "Proszę pana, nie zdążyłem jeszcze uzupełnić spisu wszystkich mieszkańców. Mogę prosić o imię i nazwisko?",
+					"next": "linia_5"
+				}
+			]
+		},
+		"linia_5": {
+			"speaker": "Mężczyzna",
+			"text": "Kasjusz Smith, mieszkanie 116. Możemy już skończyć?\n",
+			"choices": [
+				{
+					"text": "Dziękuję. Jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję.",
+					"next": "linia_9"
+				}
+			]
+		},
+		"linia_6": {
+			"speaker": "Mężczyzna",
+			"text": "No dobrze. Zastanowię się, ale na pewno nie będziecie mnie izolować!!!",
+			"choices": [
+				{
+					"text": "Rozumiem, jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję. ",
+					"next": "linia_7"
+				}
+			]
+		},
+		"linia_7": {
+			"speaker": "Mężczyzna",
+			"text": "Potrzebuję tylko wody. Możemy już skończyć? ",
+			"choices": [
+				{
+					"text": "Jeszcze jedna sprawa. Nie zdążyłem jeszcze uzupełnić spisu wszystkich mieszkańców. Mogę prosić o imię i nazwisko? ",
+					"next": "linia_11"
+				}
+			]
+		},
+		"linia_9": {
+			"speaker": "Kasjusz",
+			"text": "Potrzebuję tylko wody. Żegnam",
+			"next": "linia_10"
+		},
+		"linia_10": {
+			"text": "Dziękuję. Do widzenia."
+		},
+		"linia_11": {
+			"speaker": "Mężczyzna",
+			"text": "Kasjusz Smith, mieszkanie 116.  Żegnam. ",
+			"next": "linia_10"
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				40.0,
+				40.0
+			],
+			"start": [
+				-0.5955020189285278,
+				186.18479919433594
+			],
+			"linia": [
+				-20.25351333618164,
+				574.2911376953125
+			],
+			"linia_2": [
+				3.945312976837158,
+				924.085205078125
+			],
+			"linia_3": [
+				488.4095764160156,
+				802.8861083984375
+			],
+			"linia_4": [
+				489.69232177734375,
+				188.7516632080078
+			],
+			"linia_5": [
+				1013.8822021484375,
+				807.510009765625
+			],
+			"linia_6": [
+				944.0269775390625,
+				215.9958038330078
+			],
+			"linia_7": [
+				1430.252685546875,
+				205.5305633544922
+			],
+			"linia_9": [
+				1491.19091796875,
+				849.3936157226563
+			],
+			"linia_10": [
+				2083.902099609375,
+				736.6636352539063
+			],
+			"linia_11": [
+				1921.0703125,
+				213.22142028808594
+			]
+		}
+	}
+}

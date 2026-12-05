@@ -8,7 +8,7 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_14505"]
 radius = 0.54785156
-height = 2.1101074
+height = 1.8824
 
 [node name="Player" type="CharacterBody3D" unique_id=1011163129]
 script = ExtResource("1_rwm0n")

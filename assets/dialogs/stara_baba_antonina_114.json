@@ -1,0 +1,165 @@
+{
+	"id": "stara baba antonina",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do drzwi mieszkania 114?",
+			"choices": [
+				{
+					"text": "Tak ",
+					"next": "linia"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"linia": {
+			"speaker": "Kobieta",
+			"text": "Dzień dobry? O co chodzi? ",
+			"next": "linia_2"
+		},
+		"linia_2": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Jestem Adam, odpowiadam teraz za organizację budynku. Sporządzam listę mieszkańców przed planowaną ewakuacją.\n ",
+			"next": "linia_3"
+		},
+		"linia_3": {
+			"speaker": "Kobieta",
+			"text": "Ach rozumiem. Proszę, niech pan pyta.\n",
+			"next": "linia_4"
+		},
+		"linia_4": {
+			"speaker": "Adam ",
+			"text": "Na początek poproszę o imię i nazwisko.",
+			"next": "linia_5"
+		},
+		"linia_5": {
+			"speaker": "Kobieta",
+			"text": "Antonina Krawczyk\n",
+			"choices": [
+				{
+					"text": "Czy mieszka pani sama?",
+					"next": "linia_6"
+				},
+				{
+					"text": "Czy ma pani jakieś problemy zdrowotne, o których powinniśmy poinformować służby? ",
+					"next": "linia_7"
+				}
+			]
+		},
+		"linia_6": {
+			"speaker": "Antonina",
+			"text": "Tak, sama. Mąż już dawno nie żyje.\n",
+			"choices": [
+				{
+					"text": "Czy ma pani jakieś problemy zdrowotne, o których powinniśmy poinformować służby? ",
+					"next": "linia_8"
+				}
+			]
+		},
+		"linia_7": {
+			"speaker": "Antonina",
+			"text": "Mam chore serce, muszę brać leki. Uszy już także nie te same, używam aparatu słuchowego. \n\n",
+			"choices": [
+				{
+					"text": "Czy mieszka pani sama?",
+					"next": "linia_9"
+				}
+			]
+		},
+		"linia_8": {
+			"speaker": "Antonina",
+			"text": "Mam chore serce, muszę brać leki. Uszy już także nie te same , używam aparatu słuchowego. ",
+			"next": "linia_10"
+		},
+		"linia_9": {
+			"speaker": "Antonina",
+			"text": "Tak, sama. Mąż już dawno nie żyje.",
+			"next": "linia_10"
+		},
+		"linia_10": {
+			"speaker": "Adam",
+			"text": "Rozumiem. Czy potrzebuje pani obecnie jakiś rzeczy?\n",
+			"next": "linia_11"
+		},
+		"linia_11": {
+			"speaker": "Antonina",
+			"text": "Przydałoby się trochę jedzenia. Ciężko mi samej chodzić po zakupy.\n",
+			"next": "linia_12"
+		},
+		"linia_12": {
+			"speaker": "Adam",
+			"text": "Dobrze, wszystko zapiszę. W razie potrzeby proszę dzwonić na recepcję.",
+			"next": "linia_13"
+		},
+		"linia_13": {
+			"speaker": "Antonina",
+			"text": "Dziękuje bardzo. "
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-142.11947631835938,
+				-95.81790924072266
+			],
+			"start": [
+				98.08238220214844,
+				-83.98593139648438
+			],
+			"linia": [
+				542.9102783203125,
+				-544.1389770507813
+			],
+			"linia_2": [
+				620.310546875,
+				-52.735843658447266
+			],
+			"linia_3": [
+				1054.596435546875,
+				-498.6545104980469
+			],
+			"linia_4": [
+				1471.280029296875,
+				-90.55329895019531
+			],
+			"linia_5": [
+				1949.23388671875,
+				-551.9257202148438
+			],
+			"linia_6": [
+				2588.514404296875,
+				-527.0237426757813
+			],
+			"linia_7": [
+				2532.21630859375,
+				-144.63282775878906
+			],
+			"linia_8": [
+				3083.708251953125,
+				-519.85595703125
+			],
+			"linia_9": [
+				3193.735595703125,
+				-149.477783203125
+			],
+			"linia_10": [
+				3761.3740234375,
+				-59.87614440917969
+			],
+			"linia_11": [
+				3936.58935546875,
+				-526.3336181640625
+			],
+			"linia_12": [
+				4674.7021484375,
+				-434.9844970703125
+			],
+			"linia_13": [
+				4696.236328125,
+				-33.81645584106445
+			]
+		}
+	}
+}

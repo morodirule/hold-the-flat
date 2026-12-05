@@ -290,8 +290,8 @@ func _continue_hint() -> String:
 	var key := _action_label("context")
 	if _auto_enabled():
 		if en:
-			return "[%s / Space / click / pad A] — continue (auto %.0fs)" % [key, _auto_delay()]
-		return "[%s / Spacja / klik / pad A] — dalej (auto %.0fs)" % [key, _auto_delay()]
+			return "[%s / Space / click / pad A] — continue, auto: %.0f s" % [key, _auto_delay()]
+		return "[%s / Spacja / klik / pad A] — dalej, auto: %.0f s" % [key, _auto_delay()]
 	if en:
 		return "[%s / Space / click / pad A] — continue" % key
 	return "[%s / Spacja / klik / pad A] — dalej" % key
@@ -300,8 +300,8 @@ func _continue_hint() -> String:
 func _choice_hint(n: int) -> String:
 	var en := _settings != null and str(_settings.get("language")) == "en"
 	if en:
-		return "Choose (click, 1-%d, arrows + Enter, pad):" % n
-	return "Wybierz odpowiedź (klik, 1-%d, strzałki + Enter, pad):" % n
+		return "Choose: click, 1-%d, arrows + Enter, pad" % n
+	return "Wybierz odpowiedź: klik, 1-%d, strzałki + Enter, pad" % n
 
 
 func _action_label(action: String) -> String:

@@ -57,10 +57,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	var dm: Node = get_node_or_null("/root/DialogManager")
 	if dm != null and bool(dm.get("is_active")):
 		return
-	# Dziennik (J) działa też na mapie — JournalOverlay sam to obsłuży,
-	# tu tylko nie blokujemy klawisza.
-	if event.is_action_pressed("journal"):
-		return
 	if event is InputEventKey:
 		var k: InputEventKey = event
 		if not k.pressed or k.echo:
@@ -118,7 +114,7 @@ func _refresh_shop_visuals() -> void:
 			reason = str(_shop_manager.call("get_block_reason", shop_id))
 		btn.tooltip_text = "%s [Enter/Space/pad A]%s" % [base, (" — " + reason) if reason != "" else ""]
 	if is_instance_valid(_hint):
-		_hint.text = "Kliknij sklep albo naciśnij 1 / 2 / 3 (pad: krzyżak + A) · J — dziennik · 1 sklep / dzień"
+		_hint.text = "Kliknij sklep albo naciśnij 1 / 2 / 3, pad: krzyżak + A · 1 sklep / dzień"
 
 
 ## Delikatny feedback hover/focus (mamy tylko po jednej teksturze na sklep,

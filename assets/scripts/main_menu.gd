@@ -139,7 +139,7 @@ func _add_continue_button() -> void:
 	if sv == null or not bool(sv.call("has_save")):
 		return
 	var btn := Button.new()
-	btn.text = "Kontynuuj (wczytaj zapis)"
+	btn.text = "Kontynuuj — wczytaj zapis"
 	btn.add_theme_font_size_override("font_size", 22)
 	btn.pressed.connect(_on_continue_pressed)
 	# Rodzic z żywego node'a (Background pod MenuLayer) — nie ścieżka na sztywno.

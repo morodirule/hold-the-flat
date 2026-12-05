@@ -33,18 +33,25 @@ const SHOPS: Dictionary = {
 	},
 }
 
-## Id sklepu odwiedzonego "dzisiaj" ("" = żaden). Pamięć-ulotna, reset na
-## zmianę sceny / restart gry — tak jak TaskManager w założeniach.
-var visited_shop_today: String = ""
+## Id sklepu odwiedzonego w dniu `visited_day` ("" = żaden).
+## Pamięć-ulotna, reset przy restarcie gry — jak TaskManager w założeniach.
+## STATIC: ShopManager jest sceną-lokalną (odnawianą przy każdej zmianie sceny),
+## więc stan dzienny trzymamy w zmiennych statycznych, żeby limit "1 sklep / dzień"
+## przetrwał wyjście i powrót na mapę.
+## Dzień bierze z CampaignManager.day (autoload, 1..3): zmiana dnia automatycznie
+## odblokowuje sklepy. Bez CampaignManagera działa jak blokada na sesję.
+static var visited_shop_today: String = ""
+static var visited_day: int = -1
 
-# TODO(DayManager): gdy powstanie DayManager, niech ustawia `current_day`
-# i woła `reset_day_stub()` przy zmianie dnia. Ten skrypt SAM nie tyka zegara.
-var current_day: int = -1  # STUB: dni niezaimplementowane.
+# TODO(DayManager): ten skrypt czyta dzień z CampaignManager (EndDay w dialogach
+# kończy dzień). current_day tylko odzwierciedla CampaignManager.day.
+var current_day: int = -1  # STUB: dni liczy CampaignManager, nie ten skrypt.
 
 
 func can_enter(shop_id: String) -> bool:
 	if not SHOPS.has(shop_id):
 		return false
+	_sync_day()
 	if visited_shop_today != "" and visited_shop_today != shop_id:
 		return false
 	return true
@@ -54,6 +61,7 @@ func can_enter(shop_id: String) -> bool:
 func get_block_reason(shop_id: String) -> String:
 	if not SHOPS.has(shop_id):
 		return "unknown_shop"
+	_sync_day()
 	if visited_shop_today != "" and visited_shop_today != shop_id:
 		return "one_shop_per_day"
 	return ""
@@ -71,10 +79,11 @@ func enter_shop(shop_id: String) -> bool:
 	if not can_enter(shop_id):
 		shop_blocked.emit(shop_id, "one_shop_per_day")
 		var prev_name: String = str(SHOPS.get(visited_shop_today, {}).get("display_name", visited_shop_today))
-		_prompt("Dziś byłeś już w sklepie (%s). Wróć jutro." % prev_name)
+		_prompt("Dziś byłeś już w sklepie: %s. Wróć jutro." % prev_name)
 		_play_blocked()
 		return false
 	visited_shop_today = shop_id
+	visited_day = current_day
 	shop_entered.emit(shop_id)
 	_play_click()
 	var scene_path: String = str(SHOPS[shop_id].get("scene", "res://assets/scenes/levels/sklep_%s.tscn" % shop_id))
@@ -85,13 +94,34 @@ func enter_shop(shop_id: String) -> bool:
 		else:
 			get_tree().change_scene_to_file(scene_path)
 	else:
-		_prompt("Sklep w budowie: %s (otwarcie wkrótce)." % SHOPS[shop_id].get("display_name", shop_id))
+		_prompt("Sklep w budowie: %s — otwarcie wkrótce." % SHOPS[shop_id].get("display_name", shop_id))
 	return true
 
 
 ## STUB pod przyszły DayManager: czyści limit dzienny.
 func reset_day_stub() -> void:
 	visited_shop_today = ""
+	visited_day = -1
+
+
+## Dzień wg CampaignManager.day (autoload). -1, gdy niedostępny.
+func _campaign_day() -> int:
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null:
+		return -1
+	var day_value: Variant = cm.get("day")
+	if typeof(day_value) == TYPE_INT:
+		return int(day_value)
+	return -1
+
+
+## Odświeża current_day i czyści wczorajszą wizytę po zmianie dnia.
+func _sync_day() -> void:
+	var today := _campaign_day()
+	current_day = today
+	if visited_shop_today != "" and today != -1 and visited_day != -1 and visited_day != today:
+		visited_shop_today = ""
+		visited_day = -1
 
 
 func _prompt(text: String) -> void:
