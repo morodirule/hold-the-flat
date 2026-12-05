@@ -8,6 +8,10 @@ extends Button
 
 signal picked_up(item_id: String, count: int)
 
+## Konwencja ikon: assets/items/icons/<item_id>.png (patrz tools/generate_shop_assets.py).
+const ICON_DIR := "res://assets/items/icons/"
+const ICON_SIZE := 76.0
+
 ## Id przedmiotu z items.json (np. "cukierek", "hearing_batteries").
 @export var item_id: String = "cukierek"
 ## Ile sztuk daje jedno podniesienie.
@@ -19,6 +23,10 @@ signal picked_up(item_id: String, count: int)
 @export var one_shot: bool = true
 ## Czy pokazywać opis przedmiotu pod nazwą.
 @export var show_description: bool = true
+## Ikona towaru; puste = assets/items/icons/<item_id>.png (gdy istnieje).
+@export var item_icon: Texture2D = null
+## Kolor akcentu karty — sklepy ustawiają swój (patrz shop_interior.gd).
+@export var accent_color: Color = Color(0.95, 0.78, 0.40)
 
 var _taken: bool = false
 var _resolved_title: String = ""
@@ -26,11 +34,12 @@ var _resolved_description: String = ""
 var _title_label: Label = null
 var _description_label: Label = null
 var _state_label: Label = null
+var _icon_rect: TextureRect = null
 
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
-	custom_minimum_size = Vector2(380.0, 112.0)
+	custom_minimum_size = Vector2(420.0, 128.0)
 	_resolve_definition()
 	_build_content()
 	_apply_styles()
@@ -92,6 +101,16 @@ func _resolve_definition() -> void:
 	tooltip_text = _resolved_title if _resolved_description == "" else "%s — %s" % [_resolved_title, _resolved_description]
 
 
+## Ikona z eksportu, a w razie braku — z konwencji assets/items/icons/<item_id>.png.
+func _resolve_icon() -> Texture2D:
+	if item_icon != null:
+		return item_icon
+	var path := "%s%s.png" % [ICON_DIR, item_id]
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
 func _build_content() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -102,11 +121,28 @@ func _build_content() -> void:
 	margin.add_theme_constant_override("margin_bottom", 12)
 	add_child(margin)
 
+	var content := HBoxContainer.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_theme_constant_override("separation", 14)
+	margin.add_child(content)
+
+	var icon := _resolve_icon()
+	if icon != null:
+		_icon_rect = TextureRect.new()
+		_icon_rect.texture = icon
+		_icon_rect.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+		_icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(_icon_rect)
+
 	var rows := VBoxContainer.new()
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 4)
-	margin.add_child(rows)
+	content.add_child(rows)
 
 	var header := HBoxContainer.new()
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -126,7 +162,7 @@ func _build_content() -> void:
 	_state_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_state_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_state_label.add_theme_font_size_override("font_size", 22)
-	_state_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.40))
+	_state_label.add_theme_color_override("font_color", accent_color)
 	header.add_child(_state_label)
 
 	if not show_description or _resolved_description == "":
@@ -142,13 +178,15 @@ func _build_content() -> void:
 
 
 func _apply_styles() -> void:
-	add_theme_stylebox_override("normal", _make_style(Color(0.13, 0.12, 0.10, 1.0), Color(0.42, 0.34, 0.18, 1.0)))
-	add_theme_stylebox_override("hover", _make_style(Color(0.19, 0.17, 0.13, 1.0), Color(0.95, 0.78, 0.40, 1.0)))
-	add_theme_stylebox_override("pressed", _make_style(Color(0.26, 0.21, 0.12, 1.0), Color(1.0, 0.85, 0.48, 1.0)))
+	var accent := accent_color
+	var accent_dim := accent.darkened(0.35)
+	add_theme_stylebox_override("normal", _make_style(Color(0.13, 0.12, 0.10, 1.0), accent_dim))
+	add_theme_stylebox_override("hover", _make_style(Color(0.19, 0.17, 0.13, 1.0), accent))
+	add_theme_stylebox_override("pressed", _make_style(Color(0.26, 0.21, 0.12, 1.0), accent.lightened(0.2)))
 	add_theme_stylebox_override("disabled", _make_style(Color(0.10, 0.10, 0.09, 1.0), Color(0.25, 0.24, 0.20, 1.0)))
 	var focus := StyleBoxFlat.new()
 	focus.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	focus.border_color = Color(1.0, 0.85, 0.48, 1.0)
+	focus.border_color = accent.lightened(0.15)
 	focus.set_border_width_all(2)
 	focus.set_corner_radius_all(6)
 	add_theme_stylebox_override("focus", focus)
@@ -172,6 +210,8 @@ func _mark_taken() -> void:
 	if is_instance_valid(_state_label):
 		_state_label.text = "✓ wzięto"
 		_state_label.add_theme_color_override("font_color", Color(0.62, 0.78, 0.55))
+	if is_instance_valid(_icon_rect):
+		_icon_rect.modulate = Color(0.60, 0.58, 0.53)
 	if is_instance_valid(_title_label):
 		_title_label.modulate = Color(0.72, 0.70, 0.63)
 	if is_instance_valid(_description_label):

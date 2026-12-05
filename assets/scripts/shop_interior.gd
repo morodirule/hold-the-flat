@@ -11,6 +11,8 @@ extends Control
 
 const BACK_SCENE := "res://assets/scenes/levels/dwor.tscn"
 const ITEM_PICKUP_SCENE := "res://assets/scenes/prefabs/item_pickup_2d.tscn"
+## Ikony towarów (patrz tools/generate_shop_assets.py).
+const ITEM_ICON_DIR := "res://assets/items/icons/"
 ## ShopManager jest węzłem mapy dworu, więc stan dziennego łupu czytamy
 ## przez klasę skryptu (static vars), tak samo jak robi to debug_overlay.
 const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
@@ -20,6 +22,8 @@ const SHOP_DATA: Dictionary = {
 		"title": "SKLEP",
 		"subtitle": "Spożywczy — weź, czego potrzebujesz.",
 		"accent": Color(0.95, 0.78, 0.40),
+		"interior": "res://assets/shops/wnetrze_sklep.png",
+		"sign": "res://assets/mapa/sklep.png",
 		"items": [
 			{"id": "food", "count": 4},
 			{"id": "water", "count": 4},
@@ -31,6 +35,8 @@ const SHOP_DATA: Dictionary = {
 		"title": "APTEKA",
 		"subtitle": "Apteka — leki i środki opatrunkowe.",
 		"accent": Color(0.55, 0.80, 0.90),
+		"interior": "res://assets/shops/wnetrze_apteka.png",
+		"sign": "res://assets/mapa/apteka.png",
 		"items": [
 			{"id": "heart_meds", "count": 1},
 			{"id": "water", "count": 2},
@@ -43,6 +49,8 @@ const SHOP_DATA: Dictionary = {
 		"title": "STONKA",
 		"subtitle": "Second hand — gratownia (potrzebny łom).",
 		"accent": Color(0.86, 0.62, 0.45),
+		"interior": "res://assets/shops/wnetrze_stonka.png",
+		"sign": "res://assets/mapa/stonka.png",
 		"items": [
 			{"id": "food", "count": 2},
 			{"id": "water", "count": 2},
@@ -55,6 +63,8 @@ const SHOP_DATA: Dictionary = {
 		"title": "GALERIA",
 		"subtitle": "Galeria handlowa — wszystko w jednym miejscu.",
 		"accent": Color(0.72, 0.62, 0.95),
+		"interior": "res://assets/shops/wnetrze_galeria.png",
+		"sign": "res://assets/mapa/galeria.png",
 		"items": [
 			{"id": "food", "count": 3},
 			{"id": "water", "count": 3},
@@ -115,22 +125,39 @@ func _build_ui() -> void:
 	var data: Dictionary = SHOP_DATA.get(shop_id, SHOP_DATA["sklep"])
 	_accent = data.get("accent", _accent)
 
-	# Tło + delikatne pasy "półek" za zawartością.
+	# Tło: grafika wnętrza (assets/shops) + przyciemnienie pod tekst.
+	# Gdy grafiki brak (np. nowy sklep bez assetu), zostaje stary, płaski kolor.
 	var background := ColorRect.new()
 	background.color = Color(0.07, 0.065, 0.055, 1.0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 
-	for i in range(1, 5):
-		var shelf := ColorRect.new()
-		shelf.color = Color(0.16, 0.13, 0.09, 0.45)
-		shelf.anchor_left = 0.0
-		shelf.anchor_right = 1.0
-		shelf.anchor_top = float(i) / 5.0
-		shelf.anchor_bottom = shelf.anchor_top + 0.004
-		shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(shelf)
+	var interior := _load_texture(str(data.get("interior", "")))
+	if interior != null:
+		var art := TextureRect.new()
+		art.texture = interior
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+
+		var tint := ColorRect.new()
+		tint.color = Color(0.035, 0.030, 0.025, 0.30)
+		tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(tint)
+	else:
+		for i in range(1, 5):
+			var shelf := ColorRect.new()
+			shelf.color = Color(0.16, 0.13, 0.09, 0.45)
+			shelf.anchor_left = 0.0
+			shelf.anchor_right = 1.0
+			shelf.anchor_top = float(i) / 5.0
+			shelf.anchor_bottom = shelf.anchor_top + 0.004
+			shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(shelf)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -150,9 +177,24 @@ func _build_ui() -> void:
 
 
 func _build_header(parent: VBoxContainer, data: Dictionary) -> void:
-	var header := VBoxContainer.new()
-	header.add_theme_constant_override("separation", 2)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 18)
 	parent.add_child(header)
+
+	# Szyld sklepu (istniejące rysunki z assets/mapa).
+	var sign_texture := _load_texture(str(data.get("sign", "")))
+	if sign_texture != null:
+		var sign_rect := TextureRect.new()
+		sign_rect.texture = sign_texture
+		sign_rect.custom_minimum_size = Vector2(92, 92)
+		sign_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sign_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sign_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		header.add_child(sign_rect)
+
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 2)
+	header.add_child(titles)
 
 	var title := Label.new()
 	title.text = str(data.get("title", "SKLEP"))
@@ -160,7 +202,7 @@ func _build_header(parent: VBoxContainer, data: Dictionary) -> void:
 	title.add_theme_color_override("font_color", _accent)
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
 	title.add_theme_constant_override("outline_size", 8)
-	header.add_child(title)
+	titles.add_child(title)
 
 	var subtitle := Label.new()
 	subtitle.text = str(data.get("subtitle", ""))
@@ -168,7 +210,7 @@ func _build_header(parent: VBoxContainer, data: Dictionary) -> void:
 	subtitle.add_theme_color_override("font_color", Color(0.86, 0.82, 0.74))
 	subtitle.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
 	subtitle.add_theme_constant_override("outline_size", 5)
-	header.add_child(subtitle)
+	titles.add_child(subtitle)
 
 
 func _build_body(parent: VBoxContainer) -> void:
@@ -319,6 +361,7 @@ func _fill_grid() -> void:
 			continue
 		pickup.set("item_id", item_id)
 		pickup.set("item_count", maxi(int(row.get("count", 1)), 1))
+		pickup.set("accent_color", _accent)
 		if pickup is Control:
 			(pickup as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pickup.connect("picked_up", _on_item_picked)
@@ -378,6 +421,19 @@ func _player_has(item_id: String) -> bool:
 	return bool(inventory.call("has_item", item_id))
 
 
+func _load_texture(path: String) -> Texture2D:
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+func _item_icon_path(item_id: String) -> String:
+	if item_id == "":
+		return ""
+	var path := "%s%s.png" % [ITEM_ICON_DIR, item_id]
+	return path if ResourceLoader.exists(path) else ""
+
+
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.10, 0.09, 0.075, 0.92)
@@ -417,7 +473,11 @@ func _refresh_inventory() -> void:
 			continue
 		var row: Dictionary = item
 		var display_name := str(row.get("name", row.get("id", "?")))
-		lines.append("[b]%s[/b]  ×%d" % [display_name, int(row.get("count", 1))])
+		var line := "[b]%s[/b]  ×%d" % [display_name, int(row.get("count", 1))]
+		var icon_path := _item_icon_path(str(row.get("id", "")))
+		if icon_path != "":
+			line = "[img=26x26]%s[/img] %s" % [icon_path, line]
+		lines.append(line)
 	_inventory_body.text = "\n".join(lines)
 
 

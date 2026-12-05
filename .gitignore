@@ -4,3 +4,7 @@
 
 .import
 eksport/
+
+# Python tools (tools/generate_shop_assets.py)
+__pycache__/
+*.pyc
