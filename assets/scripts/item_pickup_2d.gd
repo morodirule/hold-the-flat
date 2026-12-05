@@ -26,7 +26,16 @@ const ICON_SIZE := 76.0
 ## Ikona towaru; puste = assets/items/icons/<item_id>.png (gdy istnieje).
 @export var item_icon: Texture2D = null
 ## Kolor akcentu karty — sklepy ustawiają swój (patrz shop_interior.gd).
+## W trybie półki (shelf_mode) przycisk jest przezroczystą ikoną towaru
+## leżącą na półce — pasuje do tła z assets/sklepy (patrz przykład
+## "sklep wnetrze przyklad.png"): brak karty, sam sprite + podświetlenie
+## focus/hover. Kliknięcie wybiera towar (logikę dobierania wykonuje
+## shop_interior.gd przez jawne pick_up()), wzięte znika z półki.
 @export var accent_color: Color = Color(0.95, 0.78, 0.40)
+## Tryb półki: przezroczyste tło, tylko sprite, brak tekstów.
+## W tym trybie _on_pressed NIE podnosi sam — robi to sklep
+## (najpierw wybór na ladę, potem przycisk "Wziąć").
+@export var shelf_mode: bool = false
 
 var _taken: bool = false
 var _resolved_title: String = ""
@@ -39,7 +48,10 @@ var _icon_rect: TextureRect = null
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
-	custom_minimum_size = Vector2(420.0, 128.0)
+	if shelf_mode:
+		custom_minimum_size = Vector2(120.0, 90.0)
+	else:
+		custom_minimum_size = Vector2(420.0, 128.0)
 	_resolve_definition()
 	_build_content()
 	_apply_styles()
@@ -112,6 +124,9 @@ func _resolve_icon() -> Texture2D:
 
 
 func _build_content() -> void:
+	if shelf_mode:
+		_build_shelf_content()
+		return
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -178,6 +193,9 @@ func _build_content() -> void:
 
 
 func _apply_styles() -> void:
+	if shelf_mode:
+		_apply_shelf_styles()
+		return
 	var accent := accent_color
 	var accent_dim := accent.darkened(0.35)
 	add_theme_stylebox_override("normal", _make_style(Color(0.13, 0.12, 0.10, 1.0), accent_dim))
@@ -202,11 +220,67 @@ func _make_style(background: Color, border: Color) -> StyleBoxFlat:
 
 
 func _on_pressed() -> void:
+	# W trybie półki kliknięcie tylko WYBIERA towar na ladę —
+	# podniesienie wykonuje sklep jawnie przez pick_up()
+	# (przycisk "Wziąć" albo drugie kliknięcie tego samego towaru).
+	if shelf_mode:
+		return
 	pick_up()
+
+
+## Tryb półki: sam sprite towaru, bez karty i tekstów.
+func _build_shelf_content() -> void:
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 2)
+	margin.add_theme_constant_override("margin_top", 2)
+	margin.add_theme_constant_override("margin_right", 2)
+	margin.add_theme_constant_override("margin_bottom", 2)
+	add_child(margin)
+
+	_icon_rect = TextureRect.new()
+	_icon_rect.texture = _resolve_icon()
+	_icon_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(_icon_rect)
+
+
+func _apply_shelf_styles() -> void:
+	var accent := accent_color
+	var transparent := StyleBoxFlat.new()
+	transparent.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	transparent.set_border_width_all(0)
+	add_theme_stylebox_override("normal", transparent)
+	add_theme_stylebox_override("disabled", transparent)
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(1.0, 1.0, 1.0, 0.10)
+	hover.border_color = accent
+	hover.set_border_width_all(3)
+	hover.set_corner_radius_all(6)
+	add_theme_stylebox_override("hover", hover)
+	var pressed := StyleBoxFlat.new()
+	pressed.bg_color = Color(1.0, 1.0, 1.0, 0.18)
+	pressed.border_color = accent.lightened(0.2)
+	pressed.set_border_width_all(3)
+	pressed.set_corner_radius_all(6)
+	add_theme_stylebox_override("pressed", pressed)
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	focus.border_color = accent.lightened(0.15)
+	focus.set_border_width_all(3)
+	focus.set_corner_radius_all(6)
+	add_theme_stylebox_override("focus", focus)
 
 
 func _mark_taken() -> void:
 	disabled = true
+	if shelf_mode:
+		# Wzięte znika z półki — pusta deska jak na tle bez towarów.
+		visible = false
+		return
 	if is_instance_valid(_state_label):
 		_state_label.text = "✓ wzięto"
 		_state_label.add_theme_color_override("font_color", Color(0.62, 0.78, 0.55))
