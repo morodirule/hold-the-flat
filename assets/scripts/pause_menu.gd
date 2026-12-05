@@ -6,10 +6,7 @@ extends Control
 ## ESC (ui_cancel) pauzuje / wznawia. W trakcie dialogu (DialogManager.is_active)
 ## pauza jest ignorowana, żeby nie zamrozić okna dialogowego.
 ## Przycisk Wyjście zamyka grę (z aktywnym dialogiem: najpierw go anuluje).
-## Osobny przycisk Menu wraca do menu głównego (też po anulowaniu dialogu),
-## bo porzucenie bieżącej gry to inna decyzja niż zamknięcie aplikacji.
 
-@export var main_menu_path: String = "res://assets/scenes/menus/main_menu.tscn"
 @export var hover_scale: float = 1.06
 @export var hover_duration: float = 0.12
 @export var press_scale: float = 0.96
@@ -18,7 +15,6 @@ extends Control
 @onready var _overlay: Control = $MenuLayer/PauseOverlay
 @onready var _resume_button: TextureButton = $MenuLayer/PauseOverlay/Center/VBox/ResumeButton
 @onready var _settings_button: TextureButton = $MenuLayer/PauseOverlay/Center/VBox/SettingsButton
-@onready var _menu_button: Button = $MenuLayer/PauseOverlay/Center/VBox/MenuButton
 @onready var _exit_button: TextureButton = $MenuLayer/PauseOverlay/Center/VBox/ExitButton
 @onready var _settings_overlay: Control = $MenuLayer/PauseOverlay/SettingsOverlay
 @onready var _fullscreen_check: CheckButton = $MenuLayer/PauseOverlay/SettingsOverlay/Center/SettingsPanel/SettingsVBox/FullscreenCheck
@@ -35,13 +31,12 @@ func _ready() -> void:
 	get_tree().paused = false
 	_resume_button.pressed.connect(resume_game)
 	_settings_button.pressed.connect(_on_settings_pressed)
-	_menu_button.pressed.connect(_on_menu_pressed)
 	_exit_button.pressed.connect(_on_exit_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_apply_accessible_names()
 
-	for button in [_resume_button, _settings_button, _menu_button, _exit_button]:
+	for button in [_resume_button, _settings_button, _exit_button]:
 		_setup_hover_button(button)
 	# Pivot musi być wyśrodkowany po layoucie, inaczej skalowanie rośnie z rogu.
 	await get_tree().process_frame
@@ -120,22 +115,6 @@ func _on_exit_pressed() -> void:
 	get_tree().quit()
 
 
-func _on_menu_pressed() -> void:
-	# Powrót do menu głównego: anuluj dialog PRZED zmianą sceny, bo inaczej
-	# `DialogManager.is_active` zostaje true i nowa scena jest zepsuta.
-	_leave_pause_state()
-	_close_active_dialog()
-	# Zostaw gracza zablokowanego aż do zmiany sceny: w trakcie fade-out
-	# scena gry dalej działa i odblokowany player łapałby mysz z powrotem.
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var fade := get_tree().get_first_node_in_group("fade_overlay")
-	if fade != null and fade.has_method("fade_to_scene"):
-		fade.call("fade_to_scene", main_menu_path)
-		return
-	if get_tree().change_scene_to_file(main_menu_path) != OK:
-		push_error("PauseMenu: nie udalo sie zaladowac menu: %s" % main_menu_path)
-
-
 func _leave_pause_state() -> void:
 	# Odpauzuj PRZED zmianą sceny / quit: inaczej fade (tween) stanie,
 	# a nowa scena wystartuje z zamrożonym drzewem.
@@ -200,7 +179,6 @@ func _build_accessibility_rows() -> void:
 func _apply_accessible_names() -> void:
 	_resume_button.tooltip_text = "Wróć — wznów grę"
 	_settings_button.tooltip_text = "Ustawienia dostępności"
-	_menu_button.tooltip_text = "Powrót do menu głównego — porzucisz bieżącą grę"
 	_exit_button.tooltip_text = "Zamknij grę"
 
 
@@ -228,7 +206,7 @@ func _setup_hover_button(button: BaseButton) -> void:
 
 
 func _center_pivots() -> void:
-	for button in [_resume_button, _settings_button, _menu_button, _exit_button]:
+	for button in [_resume_button, _settings_button, _exit_button]:
 		if is_instance_valid(button):
 			button.pivot_offset = button.size * 0.5
 
