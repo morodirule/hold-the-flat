@@ -1,13 +1,4 @@
 extends Control
-## Player phone UI — plays the phone pull-out animation when "phoneout" (F) is pressed.
-##
-## Transparent overlay path (preferred): PNG frames with alpha exported from Blender
-## into FRAMES_DIR (e.g. phone_0001.png … phone_0043.png, zero-padded so that
-## alphabetical order == frame order). Played via AnimatedSprite2D, aspect-fill,
-## game world stays visible behind the hand+phone.
-##
-## Fallback path: if the frames folder is empty/missing, plays the fullscreen
-## wyciaganie_telefonu.ogv video instead (opaque, black background).
 
 const FRAMES_DIR := "res://assets/animations/phone/frames"
 const ANIM_NAME := "phone_out"
@@ -15,27 +6,35 @@ const BASE_W := 1280.0
 const BASE_H := 720.0
 const FPS := 24.0
 
-@onready var anim: AnimatedSprite2D = $PhoneLayer/PhoneAnim
-@onready var video: VideoStreamPlayer = $PhoneLayer/PhoneVideo
+var anim: AnimatedSprite2D = null
+var video: VideoStreamPlayer = null
 
 var _phone_visible: bool = false
 var _use_frames: bool = false
 
 
 func _ready() -> void:
-	anim.hide()
-	video.hide()
-	_use_frames = _build_frames_animation()
+	anim = get_node_or_null("PhoneLayer/PhoneAnim") as AnimatedSprite2D
+	video = get_node_or_null("PhoneLayer/PhoneVideo") as VideoStreamPlayer
+	if anim != null:
+		anim.hide()
+	if video != null:
+		video.hide()
+	_use_frames = anim != null and _build_frames_animation()
 	if _use_frames:
 		anim.animation_finished.connect(_on_anim_finished)
-	else:
+	elif video != null:
 		video.finished.connect(_on_video_finished)
 		if DirAccess.dir_exists_absolute(FRAMES_DIR):
-			push_warning("PlayerUi: brak klatek PNG w %s — używam fallbacku .ogv." % FRAMES_DIR)
+			push_warning("PlayerUi: brak klatek PNG w %s — używam fallbacku wideo." % FRAMES_DIR)
 		else:
-			push_warning("PlayerUi: folder %s nie istnieje — używam fallbacku .ogv." % FRAMES_DIR)
-	get_viewport().size_changed.connect(_fit_anim)
-	_fit_anim()
+			push_warning("PlayerUi: folder %s nie istnieje — używam fallbacku wideo." % FRAMES_DIR)
+	else:
+		push_error("PlayerUi: brak klatek PNG i brak node'a wideo — telefon nie zadziała.")
+	if anim != null:
+		if not get_viewport().size_changed.is_connected(_fit_anim):
+			get_viewport().size_changed.connect(_fit_anim)
+		_fit_anim()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,20 +52,23 @@ func toggle_phone() -> void:
 
 func show_phone() -> void:
 	_phone_visible = true
-	if _use_frames:
+	if _use_frames and anim != null:
 		anim.show()
 		anim.play(ANIM_NAME)
-	else:
+	elif video != null:
 		video.show()
 		video.play()
+	else:
+		_phone_visible = false
+		push_warning("PlayerUi: nie ma czego odtworzyć (brak klatek i brak wideo).")
 
 
 func hide_phone() -> void:
 	_phone_visible = false
-	if _use_frames:
+	if anim != null and anim.visible:
 		anim.stop()
 		anim.hide()
-	else:
+	if video != null and video.visible:
 		video.stop()
 		video.hide()
 
@@ -113,6 +115,8 @@ func _build_frames_animation() -> bool:
 
 ## Fullscreen aspect-fill for the overlay: covers the screen, keeps 16:9.
 func _fit_anim() -> void:
+	if anim == null:
+		return
 	var vp_size := get_viewport().get_visible_rect().size
 	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
 		return
