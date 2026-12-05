@@ -54,7 +54,7 @@ const FPS := 24.0
 @export var bob_reference_speed: float = 5.0
 ## Margines od prawej krawędzi (px przy 720p), żeby kołysanie nie ucinało
 ## telefonu, który w klatkach dotyka krawędzi sprite'a.
-@export var bob_margin: float = 12.0
+@export var bob_margin: float = 0.0
 
 var anim: AnimatedSprite2D = null
 var video: VideoStreamPlayer = null
