@@ -4,9 +4,11 @@ extends Control
 ## "phoneout" (F) — pulls the phone out: plays FRAMES_DIR
 ##     (e.g. wyciaganie_telefonu0001.png … 0043.png). Second press plays it
 ##     in reverse (puts the phone down) and hides it at the end.
-## "phoneswitch" (G) — plays FRAMES_SWITCH_DIR ("frames.01",
-##     e.g. wyciaganie_telefonu0043.png … 0054.png): the on-phone gesture.
-##     If the phone is hidden, it appears first, then the gesture plays.
+## "phoneswitch" (G) — cycles the phone app (LATARKA → SMS → ZADANIA)
+##     and plays FRAMES_SWITCH_DIR ("frames.01", e.g. 0043.png … 0054.png):
+##     the on-phone swipe gesture. If the phone is hidden, G does a normal
+##     pull-out instead (no instant pop-in). Spam mid-animation is ignored.
+##     Without switch frames G still cycles the app, just with no gesture.
 ##
 ## Frames are PNG with alpha exported from Blender (RGBA, Film → Transparent),
 ## zero-padded so alphabetical order == frame order. Played via AnimatedSprite2D,
@@ -14,7 +16,7 @@ extends Control
 ##
 ## Fallback: if the pull-out frames folder is empty/missing but the scene contains
 ## a VideoStreamPlayer at PhoneLayer/PhoneVideo, "phoneout" plays that instead
-## ("phoneswitch" needs frames and does nothing in fallback mode).
+## ("phoneswitch" then just cycles the app with no gesture).
 ##
 ## Both nodes are optional: missing nodes are tolerated (get_node_or_null),
 ## so editing the scene can never crash _ready() again.
@@ -51,11 +53,11 @@ func _ready() -> void:
 		anim.animation_finished.connect(_on_anim_finished)
 	elif video != null:
 		video.finished.connect(_on_video_finished)
-		push_warning("PlayerUi: brak klatek PNG — 'phoneout' używa fallbacku wideo, 'phoneswitch' nieaktywny.")
+		push_warning("PlayerUi: brak klatek PNG — 'phoneout' używa fallbacku wideo, 'phoneswitch' tylko przełącza aplikację.")
 	else:
 		push_error("PlayerUi: brak klatek PNG i brak node'a wideo — telefon nie zadziała.")
 	if not _has_switch and _use_frames:
-		push_warning("PlayerUi: brak klatek w %s — 'phoneswitch' nieaktywny." % FRAMES_SWITCH_DIR)
+		push_warning("PlayerUi: brak klatek w %s — 'phoneswitch' tylko przełącza aplikację." % FRAMES_SWITCH_DIR)
 	if anim != null:
 		if not get_viewport().size_changed.is_connected(_fit_anim):
 			get_viewport().size_changed.connect(_fit_anim)
@@ -94,7 +96,14 @@ func show_phone() -> void:
 	_set_player_phone_mode(true)
 	if _use_frames and anim != null:
 		anim.show()
+		# Resume from the current frame when interrupting put-away,
+		# instead of jumping back to frame 0 (pop).
+		var from := -1
+		if anim.is_playing() and anim.animation == ANIM_OUT:
+			from = anim.frame
 		anim.play(ANIM_OUT)
+		if from >= 0:
+			anim.frame = clampi(from, 0, _frame_count(ANIM_OUT) - 1)
 	elif video != null:
 		video.show()
 		video.play()
@@ -110,12 +119,25 @@ func hide_phone() -> void:
 	# the flashlight goes out immediately.
 	_set_player_phone_mode(false)
 	if _use_frames and anim != null and anim.visible:
+		# Hiding mid-gesture: end poses differ (0054 vs 0043), so reversing
+		# would pop — just vanish with the screen instead.
+		if anim.animation == ANIM_SWITCH and anim.is_playing():
+			anim.stop()
+			anim.hide()
+			_phone_visible = false
+			_putting_away = false
+			return
 		# Put the phone down: reverse the pull-out animation, hide when done.
+		# Resume from the current frame when spamming F mid pull-out,
+		# instead of jumping to phone-fully-out first (pop).
 		_putting_away = true
 		_phone_visible = false
-		# Note: play_backwards() always starts at the last frame. If F is hit
-		# mid pull-out this jumps to phone-fully-out first, then puts it away.
+		var from := -1
+		if anim.is_playing() and anim.animation == ANIM_OUT:
+			from = anim.frame
 		anim.play_backwards(ANIM_OUT)
+		if from >= 0:
+			anim.frame = clampi(from, 0, _frame_count(ANIM_OUT) - 1)
 		return
 	_phone_visible = false
 	_putting_away = false
@@ -127,19 +149,40 @@ func hide_phone() -> void:
 		video.hide()
 
 
-## "phoneswitch" (G): phone appears if hidden, then the switch gesture plays once.
+## "phoneswitch" (G): cycles to the next phone app. Phone hidden → normal
+## pull-out (no instant pop). Phone visible → swipe gesture + app switch.
+## Ignored mid-animation so G never cuts the pull-out in half (pop/jump).
 func switch_phone() -> void:
-	if not _has_switch or anim == null:
+	if anim == null:
+		return
+	if not _phone_visible:
+		show_phone()
+		return
+	if anim.is_playing():
+		return
+	if not _use_frames or not _has_switch:
+		_cycle_app()
 		return
 	_putting_away = false
-	if not _phone_visible:
-		_phone_visible = true
-		_set_player_phone_mode(true)
 	# The gesture frames draw the thumb over the screen; hide the UI so the hand
-	# stays visible, then bring the screen back when the animation ends.
+	# stays visible, switch the app underneath, bring it back at the end.
 	_hide_screen(false)
+	_cycle_app()
 	anim.show()
 	anim.play(ANIM_SWITCH)
+
+
+func _cycle_app() -> void:
+	if screen != null and screen.has_method("next_app"):
+		screen.call("next_app")
+
+
+func _frame_count(anim_name: String) -> int:
+	if anim == null or anim.sprite_frames == null:
+		return 0
+	if not anim.sprite_frames.has_animation(anim_name):
+		return 0
+	return anim.sprite_frames.get_frame_count(anim_name)
 
 
 func _on_anim_finished() -> void:
@@ -153,15 +196,15 @@ func _on_anim_finished() -> void:
 		return
 	# Hold the last frame (phone stays out / gesture end pose)
 	# until "phoneout" hides it or another animation plays.
+	# Never reset: the player keeps the app they were on.
 	if _phone_visible:
-		# After the swipe gesture keep the page the player was on.
-		_show_screen(anim == null or anim.animation != ANIM_SWITCH)
+		_show_screen(false)
 
 
 func _on_video_finished() -> void:
 	# Fallback video: same hold-last-frame behaviour.
 	if _phone_visible:
-		_show_screen()
+		_show_screen(false)
 
 
 func _show_screen(reset: bool = true) -> void:
