@@ -1,5 +1,7 @@
 class_name Interactable
 extends Area3D
+
+const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
 ## Uniwersalna strefa interakcji Day 1: tap / hold E, prompt, opcjonalny dialog,
 ## grant/complete/objective questów, flagi, przedmioty, blokady.
 ##
@@ -51,8 +53,15 @@ signal activation_blocked(reason: String)
 @export var requires_task: String = ""
 @export var requires_flag: String = ""
 
+@export_group("Czas")
+## Prompt pokazywany, gdy skończył się czas dnia albo nie starcza go na żadne
+## aktywne zadanie (np. przy łóżku: "Jesteś zmęczony. Połóż się spać.").
+@export var tired_prompt: String = ""
+
 @export_group("Scena")
 @export_file("*.tscn") var target_scene: String = ""
+## Nazwa Marker3D w SpawnPoints sceny docelowej (gdzie pojawi się gracz).
+@export var target_spawn: String = ""
 
 var _player_in_range: bool = false
 var _used: bool = false
@@ -176,6 +185,14 @@ func _try_activate() -> void:
 
 
 func _apply_rewards() -> void:
+	# Najpierw przedmioty: cele typu "item" synchronizują się z ekwipunkiem,
+	# więc complete_task musi widzieć już wydany/odebrany przedmiot.
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		if give_item.strip_edges() != "" and inv.has_method("add_item"):
+			inv.call("add_item", give_item.strip_edges(), maxi(give_count, 1))
+		if take_item.strip_edges() != "" and inv.has_method("remove_item"):
+			inv.call("remove_item", take_item.strip_edges(), maxi(take_count, 1))
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm != null:
 		if grant_task_id.strip_edges() != "" and tm.has_method("grant_task"):
@@ -190,12 +207,6 @@ func _apply_rewards() -> void:
 		if dm != null:
 			var flags: Dictionary = dm.get("flags")
 			flags[set_flag.strip_edges()] = _parse_value(set_flag_value)
-	var inv := get_node_or_null("/root/InventoryManager")
-	if inv != null:
-		if give_item.strip_edges() != "" and inv.has_method("add_item"):
-			inv.call("add_item", give_item.strip_edges(), maxi(give_count, 1))
-		if take_item.strip_edges() != "" and inv.has_method("remove_item"):
-			inv.call("remove_item", take_item.strip_edges(), maxi(take_count, 1))
 
 
 func _after_activation() -> void:
@@ -213,6 +224,9 @@ func _go_to_scene() -> void:
 		return
 	# Odczekaj koniec dialogu / klatkę, żeby prompt zdążył zniknąć.
 	await get_tree().process_frame
+	# Wskaż spawn przy drzwiach, z których wychodzimy (jeśli scena je ma).
+	if target_spawn.strip_edges() != "":
+		SpawnManager.set_spawn(target_spawn)
 	var fade: Node = get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
 		fade.call("fade_to_scene", path)
@@ -257,11 +271,23 @@ func _block_reason() -> String:
 
 
 func _display_prompt() -> String:
+	if tired_prompt.strip_edges() != "" and _block_reason() == "" and _is_tired():
+		return tired_prompt
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm != null and objective_task.strip_edges() != "":
 		if tm.has_method("has_completed") and bool(tm.call("has_completed", objective_task.strip_edges())):
 			return prompt_text
 	return _quest_marker() + prompt_text
+
+
+## Czy skończył się czas dnia albo nie starcza go na żadne inne zadanie.
+func _is_tired() -> bool:
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null:
+		return false
+	if float(cm.call("day_hours_left")) <= 0.001:
+		return true
+	return not bool(cm.call("has_time_for_any_task"))
 
 
 func _quest_marker() -> String:

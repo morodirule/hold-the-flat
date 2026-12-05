@@ -41,12 +41,38 @@ godot --headless --quit
 - [x] Door-to-door delivery loop (TakeItem + CompleteTask in `_active` dialogs + `CompleteTask:d1_dostawa` attempts)
 - [x] Evening: bed → `EveningSleep.json` → `day1_complete`, stay in apartment with banner (decision: no scene change, no EndDay yet)
 
-## Day 2 (missing, `game.md` truncated at intercom)
+## Day 2 (spec complete in `game.md`, audit B1–B13)
 
-- [ ] 7:30 wake + evacuation-tomorrow RCB alert
+- [ ] 7:30 wake + evacuation-tomorrow RCB alert (`SetFlag`, `RCBAlert`)
 - [ ] Reception intercom stranger choice dialog (let in vs refuse)
 - [ ] Infection path: let in → infection → death → game-over → `SaveManager.load_game()`
-- [ ] Design gap: everything after the choice (Day 2 tasks, Day 3, evacuation, Kasjusz payoff, endings, star rating) — needs spec
+- [ ] Kasjusz confrontation: poisoned water, 2 dialogue branches (calm vs confront)
+- [ ] `day1_shop` flag (apteka/sklep/stonka/galeria) set during Day 1 expedition — **source of truth for Day 2 needs** (audit B7)
+- [ ] Karolina call: two cases (insulin vs baton) driven by the flag, not by inventory
+- [ ] Antonina call: heart meds (if not delivered) else food (apteka route) — batteries only as optional 3★ objective
+- [ ] Blackout: restore power first only if `fuel` owned → then one-shop run; otherwise straight to one shop
+- [ ] Priority choices: implement only variants 1, 3, 4 (2/5/6 are unreachable — `game.md` „Weryfikacja logiki dnia 2”)
+- [ ] Fuel choice warning UI: „Marek nie dotrwa do wieczora” before game over (audit B4)
+- [ ] Night: no power = darkness + trust penalty, no game over
+- [ ] `tasks.json`: Day 2 chain (`d2_pobudka → d2_telefon → d2_zasilanie → d2_wyprawa → d2_dostawa`) with `stars_max` + optional objectives
+- [ ] `shop_interior.gd`: Galeria + `sugar_food` + `hearing_batteries` (audit B12)
+
+## Day 3 — evacuation (spec complete in `game.md`, payoff open)
+
+- [ ] Final supply run (decide: limit lifted or still 1 shop — audit B11)
+- [ ] Distribute leftovers + restore power (if not done on Day 2)
+- [ ] Julia call: Kasjusz left before the blackout (116)
+- [ ] Mateusz SMS: evacuation plan (roof vs ground floor — audit B9)
+- [ ] Kasjusz 116 confrontation (dialogue cut off in spec — audit B10)
+- [ ] Evacuation scene + final rating (stars + survivors) — audit B13
+
+## Blockers before Day 2 implementation
+
+- [ ] **B1** Day 1 is unwinnable: bed requires `d1_dostawa` = all 3 deliveries, impossible with one shop (Antonina needs food+meds; paper only in Sklep). Fix gate to `d1_ekspedycja` (or make deliveries optional/star-based).
+- [ ] **B2** Antonina: food + heart meds never in one shop (apteka has no food).
+- [ ] **B3** `toilet_paper` only in Sklep — keep it and treat as canon (required by Karolina).
+- [ ] **B5** Timeline: Day 1 = 13.12, Day 2 = 14.12, Day 3 = 15.12; change premise „96 godzin” → „72 godziny”.
+- [ ] **B8** Kasjusz flat: unify to 116.
 
 ## Housekeeping (blocks quests)
 

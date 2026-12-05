@@ -218,10 +218,11 @@ func hide_phone() -> void:
 
 
 ## "phoneswitch" (G): cycles to the next phone app. Phone hidden → normal
-## pull-out (no instant pop). Phone visible → swipe gesture plays OVER the
-## screen, which stays visible the whole time (no black flash): the app
-## switches instantly under the gesture. Ignored mid-animation so G never
-## cuts the pull-out in half (pop/jump).
+## pull-out (no instant pop). Phone visible → the screen turns OFF for the
+## swipe gesture (the phone moves in the frames while the screen content is
+## static, so with the screen on the text would stick out of the phone body),
+## then the next app powers on when the gesture ends. Ignored mid-animation
+## so G never cuts the pull-out in half (pop/jump).
 func switch_phone() -> void:
 	if anim == null:
 		return
@@ -234,11 +235,11 @@ func switch_phone() -> void:
 		_cycle_app()
 		return
 	_putting_away = false
-	# The screen stays visible: switch the app first so the new content is
-	# already there, then play the thumb-swipe gesture over it. The gesture
-	# frames are drawn under the screen (child Control draws on top), so the
-	# thumb appears to swipe across the live screen instead of a black flash.
-	_cycle_app()
+	# Zgaś ekran na czas gestu. Klatki przewijania przesuwają telefon, a treść
+	# ekranu jest nieruchoma względem węzła sprite'a, więc przy włączonym
+	# ekranie tekst wystawałby poza obudowę. Nowa aplikacja włącza się dopiero
+	# po zakończeniu gestu (patrz _on_anim_finished).
+	_hide_screen()
 	anim.show()
 	anim.play(ANIM_SWITCH)
 
@@ -268,6 +269,9 @@ func _on_anim_finished() -> void:
 	# Hold the last frame (phone stays out / gesture end pose)
 	# until "phoneout" hides it or another animation plays.
 	# Never reset: the player keeps the app they were on.
+	# Gest kończy się dopiero teraz zmianą aplikacji i włączeniem ekranu.
+	if anim != null and anim.animation == ANIM_SWITCH:
+		_cycle_app()
 	if _phone_visible:
 		_show_screen(false)
 

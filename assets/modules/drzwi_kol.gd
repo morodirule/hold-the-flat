@@ -4,7 +4,7 @@ extends Node3D
 @export var open_angle: float = 90.0
 @export var rotation_duration: float = 0.5
 @export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
-@export var max_interaction_distance: float = 3.0 # MAKS ZASIEG
+@export var max_interaction_distance: float = 1.5 # MAKS ZASIEG
 
 var is_open: bool = false
 var closed_rotation: float

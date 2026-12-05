@@ -1,0 +1,24 @@
+{
+	"id": "DoorToBasement",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zejść do piwnicy?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia",
+					"emit": "EnterBasement"
+				},
+				{
+					"text": "Nie",
+					"next": "linia"
+				}
+			]
+		},
+		"linia": {
+			"text": "",
+			"end": true
+		}
+	}
+}

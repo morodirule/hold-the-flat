@@ -16,24 +16,38 @@
 		"zalej": {
 			"speaker": "Adam",
 			"text": "Mam paliwo. Dolewam do agregatu.",
-			"emit": "TaskObjective:d1_paliwo:paliwo:=1",
-			"next": "paliwo_done"
+			"emit": "TaskObjective:d1_agregat:obchod:1",
+			"next": "zalej2"
 		},
-		"paliwo_done": {
+		"zalej2": {
+			"text": "",
+			"emit": "CompleteTask:d1_agregat",
+			"next": "zalej3"
+		},
+		"zalej3": {
+			"text": "",
+			"emit": "TaskObjective:d1_paliwo:paliwo:=1",
+			"next": "zalej4"
+		},
+		"zalej4": {
 			"text": "",
 			"emit": "CompleteTask:d1_paliwo",
-			"next": "koniec"
+			"next": "koniec_z"
 		},
 		"brak": {
 			"speaker": "Adam (myśli)",
 			"text": "Muszę zdobyć paliwo. Galeria powinna je mieć. Zanotuję do dziennika.",
-			"emit": "TaskObjective:d1_piwnica:obchod:1",
-			"next": "koniec"
+			"emit": "TaskObjective:d1_agregat:obchod:1",
+			"next": "brak2"
 		},
-		"koniec": {
+		"brak2": {
+			"text": "",
+			"emit": "CompleteTask:d1_agregat",
+			"end": true
+		},
+		"koniec_z": {
 			"speaker": "Adam (myśli)",
-			"text": "Piwnica sprawdzona. Maska, łom i krótkofalówka się przydadzą. Bojler wygląda na sprawny.",
-			"emit": "CompleteTask:d1_piwnica",
+			"text": "Agregat zalany. Powinien ruszyć, gdy będzie potrzebny.",
 			"end": true
 		}
 	}

@@ -85,6 +85,7 @@ extends Node
 signal tasks_changed
 signal task_added(task: Dictionary)
 signal task_completed(task_id: String)
+signal task_failed(task_id: String)
 signal task_stars_awarded(task_id: String, stars: int)
 signal objective_progressed(task_id: String, objective_id: String, current: int, required: int)
 signal progress_changed
@@ -165,6 +166,75 @@ func complete_task(id: String, force: bool = false) -> bool:
 	return true
 
 
+## Oznacza aktywne zadanie jako nieudane (przepada na koniec dnia).
+func fail_task(id: String) -> bool:
+	var clean_id := _clean_id(id)
+	var entry: Variant = _progress.get(clean_id)
+	if typeof(entry) != TYPE_DICTIONARY or int(entry.get("active", 0)) <= 0:
+		return false
+	entry["active"] = int(entry.get("active", 0)) - 1
+	entry["failed"] = int(entry.get("failed", 0)) + 1
+	_progress[clean_id] = entry
+	_sync_flags()
+	task_failed.emit(clean_id)
+	tasks_changed.emit()
+	progress_changed.emit()
+	return true
+
+
+## Zabiera aktywne zadanie bez oznaczania go jako ukończone/nieudane.
+## Używane, gdy zadanie ma się "zmienić" w inne (np. inwentaryzacja piwnicy
+## → osobne zadania łomu i agregatu) i nie ma zostawiać śladu w dzienniku.
+func cancel_task(id: String) -> bool:
+	var clean_id := _clean_id(id)
+	var entry: Variant = _progress.get(clean_id)
+	if typeof(entry) != TYPE_DICTIONARY or int(entry.get("active", 0)) <= 0:
+		return false
+	entry["active"] = int(entry.get("active", 0)) - 1
+	_progress[clean_id] = entry
+	_sync_flags()
+	tasks_changed.emit()
+	progress_changed.emit()
+	return true
+
+
+## Koniec dnia: priorytet 3 przepada zawsze, priorytet 2 dopiero po jednym dniu,
+## priorytet 1 zostaje do końca gry.
+func sweep_day_end() -> void:
+	var today := campaign_day()
+	var to_fail: Array[String] = []
+	for id in _progress.keys():
+		var entry: Variant = _progress[id]
+		if typeof(entry) != TYPE_DICTIONARY or int(entry.get("active", 0)) <= 0:
+			continue
+		var definition := get_task_definition(str(id))
+		if definition.is_empty():
+			continue
+		var priority := int(entry.get("priority", definition.get("priority", DEFAULT_PRIORITY)))
+		var granted := int(entry.get("grant_day", today))
+		if priority >= 3 or (priority == 2 and granted < today):
+			to_fail.append(str(id))
+	for id in to_fail:
+		fail_task(id)
+
+
+## Koszt czasu zadania w godzinach (pole "hours" albo domyślnie wg priorytetu).
+func get_task_hours(id: String) -> float:
+	var definition := get_task_definition(id)
+	if definition.is_empty():
+		return 0.0
+	var explicit := float(definition.get("hours", -1.0))
+	if explicit >= 0.0:
+		return explicit
+	match int(definition.get("priority", DEFAULT_PRIORITY)):
+		1:
+			return 2.0
+		2:
+			return 1.5
+		_:
+			return 1.0
+
+
 func has_task(id: String) -> bool:
 	return get_active_count(id) > 0
 
@@ -173,9 +243,24 @@ func has_completed(id: String) -> bool:
 	return get_completed_count(id) > 0
 
 
-## Czy zadanie zostało kiedykolwiek przyznane (aktywne lub ukończone).
+## Czy zadanie zostało kiedykolwiek przyznane (aktywne, ukończone lub nieudane).
 func is_granted(id: String) -> bool:
-	return has_task(id) or has_completed(id)
+	return has_task(id) or has_completed(id) or has_failed(id)
+
+
+func has_failed(id: String) -> bool:
+	var entry: Variant = _progress.get(_clean_id(id))
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	return int(entry.get("failed", 0)) > 0
+
+
+## Dzień kampanii (bez CampaignManagera zakładamy dzień 1).
+func campaign_day() -> int:
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null:
+		return 1
+	return maxi(1, int(cm.get("day")))
 
 
 func get_active_count(id: String) -> int:
@@ -235,6 +320,18 @@ func get_tasks() -> Array[Dictionary]:
 	return out
 
 
+## Nieudane zadania (przekreślone w telefonie / historii).
+func get_failed_tasks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for definition in _definitions:
+		var entry: Variant = _progress.get(str(definition["id"]))
+		if typeof(entry) != TYPE_DICTIONARY or int(entry.get("failed", 0)) <= 0:
+			continue
+		out.append(_build_task_view(definition, entry))
+	_sort_task_views(out)
+	return out
+
+
 ## Ukończone zadania (do historii / UI), też posortowane.
 func get_completed_tasks() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -273,7 +370,8 @@ func get_dialog_stage(dialog_id: String) -> String:
 	if definition.is_empty():
 		return "before"
 	var id := str(definition["id"])
-	if has_completed(id):
+	if has_completed(id) or has_failed(id):
+		# Nieudane zamykamy jak ukończone: NPC nie powtarza prośby w kółko.
 		return "completed"
 	if has_task(id):
 		return "active"
@@ -505,6 +603,10 @@ func _grant_definition(index: int, priority_override: int) -> bool:
 	var id := str(definition["id"])
 	if is_granted(id):
 		return false
+	# Zadania z przyszłych dni dopiero poczekają (dzień 2 nie może wpaść w dzień 1).
+	var current_day := campaign_day()
+	if int(definition.get("day", 1)) > current_day:
+		return false
 	if not _requirements_met(definition):
 		push_warning("[TaskManager] Brak wymagań dla zadania '%s'." % id)
 		return false
@@ -516,6 +618,8 @@ func _grant_definition(index: int, priority_override: int) -> bool:
 	var entry: Dictionary = _progress.get(id, {})
 	entry["active"] = int(entry.get("active", 0)) + 1
 	entry["completed"] = int(entry.get("completed", 0))
+	entry["failed"] = int(entry.get("failed", 0))
+	entry["grant_day"] = current_day
 	entry["priority"] = priority
 	entry["stars"] = int(entry.get("stars", 0))
 	entry["objectives"] = _merge_objective_progress(definition, entry.get("objectives", {}))
@@ -624,8 +728,11 @@ func _build_task_view(definition: Dictionary, entry: Dictionary) -> Dictionary:
 		"title": str(definition.get("title", definition["description"])),
 		"description": str(definition["description"]),
 		"priority": int(entry.get("priority", definition.get("priority", DEFAULT_PRIORITY))),
+		"order": int(definition.get("order", 0)),
 		"count": int(entry.get("active", 0)),
 		"completed": int(entry.get("completed", 0)),
+		"failed": int(entry.get("failed", 0)),
+		"grant_day": int(entry.get("grant_day", 1)),
 		"stars": int(entry.get("stars", 0)),
 		"day": int(definition.get("day", 1)),
 		"ready": _required_objectives_done(definition, entry),
@@ -657,6 +764,8 @@ func _sort_task_views(tasks: Array[Dictionary]) -> void:
 	tasks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a["priority"] != b["priority"]:
 			return a["priority"] < b["priority"]
+		if int(a.get("order", 0)) != int(b.get("order", 0)):
+			return int(a.get("order", 0)) < int(b.get("order", 0))
 		return a["id"] < b["id"]
 	)
 
@@ -695,6 +804,11 @@ func _sync_flags() -> void:
 			flags["task_ready_" + id] = _required_objectives_done(definition, entry)
 		else:
 			flags.erase("task_ready_" + id)
+
+		if typeof(entry) == TYPE_DICTIONARY and int(entry.get("failed", 0)) > 0:
+			flags["task_failed_" + id] = true
+		else:
+			flags.erase("task_failed_" + id)
 
 		var progress: Dictionary = entry.get("objectives", {}) if typeof(entry) == TYPE_DICTIONARY else {}
 		for objective in definition.get("objectives", []):
@@ -764,6 +878,14 @@ func _sanitize_definition(item: Variant) -> Dictionary:
 		"description": description,
 		"priority": clampi(int(raw.get("priority", DEFAULT_PRIORITY)), MIN_PRIORITY, MAX_PRIORITY),
 		"day": maxi(1, int(raw.get("day", 1))),
+		## Kolejność wyświetlania w obrębie tego samego priorytetu (mniejsza = wyżej).
+		"order": int(raw.get("order", 0)),
+		## Koszt czasu w godzinach; -1 = domyślnie wg priorytetu.
+		"hours": float(raw.get("hours", -1.0)),
+		## Task krytyczny: jego nieukończenie oznacza śmierć przypisanego NPC.
+		"critical": bool(raw.get("critical", false)),
+		## Id mieszkańca, którego dotyczy zadanie (dla śmierci/ikon w dzienniku).
+		"npc": str(raw.get("npc", "")).strip_edges(),
 		"stars_max": clampi(int(raw.get("stars_max", DEFAULT_STARS_MAX)), MIN_STARS, MAX_STARS),
 		"requires": _sanitize_id_array(raw.get("requires", [])),
 		"unlocks": _sanitize_id_array(raw.get("unlocks", [])),

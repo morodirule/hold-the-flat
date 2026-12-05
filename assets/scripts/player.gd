@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
 
 const SPEED = 4.0
 const JUMP_VELOCITY = 4.5
@@ -23,11 +24,29 @@ var invert_y: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	_apply_spawn_point()
 	_apply_settings()
 	_capture_mouse()
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm != null and sm.has_signal("settings_changed"):
 		sm.settings_changed.connect(_on_settings_changed)
+
+
+## Przejście między scenami ustawia SpawnManager.next_spawn (np. "piwnica"),
+## a poziom ma węzeł SpawnPoints z Marker3D o tej nazwie. Bez markera zostaje
+## domyślna pozycja gracza z sceny.
+func _apply_spawn_point() -> void:
+	var spawn_id := SpawnManager.take_spawn()
+	if spawn_id == "":
+		return
+	var points := get_parent().get_node_or_null("SpawnPoints")
+	if points == null:
+		return
+	var marker := points.get_node_or_null(spawn_id) as Node3D
+	if marker == null:
+		return
+	global_position = marker.global_position
+	global_rotation.y = marker.global_rotation.y
 
 
 func _on_settings_changed(_key: String) -> void:
@@ -123,6 +142,10 @@ func _physics_process(delta: float) -> void:
 ## Prawy analog (look_*): pełna obsługa pada. Martwa strefa z InputMap.
 func _update_gamepad_look(delta: float) -> void:
 	if input_locked:
+		return
+	# Telefon jest wyjęty: prawy drążek przewija treść ekranu telefonu
+	# (PhoneScreen), zamiast obracać kamerę pod nakładką UI. Mysz dalej działa.
+	if phone_open:
 		return
 	var x := Input.get_action_strength("look_right") - Input.get_action_strength("look_left")
 	var y := Input.get_action_strength("look_down") - Input.get_action_strength("look_up")

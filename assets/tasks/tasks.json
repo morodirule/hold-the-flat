@@ -31,9 +31,10 @@
 			"id": "d1_regulamin",
 			"dialog_id": "intro_regulamin",
 			"title": "Regulamin",
-			"description": "Napisz regulamin i wywieś go na parterze",
+			"description": "Napisz regulamin na stole i wywieś go na parterze",
 			"priority": 1,
 			"day": 1,
+			"order": 1,
 			"stars_max": 2,
 			"objectives": [
 				{"id": "spisanie", "text": "Spisz zasady bloku", "type": "interact", "target": "paper", "amount": 1},
@@ -44,14 +45,35 @@
 			"id": "d1_piwnica",
 			"dialog_id": "intro_piwnica",
 			"title": "Piwnica",
-			"description": "Przeszukaj piwnicę",
+			"description": "Inwentaryzacja piwnicy",
+			"priority": 1,
+			"day": 1,
+			"order": 3,
+			"stars_max": 2
+		},
+		{
+			"id": "d1_lom",
+			"dialog_id": "intro_lom",
+			"title": "Łom",
+			"description": "Weź łom z piwnicy",
+			"priority": 3,
+			"day": 1,
+			"stars_max": 2,
+			"objectives": [
+				{"id": "lom", "text": "Zabierz łom", "type": "item", "target": "crowbar", "amount": 1}
+			]
+		},
+		{
+			"id": "d1_agregat",
+			"dialog_id": "intro_agregat",
+			"title": "Agregat",
+			"description": "Sprawdź agregat i zdobądź paliwo",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
-				{"id": "obchod", "text": "Zrób obchód piwnicy (agregat)", "type": "interact", "target": "piwnica", "amount": 1},
+				{"id": "obchod", "text": "Sprawdź agregat w piwnicy", "type": "interact", "target": "piwnica", "amount": 1},
 				{"id": "maska", "text": "Zabierz maskę (opcjonalnie)", "type": "item", "target": "mask", "amount": 1, "optional": true},
-				{"id": "lom", "text": "Zabierz łom (opcjonalnie)", "type": "item", "target": "crowbar", "amount": 1, "optional": true},
 				{"id": "radio", "text": "Zabierz krótkofalówkę (opcjonalnie)", "type": "item", "target": "radio", "amount": 1, "optional": true}
 			],
 			"unlocks": ["d1_paliwo"]
@@ -64,7 +86,7 @@
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
-			"requires": ["d1_piwnica"],
+			"requires": ["d1_agregat"],
 			"objectives": [
 				{"id": "paliwo", "text": "Przynieś paliwo", "type": "item", "target": "fuel", "amount": 1}
 			]
@@ -76,6 +98,7 @@
 			"description": "Sporządź listę mieszkańców i zgłoś ją na recepcji",
 			"priority": 1,
 			"day": 1,
+			"order": 2,
 			"stars_max": 3,
 			"objectives": [
 				{"id": "mieszkancy", "text": "Porozmawiaj z mieszkańcami (113, 114, 115, 116, 118)", "type": "talk", "target": "mieszkancy", "amount": 5},
@@ -91,7 +114,7 @@
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
-			"requires": ["d1_spis", "d1_regulamin", "d1_piwnica"],
+			"requires": ["d1_spis", "d1_regulamin"],
 			"objectives": [
 				{"id": "sklep", "text": "Wejdź do jednego sklepu", "type": "interact", "target": "dwor", "amount": 1}
 			],

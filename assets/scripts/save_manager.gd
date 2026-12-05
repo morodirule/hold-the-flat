@@ -37,6 +37,8 @@ func save_game() -> bool:
 		cfg.set_value("campaign", "trust", cm.get("trust"))
 		cfg.set_value("campaign", "infection_risk", cm.get("infection_risk"))
 		cfg.set_value("campaign", "finished", cm.get("_finished"))
+		cfg.set_value("campaign", "bad_ending", cm.get("bad_ending"))
+		cfg.set_value("campaign", "dead_residents", cm.get("dead_residents"))
 	var err := cfg.save(PATH)
 	if err == OK:
 		game_saved.emit()
@@ -114,6 +116,14 @@ func _apply_state(cfg: ConfigFile) -> void:
 		cm.set("trust", float(cfg.get_value("campaign", "trust", 0.0)))
 		cm.set("infection_risk", float(cfg.get_value("campaign", "infection_risk", 0.0)))
 		cm.set("_finished", bool(cfg.get_value("campaign", "finished", false)))
+		cm.set("bad_ending", bool(cfg.get_value("campaign", "bad_ending", false)))
+		# dead_residents jest typowaną tablicą - uzupełniamy w miejscu.
+		var dead_list: Array = cm.get("dead_residents")
+		dead_list.clear()
+		var saved_dead: Variant = cfg.get_value("campaign", "dead_residents", [])
+		if typeof(saved_dead) == TYPE_ARRAY:
+			for npc in saved_dead:
+				dead_list.append(str(npc))
 		if cm.has_method("_sync_flags"):
 			cm.call("_sync_flags")
 	var scene := str(cfg.get_value("meta", "scene", ""))

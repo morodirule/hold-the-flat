@@ -26,7 +26,6 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 			toggle_door()
 		elif signal_name == "GiveQuest":
 			print("Got quest!")
-		
 
 func toggle_door() -> void:
 	print("Opening")

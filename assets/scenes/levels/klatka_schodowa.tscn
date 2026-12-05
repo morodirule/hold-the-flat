@@ -5,11 +5,13 @@
 [ext_resource type="PackedScene" uid="uid://7vnh345dutud" path="res://assets/scenes/prefabs/dialog_trigger.tscn" id="3_17i3m"]
 [ext_resource type="PackedScene" uid="uid://dq15e5ma784mo" path="res://assets/models/korytarz_colliders.glb" id="3_m75gh"]
 [ext_resource type="PackedScene" uid="uid://qov2eabg4gvn" path="res://assets/modules/hello_neighbour.tscn" id="4_4x8w0"]
+[ext_resource type="PackedScene" uid="uid://bvkmt8q4hlepx" path="res://assets/modules/drzwi_enter.tscn" id="4_mohgs"]
 [ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="6_evpq6"]
 [ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="7_pause"]
 [ext_resource type="PackedScene" uid="uid://cquk7gm1qidak" path="res://assets/models/korytarz.glb" id="8_visual"]
-[ext_resource type="Script" uid="uid://rh7xrrj8rupv" path="res://assets/scripts/collider_visual_hider.gd" id="9_hider"]
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="10_interact"]
+[ext_resource type="PackedScene" uid="uid://daqtkhkf8bvmt" path="res://assets/modules/drzwi_kol.tscn" id="11_8xv8w"]
+[ext_resource type="Script" uid="uid://d2fimes1a4kxc" path="res://assets/scripts/day_atmosphere.gd" id="12_atmosfera"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -23,6 +25,18 @@ background_mode = 2
 sky = SubResource("Sky_2426m")
 glow_enabled = true
 
+[sub_resource type="PrismMesh" id="PrismMesh_mohgs"]
+flip_faces = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8xv8w"]
+shading_mode = 0
+diffuse_mode = 1
+specular_mode = 2
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+albedo_color = Color(0, 0, 0, 1)
+
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
 [node name="Environment" type="Node" parent="." unique_id=308011978]
@@ -34,15 +48,6 @@ environment = SubResource("Environment_17i3m")
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
 light_energy = 1.3
 shadow_enabled = true
-
-[node name="Geometry" type="Node3D" parent="." unique_id=646735695]
-
-[node name="korytarz_colliders" parent="Geometry" unique_id=646735694 instance=ExtResource("3_m75gh")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.441781, -2.8023572, -1.9262347)
-script = ExtResource("9_hider")
-
-[node name="korytarz_visual" parent="Geometry" unique_id=1163690095 instance=ExtResource("8_visual")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.441781, -2.8023572, -1.9262347)
 
 [node name="Interactables" type="Node3D" parent="." unique_id=598019272]
 
@@ -56,16 +61,16 @@ dialog_json_path = "res://assets/dialogs/NeighbourTest_before.json"
 dialog_id = "NeighbourTest"
 
 [node name="NeighbourDoor_Antonina" parent="Interactables" unique_id=1572878965 instance=ExtResource("4_4x8w0")]
-transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 2.312735, 2.107554, -9.113136)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.762318, -0.028117776, -30.331104)
 DialougeID = "starababaantonina114"
 
 [node name="DialogTrigger2" parent="Interactables/NeighbourDoor_Antonina" unique_id=169956478 instance=ExtResource("3_17i3m")]
-transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.62781906, 0.7847276, -0.37573433)
 dialog_json_path = "res://assets/dialogs/starababaantonina114_before.json"
 dialog_id = "starababaantonina114"
 
 [node name="Door_Julia115" parent="Interactables" unique_id=900400101 instance=ExtResource("4_4x8w0")]
-transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, -0.5, 2.107554, -8.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.120424, 2.7655745, -29.392756)
 DialougeID = "DialogJulia115"
 
 [node name="DialogTrigger_Julia" parent="Interactables/Door_Julia115" unique_id=900400102 instance=ExtResource("3_17i3m")]
@@ -74,7 +79,7 @@ dialog_json_path = "res://assets/dialogs/DialogJulia115.json"
 dialog_id = "DialogJulia115"
 
 [node name="Door_Karolina118" parent="Interactables" unique_id=900400103 instance=ExtResource("4_4x8w0")]
-transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 0.5, 2.107554, -8.8)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.075304, 5.578278, -29.374283)
 DialougeID = "DialogKarolinaMarek118"
 
 [node name="DialogTrigger_Karolina" parent="Interactables/Door_Karolina118" unique_id=900400104 instance=ExtResource("3_17i3m")]
@@ -83,55 +88,52 @@ dialog_json_path = "res://assets/dialogs/DialogKarolinaMarek118.json"
 dialog_id = "DialogKarolinaMarek118"
 
 [node name="Door_Mateusz113" parent="Interactables" unique_id=900400105 instance=ExtResource("4_4x8w0")]
-transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 1.5, 2.107554, -9.0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.156733, -0.046809793, -29.377956)
 DialougeID = "Mateusz113"
 
 [node name="DialogTrigger_Mateusz" parent="Interactables/Door_Mateusz113" unique_id=900400106 instance=ExtResource("3_17i3m")]
-transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, -0.099479675, 0.7847276, -0.3432026)
 dialog_json_path = "res://assets/dialogs/Mateusz113.json"
 dialog_id = "Mateusz113"
 
 [node name="Door_Kasjusz116" parent="Interactables" unique_id=900400107 instance=ExtResource("4_4x8w0")]
-transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 3.0, 2.107554, -9.3)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.864341, 2.7921512, -30.32302)
 DialougeID = "Dialog116Kasjusz"
 
 [node name="DialogTrigger_Kasjusz" parent="Interactables/Door_Kasjusz116" unique_id=900400108 instance=ExtResource("3_17i3m")]
-transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.203125, 1.120728, 0.20769691)
 dialog_json_path = "res://assets/dialogs/Dialog116Kasjusz.json"
 dialog_id = "Dialog116Kasjusz"
 
-[node name="ReceptionBoard" parent="Interactables" unique_id=900400109 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.5, -7.0)
-prompt_text = "[E] Powieś regulamin"
-dialog_json_path = "res://assets/dialogs/ReceptionBoard.json"
-
-[node name="ReceptionReport" parent="Interactables" unique_id=900400110 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.5, -7.0)
-prompt_text = "[E] Zgłoś spis mieszkańców"
-dialog_json_path = "res://assets/dialogs/ReceptionReport.json"
+[node name="ReceptionDesk" parent="Interactables" unique_id=900400109 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.962557, 1.5, -31.190361)
+dialog_json_path = "res://assets/dialogs/ReceptionDesk.json"
+dialog_id = "ReceptionDesk"
+prompt_text = "[E] Recepcja"
 
 [node name="ReceptionKasjusz" parent="Interactables" unique_id=900400111 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 1.5, -7.0)
-prompt_text = "[E] Porozmawiaj (recepcja)"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -7)
 dialog_json_path = "res://assets/dialogs/Kasjusz_konfrontacja_na_recepcji.json"
 dialog_id = "Kasjusz_konfrontacja_na_recepcji"
-
-[node name="BasementDoor" parent="Interactables" unique_id=900400112 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 1.0, -7.5)
-prompt_text = "[E] Zejdź do piwnicy"
-target_scene = "res://assets/scenes/levels/piwnica.tscn"
+prompt_text = "[E] Porozmawiaj (recepcja)"
 
 [node name="ExitDwor" parent="Interactables" unique_id=900400113 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.0, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.001926, 0.7709359, -34.070843)
+dialog_json_path = "res://assets/dialogs/PreExitThought.json"
 prompt_text = "[E] Wyjdź na dwór (ekspedycja)"
-requires_task = "d1_spis,d1_regulamin,d1_piwnica"
 locked_prompt = "Najpierw ukończ spis, regulamin i piwnicę."
+requires_task = "d1_spis,d1_regulamin"
 target_scene = "res://assets/scenes/levels/dwor.tscn"
 
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.5, -10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
+dialog_json_path = "res://assets/dialogs/DoorToHome.json"
 prompt_text = "[E] Wróć do mieszkania"
 target_scene = "res://assets/scenes/levels/mieszkanie.tscn"
+target_spawn = "klatka"
+
+[node name="drzwi" parent="Interactables" unique_id=1789091589 instance=ExtResource("4_mohgs")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -14.780235, 5.5879655, -30.34086)
 
 [node name="UI" type="Node" parent="." unique_id=1396088815]
 
@@ -142,4 +144,88 @@ target_scene = "res://assets/scenes/levels/mieszkanie.tscn"
 [node name="PauseMenu" parent="UI" unique_id=159952705 instance=ExtResource("7_pause")]
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_8ayim")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.10343194, 2.417419, -9.935588)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -15.693687, 6.1192174, -30.564697)
+
+[node name="korytarz" parent="." unique_id=1933564654 instance=ExtResource("8_visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.249507, 0, -22.459763)
+
+[node name="korytarz_colliders" parent="korytarz" unique_id=1180228905 instance=ExtResource("3_m75gh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.011003494, -0.021578074, -0.10265541)
+visible = false
+
+[node name="DoorMaskMesh" type="MeshInstance3D" parent="." unique_id=791028040]
+transform = Transform3D(2.3037893e-08, 1.6300218, -3.7668332e-07, 0, -7.125052e-08, -8.61751, 1.9319181, -1.9437817e-08, 4.4919034e-15, -13.9297695, 3.5871882, -29.767076)
+mesh = SubResource("PrismMesh_mohgs")
+surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
+
+[node name="DoorMaskMesh3" type="MeshInstance3D" parent="." unique_id=1902152123]
+transform = Transform3D(2.3037893e-08, 1.6300218, -1.614679e-07, 0, -7.125052e-08, -3.693955, 1.9319181, -1.9437817e-08, 1.9254852e-15, -13.960336, -2.481427, -30.800667)
+mesh = SubResource("PrismMesh_mohgs")
+surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
+
+[node name="DoorMaskMesh4" type="MeshInstance3D" parent="." unique_id=504558747]
+transform = Transform3D(2.0360562e-07, -1.630022, -1.614679e-07, 0, 7.1250525e-08, -3.693955, -4.6579537, -7.1250525e-08, -7.057986e-15, -19.92545, -2.481427, -30.800667)
+mesh = SubResource("PrismMesh_mohgs")
+surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
+
+[node name="DoorMaskMesh2" type="MeshInstance3D" parent="." unique_id=1345531740]
+transform = Transform3D(8.4446825e-08, -1.6300218, -3.7668332e-07, 0, 7.125052e-08, -8.61751, -1.9319181, -7.125052e-08, -1.6465351e-14, -19.989426, 3.5871882, -29.767076)
+mesh = SubResource("PrismMesh_mohgs")
+surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
+
+[node name="BasementDoor" parent="." unique_id=1614471958 instance=ExtResource("4_mohgs")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -15.016749, -2.8862395, -31.312092)
+SignalName = "EnterBasement"
+DialogID = "DoorToBasement"
+target_scene = "res://assets/scenes/levels/piwnica.tscn"
+target_spawn = "klatka"
+
+[node name="BasementTrigger" parent="BasementDoor" unique_id=900400115 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+dialog_json_path = "res://assets/dialogs/DoorToBasement.json"
+dialog_id = "DoorToBasement"
+prompt_text = "[E] Zejdź do piwnicy"
+
+[node name="drzwi" parent="." unique_id=1187233949 instance=ExtResource("11_8xv8w")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.012882, -2.910705, -28.409283)
+script = null
+
+[node name="Trigger" parent="drzwi" unique_id=900400116 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
+dialog_json_path = "res://assets/dialogs/DoorLocked.json"
+dialog_id = "DoorLocked"
+prompt_text = "[E] Spróbuj otworzyć"
+
+[node name="drzwi2" parent="." unique_id=1035286977 instance=ExtResource("11_8xv8w")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.012882, -2.910705, -30.42809)
+script = null
+
+[node name="Trigger" parent="drzwi2" unique_id=900400117 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
+dialog_json_path = "res://assets/dialogs/DoorLocked.json"
+dialog_id = "DoorLocked"
+prompt_text = "[E] Spróbuj otworzyć"
+
+[node name="drzwi3" parent="." unique_id=719334839 instance=ExtResource("11_8xv8w")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.012882, -2.910705, -31.864534)
+script = null
+
+[node name="Trigger" parent="drzwi3" unique_id=900400118 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
+dialog_json_path = "res://assets/dialogs/DoorLocked.json"
+dialog_id = "DoorLocked"
+prompt_text = "[E] Spróbuj otworzyć"
+
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=200000005]
+
+[node name="mieszkanie" type="Marker3D" parent="SpawnPoints" unique_id=200000006]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.693687, 6.1192174, -30.564697)
+
+[node name="piwnica" type="Marker3D" parent="SpawnPoints" unique_id=200000007]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.5, -2.445244, -30.715319)
+
+[node name="dwor" type="Marker3D" parent="SpawnPoints" unique_id=200000008]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.88784, 0.37720788, -32.41314)
+
+[node name="DayAtmosphere" type="Node" parent="." unique_id=200000011]
+script = ExtResource("12_atmosfera")

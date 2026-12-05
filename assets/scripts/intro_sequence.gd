@@ -18,7 +18,7 @@ extends Node
 
 const DATA_PATH := "res://assets/dialogs/intro_morning.json"
 const DEFAULT_FLAG := "intro_played"
-const DEFAULT_TASKS := ["d1_zapasy", "d1_regulamin", "d1_spis", "d1_piwnica"]
+const DEFAULT_TASKS := ["d1_regulamin", "d1_spis", "d1_piwnica"]
 const DEFAULT_THOUGHTS_DIALOG := "res://assets/dialogs/IntroThoughts.json"
 const PROMPT_TEXT := "[E] Dalej"
 

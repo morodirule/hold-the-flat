@@ -17,11 +17,14 @@ const APPS := ["flashlight", "sms", "tasks"]
 ## Intro dnia 1 (RCB + SMS od Mateusza) trzymamy w jednym pliku danych.
 ## Telefon czyta z niego domyślny wątek, a IntroSequence odtwarza go krok po kroku.
 const INTRO_DATA_PATH := "res://assets/dialogs/intro_morning.json"
-## Ile znaków wątku mieści się na ekranie telefonu (najnowsze wiadomości).
-const SMS_CHAR_BUDGET := 560
-const SMS_MAX_MESSAGES := 4
+## Bezpiecznik pamięci: maksymalna liczba wiadomości w wątku. Dłuższe wątki
+## są przewijane palcami/kółkiem (patrz _scroll_body), a nie ucinane na ekranie.
+const SMS_MAX_MESSAGES := 60
 ## Jak długo wisi baner "Masz nową wiadomość!" po nowym SMS-ie.
 const NOTIFY_SECONDS := 2.5
+## Przewijanie treści telefonu: jedno kliknięcie kółka i prędkość prawego drążka.
+const SCROLL_STEP_PX := 42.0
+const SCROLL_STICK_SPEED := 620.0
 
 const ICON_ON := Color.WHITE
 const ICON_OFF := Color(0.55, 0.55, 0.6, 1)
@@ -42,6 +45,8 @@ var _clock_timer: float = 0.0
 ## Wątek SMS: [{sender, time, text, outgoing}].
 var _messages: Array[Dictionary] = []
 var _notify_token: int = 0
+## Aplikacja pokazana przy ostatnim _refresh() — reset przewijania tylko przy zmianie.
+var _last_app: String = ""
 
 
 func _ready() -> void:
@@ -69,19 +74,99 @@ func _process(delta: float) -> void:
 		_clock_timer = 0.0
 		_update_clock()
 		_update_battery()
+	# Prawy drążek przewija treść (SMS/notatnik), gdy nie mieści się na ekranie.
+	var stick := Input.get_action_strength("look_down") - Input.get_action_strength("look_up")
+	if absf(stick) > 0.15 and _body_scrollable():
+		_scroll_body(stick * SCROLL_STICK_SPEED * delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	# Scrollowanie treści: kółko myszy, PgUp/PgDn i prawy drążek (_process).
+	if _handle_scroll_event(event):
+		get_viewport().set_input_as_handled()
+		return
 	# ENTER na aplikacji LATARKA przełącza światło (stary ActionButton
 	# robił to przez focus; ikona robi to samo, ale łapiemy też jawnie,
 	# gdyby focus uciekł na inny Control).
-	if not visible:
-		return
 	if current_app() != "flashlight":
 		return
 	if event.is_action_pressed("ui_accept"):
 		_toggle_flashlight()
 		get_viewport().set_input_as_handled()
+
+
+func _handle_scroll_event(event: InputEvent) -> bool:
+	if not _body_scrollable():
+		return false
+	if event is InputEventMouseButton and event.is_pressed():
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				_scroll_body(-SCROLL_STEP_PX)
+				return true
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_scroll_body(SCROLL_STEP_PX)
+				return true
+		return false
+	if event.is_action_pressed("ui_page_up"):
+		_scroll_body(-_app_body.size.y * 0.8)
+		return true
+	if event.is_action_pressed("ui_page_down"):
+		_scroll_body(_app_body.size.y * 0.8)
+		return true
+	return false
+
+
+## Przewija treść aplikacji o podaną liczbę pikselów (ujemna = w górę).
+func _scroll_body(px: float) -> void:
+	if _app_body == null:
+		return
+	var bar := _app_body.get_v_scroll_bar()
+	if bar == null:
+		return
+	bar.value = clampf(bar.value + px, bar.min_value, maxf(bar.min_value, bar.max_value - bar.page))
+
+
+## Czy treść bieżącej aplikacji wystaje poza ekran (jest co przewijać).
+func _body_scrollable() -> bool:
+	if _app_body == null:
+		return false
+	var bar := _app_body.get_v_scroll_bar()
+	if bar == null:
+		return false
+	return bar.max_value > bar.page + 0.5
+
+
+func _scroll_to_top() -> void:
+	if _app_body != null:
+		_app_body.scroll_to_line(0)
+	_update_scroll_hint()
+
+
+func _scroll_to_bottom() -> void:
+	# Dopiero po przeliczeniu układu znamy faktyczną liczbę zawiniętych linii.
+	await get_tree().process_frame
+	if not is_instance_valid(_app_body):
+		return
+	_app_body.scroll_to_line(maxi(0, _app_body.get_line_count() - 1))
+	_update_scroll_hint()
+
+
+## Po otwarciu/przełączeniu aplikacji: SMS pokazuje najnowszą wiadomość,
+## notatnik i latarka startują od góry.
+func _reset_app_scroll() -> void:
+	if current_app() == "sms":
+		_scroll_to_bottom()
+	else:
+		_scroll_to_top()
+
+
+func _update_scroll_hint() -> void:
+	if not is_instance_valid(_hint):
+		return
+	var base := "G ZMIEŃ · F SCHOWAJ"
+	_hint.text = base + (" · PRZEWIŃ" if _body_scrollable() else "")
 
 
 func show_screen(_instant: bool = false, reset: bool = true) -> void:
@@ -93,6 +178,7 @@ func show_screen(_instant: bool = false, reset: bool = true) -> void:
 	_update_clock()
 	_update_battery()
 	_update_pivot()
+	_last_app = ""
 	_refresh()
 	if _reduce_motion():
 		scale = Vector2.ONE
@@ -165,6 +251,9 @@ func add_message(message: Dictionary) -> void:
 	_flash_notify()
 	if visible:
 		_refresh()
+		# Nowa wiadomość ma być widoczna od razu (SMS-y rosną od dołu).
+		if current_app() == "sms":
+			_scroll_to_bottom()
 
 
 func clear_thread() -> void:
@@ -206,8 +295,11 @@ func _refresh() -> void:
 	_btn_tasks.modulate = ICON_ON if app == "tasks" else ICON_OFF
 	_apply_text_settings()
 	# Baner nowej wiadomości ma sens tylko na SMS-ie; na innych aplikacjach
-	# i tak znika sam po czasie (patrz _flash_notify).
-	_notify.visible = _notify.visible and app == "sms"
+	# i tak znika sam po czasie (patrz _flash_notify). Baner zawsze zajmuje
+	# swoje miejsce w układzie (tylko alfa się zmienia), więc jego zniknięcie
+	# nie przesuwa tekstu SMS-ów w stronę przycisków.
+	if app != "sms":
+		_notify.modulate.a = 0.0
 	match app:
 		"flashlight":
 			_app_body.text = _flashlight_text()
@@ -215,6 +307,13 @@ func _refresh() -> void:
 			_app_body.text = _sms_text()
 		"tasks":
 			_app_body.text = _tasks_text()
+	# Po zmianie aplikacji ustaw sensowną pozycję przewijania; odświeżenie
+	# tej samej aplikacji (np. nowy task) nie może skakać graczowi po treści.
+	if app != _last_app:
+		_last_app = app
+		_reset_app_scroll()
+	else:
+		_update_scroll_hint()
 
 
 func _flashlight_text() -> String:
@@ -226,21 +325,14 @@ func _flashlight_text() -> String:
 func _sms_text() -> String:
 	if _messages.is_empty():
 		return "BRAK WIADOMOŚCI\n\nNowe wiadomości pojawią się tutaj."
-	# Telefon mieści tylko kilka ostatnich wiadomości — liczymy od końca,
-	# żeby najnowsza zawsze była widoczna (jak w prawdziwym SMS-ie).
+	# Cały wątek (do bezpiecznika SMS_MAX_MESSAGES) trafia do RichTextLabel,
+	# a gdy nie mieści się na ekranie — gracz przewija treść.
+	var first := maxi(0, _messages.size() - SMS_MAX_MESSAGES)
 	var blocks: Array[String] = []
-	var used := 0
-	for i in range(_messages.size() - 1, -1, -1):
-		var block := _format_message(_messages[i])
-		var cost := block.length() + 2
-		if not blocks.is_empty() and used + cost > SMS_CHAR_BUDGET:
-			break
-		blocks.push_front(block)
-		used += cost
-		if blocks.size() >= SMS_MAX_MESSAGES:
-			break
-	if blocks.size() < _messages.size():
-		blocks.push_front("[color=#cfcfcf]… starsze wiadomości[/color]")
+	if first > 0:
+		blocks.append("[color=#cfcfcf]… starsze wiadomości (%d)[/color]" % first)
+	for i in range(first, _messages.size()):
+		blocks.append(_format_message(_messages[i]))
 	return "\n\n".join(blocks)
 
 
@@ -256,15 +348,16 @@ func _format_message(message: Dictionary) -> String:
 func _flash_notify() -> void:
 	_notify_token += 1
 	var token := _notify_token
-	_notify.visible = current_app() == "sms" or not visible
-	if not _notify.visible:
+	# Baner nie zmienia układu - tylko pojawia się i gaśnie (alfa).
+	if current_app() != "sms" and visible:
 		# Dopiero otwierany SMS i tak pokaże nową treść w _refresh().
 		return
+	_notify.modulate.a = 1.0
 	if not is_inside_tree():
 		return
 	await get_tree().create_timer(NOTIFY_SECONDS).timeout
 	if token == _notify_token and is_instance_valid(_notify):
-		_notify.visible = false
+		_notify.modulate.a = 0.0
 
 
 func _load_default_thread() -> void:
@@ -309,6 +402,12 @@ func _tasks_text() -> String:
 			for it in items:
 				parts.append("%sx%d" % [str(it.get("name", it.get("id", "?"))), int(it.get("count", 1))])
 			lines.append("\nEKWIPUNEK: " + ", ".join(parts))
+	if manager.has_method("get_failed_tasks"):
+		var failed: Array = manager.call("get_failed_tasks")
+		if not failed.is_empty():
+			lines.append("\nNIEUDANE:")
+			for task in failed:
+				lines.append("[s]%s[/s]" % str(task.get("description", "?")))
 	if manager.has_method("get_completed_tasks"):
 		var done: Array = manager.call("get_completed_tasks")
 		if not done.is_empty():

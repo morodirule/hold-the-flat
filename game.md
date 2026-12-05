@@ -730,19 +730,151 @@ Opcja 4\.
 - Muszę zdobyć batona za wszelką cenę.   
 - Muszę zdobyć paliwo, aby zasilić agregat i włączyć prąd. 
 
-Pamiętaj, gra się zakończy jeśli jakiś członek z mieszkań umrze. 
+Pamiętaj, gra się zakończy jeśli jakiś członek z mieszkań umrze.
 
-1. STONKA  
-- Aby ją otworzyć potrzeba łomu  
-- W środku znajdują się produkty spożywcze, woda, batonik, podpaski oraz baterie do słuchawek. 
+Opcja 5.
 
+- Muszę zdobyć insulinę oraz baterie do aparatu słuchowego za wszelką cenę.
+- Muszę zdobyć paliwo, aby zasilić agregat i włączyć prąd.
 
-2. GALERIA   
-- W środku znajdują się: produkty spożywcze, woda, paliwo, podpaski    
-3. APTEKA  
-- W środku znajdują się: leki na serce, zgrzewka wody, insulina, baterie do słuchawek i podpaski. 
+Opcja 6.
 
+- Muszę zdobyć batona oraz baterie do aparatu słuchowego za wszelką cenę.
+- Szybko załatwię sytuację z brakiem prądu i pójdę do sklepu.
 
-4. SKLEP SPOŻYWCZY  
-- znajduje się tu dużo produktów spożywczych, dużo zgrzewek wody oraz baton   
-- 
+> **Weryfikacja:** „baton + leki na serce” faktycznie nigdy nie występuje razem — ale tylko przy zachowaniu trzech warunków opisanych niżej (sekcja „Weryfikacja logiki dnia 2”). Opcje 2, 5 i 6 są w obecnym asortymencie **nieosiągalne**.
+
+### Asortyment sklepów — kanon
+
+| Sklep | Zawartość | Uwagi |
+|---|---|---|
+| STONKA | jedzenie, zgrzewka wody, baton, podpaski, baterie do aparatu | wejście wymaga łomu z piwnicy |
+| GALERIA | jedzenie, zgrzewka wody, baton, paliwo, podpaski, baterie do aparatu | jedyne źródło paliwa |
+| APTEKA | leki na serce, zgrzewka wody, insulina, podpaski, baterie do aparatu | baterie zostawione świadomie — inaczej 3. gwiazdka w wariancie aptekowym jest nieosiągalna (audyt B12) |
+| SKLEP SPOŻYWCZY | dużo jedzenia, dużo wody, baton, papier toaletowy | papier dopisany — wymaga go dialog Karoliny (audyt B3) |
+
+### Weryfikacja logiki dnia 2
+
+Pytanie z projektu: *czy istnieje wariant, w którym trzeba zdobyć baton ORAZ leki na serce?* — oraz czy opcje 5 i 6 w ogóle występują.
+
+Założenia, bez których odpowiedź się zmienia:
+
+1. W dniu 1 gracz odwiedza dokładnie **jeden** sklep (limit `ShopManager`) i rozwozi wszystko, co kupił; scenę wieczorną zamyka dostarczenie rzeczy krytycznych.
+2. Leki na serce są **tylko w aptece**, a baton jest w **każdym sklepie poza apteką**.
+3. Potrzeby dnia 2 wynikają z tego, czego mieszkaniec **nie dostał** w dniu 1 (flaga dostawy — nie zawartość ekwipunku).
+
+Co realnie zostaje dostarczone po dniu 1:
+
+| Sklep w dniu 1 | Marek dostaje | Antonina dostaje | Prąd (paliwo) | Braki na dzień 2 |
+|---|---|---|---|---|
+| APTEKA | insulinę | leki, baterie | brak | baton, jedzenie (apteka nie ma jedzenia) |
+| SKLEP | baton | — | brak | insulina, leki |
+| STONKA | baton | baterie | brak | insulina, leki |
+| GALERIA | baton | baterie | **jest** | insulina, leki |
+
+Wynikające warianty dnia 2:
+
+| Wariant | Kiedy występuje | Sklep, który to pokrywa |
+|---|---|---|
+| insulina + leki (+ prąd już jest) — Opcja 1 | dzień 1 = GALERIA | APTEKA |
+| insulina + leki vs paliwo — Opcja 3 | dzień 1 = SKLEP / STONKA | APTEKA (paliwo = śmierć Marka) |
+| baton + jedzenie vs paliwo — Opcja 4 | dzień 1 = APTEKA | STONKA / GALERIA / SKLEP (paliwo = śmierć Marka) |
+| baton + baterie, prąd już jest — Opcja 2 | **niemożliwe** | baton wymaga dnia 1 = apteka, a apteka nie ma paliwa |
+| insulina + baterie — Opcja 5 | **niemożliwe** | insulina ⇒ dzień 1 ≠ apteka ⇒ leki też brakują |
+| baton + baterie, prąd już jest — Opcja 6 | **niemożliwe** | to samo co Opcja 2 |
+
+Dowód na „baton + leki nigdy razem”: baton jest potrzebny tylko wtedy, gdy w dniu 1 nie dostarczono słodyczy, czyli gdy gracz był w aptece; apteka jako jedyna ma leki, więc leki zostały dostarczone. Odwrotnie: brak leków ⇒ dzień 1 ≠ apteka ⇒ gracz miał baton i go dostarczył. Warunki 1–3 są tu krytyczne — jeśli gracz **zatrzyma** leki w ekwipunku (mimo że je kupił), zakazana kombinacja staje się osiągalna.
+
+**Wniosek implementacyjny:** potrzeby dnia 2 wyliczać z zapisanej flagi `day1_shop` (apteka / sklep / stonka / galeria), nie z ekwipunku. Jedna flaga zamyka wszystkie warianty i gwarantuje, że każdy zestaw da się pokryć jednym sklepem.
+
+### Noc dnia 2
+
+Jeśli Adam nie przywrócił zasilania, cały blok idzie spać w ciemności — bez prądu, z niższym zaufaniem, ale bez końca gry. Rano (dzień 3) Adam od razu idzie po brakujące rzeczy.
+
+## DZIEŃ 3 — 15.12.2026 (dzień ewakuacji)
+
+Następnego dnia z rana Adam od razu idzie na sklepy po opcje potrzebne do zamknięcia wszystkich zadań. Roznosi wszystko, co zostało, i naprawia prąd.
+
+Po powrocie i ogarnięciu wszystkiego / przywróceniu prądu dzwoni Julia — słyszała sąsiada z 116, jak wychodził krótko przed wyłączeniem prądu w budynku. Wydało jej się to podejrzane.
+
+Telefon z mieszkania 115.
+
+Julia:
+
+- Cześć Julia. Słucham. Czegoś potrzebujesz?
+
+Julia:
+
+- Na szczęście wszystko, co chciałam, już dostałam. Dziękuję Ci bardzo.
+- Dzwonię niestety w innej sprawie. Chodzi o sąsiada z 116. Wczoraj słyszałam, jak wychodzi z mieszkania chwilę przed zgaśnięciem świateł.
+- Wydało mi się to bardzo podejrzane, poza tym zasady mówią o tym, żeby nie opuszczać mieszkań. Nie chcę nikogo oskarżać, ale…
+
+Adam:
+
+- Jasne, rozumiem. Porozmawiam z nim. Dziękuję za informację.
+- Mam nadzieję, że widziałaś alert? Dzisiaj ewakuacja.
+
+Julia:
+
+- Tak. Dzięki za troskę.
+
+Adam (myśli):
+
+- Cholera, ten gość naprawdę wydaje się podejrzany. Ale czyżby miał sabotować nasz blok? … sam już nie wiem. Muszę z nim porozmawiać.
+
+W tym momencie pisze także Mateusz.
+
+Mateusz:
+
+- Jak tam? Dziś ewakuacja, pamiętasz?
+
+Adam:
+
+- Tak, zdaję sobie z tego sprawę. Będziesz musiał mi pomóc. Trzeba zebrać ludzi i wyprowadzić ich na dach.
+- Ja zabiorę prowiant zgromadzony w piwnicy i wyjdę na samym końcu.
+
+Mateusz:
+
+- Nie ma problemu, zajmę się tym.
+
+Podejrzany sąsiad — mieszkanie 116.
+
+Adam:
+
+- Dzień dobry. Możemy chwilę porozmawiać? Dostałem informację, że wczoraj opuszczał pan mieszkanie tuż przed awarią zasilania.
+
+Kasjusz:
+
+- I co w związku z tym?
+
+Adam:
+
+- Obowiązują nas pewne zasady. Wszyscy staramy się ich przestrzegać.
+
+*(dialog urwany w projekcie — finał rozmowy z Kasjuszem do dopisania, patrz audyt B10)*
+
+## ZAKOŃCZENIE — szkic (do decyzji)
+
+- **Game over 1 — nieznajomy (dzień 2):** wpuszczenie przybysza → zarażenie → śmierć → rozmycie ekranu → `SaveManager.load_game()`.
+- **Game over 2 — Marek (dzień 2):** brak insuliny/batona do wieczora, np. wybór paliwa zamiast leku → śmierć chłopca → game over.
+- **Finał — ewakuacja (dzień 3, wieczór):** wyprowadzenie mieszkańców; ocena końcowa z gwiazdek i liczby ocalałych.
+- **Otwarte:** rola Kasjusza w finale (sabotaż? zarażenie? donos?), czy ktoś z mieszkańców może zachorować, czy „dach” to miejsce odbioru (helikopter) czy przenośnia.
+
+## AUDYT SPÓJNOŚCI — do naprawy przed implementacją dnia 2
+
+Legenda: **[B]** blokuje rozgrywkę, **[D]** decyzja projektowa, **[K]** kosmetyka/ciągłość.
+
+1. **[B] B1 — dzień 1 jest obecnie nieukończalny.** `EveningSleep` (łóżko) ma `requires_task = "d1_dostawa"`, a `d1_dostawa` wymaga wszystkich trzech dostaw. Antonina wymaga jedzenia **i** leków (leki tylko w aptece, apteka nie ma jedzenia), Julia wymaga podpasek (brak w sklepie), Karolina papieru (tylko sklep). Przy jednym sklepie co najmniej jedna dostawa jest niemożliwa → łóżko nigdy się nie odpala.
+   *Fix:* bramką dnia 1 ma być `d1_ekspedycja` (albo `d1_dostawa` jako cel opcjonalny/gwiazdkowy), a nie komplet dostaw. Wtedy braki z dnia 1 naturalnie zasilają kryzys dnia 2.
+2. **[B] B2 — Antonina: jedzenie + leki nie występują w jednym sklepie.** Albo apteka dostaje jedzenie (np. glukoza/cukierki), albo wymaganiem krytycznym są same leki, a jedzenie jest celem opcjonalnym.
+3. **[B] B3 — papier toaletowy.** W kodzie tylko w Sklepie spożywczym, a najnowsza lista asortymentu go pomija; dialog Karoliny i `tasks.json` wymagają go jako celu obowiązkowego. Zostawić papier w Sklepie i dopisać do kanonu (zrobione wyżej).
+4. **[D] B4 — pułapka „paliwo zamiast leku”.** Wybór paliwa zawsze kończy grę śmiercią Marka. Konieczny czytelny komunikat w UI („Marek nie dotrwa do wieczora”), inaczej gracz czuje się oszukany.
+5. **[D] B5 — czas.** W dokumencie są jednocześnie „72h” (alert dnia 1), „96 godzin” (premisa), „3 dni” i data 15.12. Kanon: dzień 1 = 13.12, dzień 2 = 14.12, dzień 3 = 15.12 (ewakuacja wieczorem ≈ 60 h). Alert dnia 1: „w ciągu najbliższych 72 godzin” jest poprawny; „96 godzin” w premisie zmienić na „72 godziny”.
+6. **[D] B6 — martwe opcje 2, 5, 6.** Nie implementować (dowód w sekcji weryfikacji). W UI pokazywać tylko warianty 1, 3, 4.
+7. **[D] B7 — źródło prawdy dla dnia 2.** Potrzeby liczyć z flagi `day1_shop`, nie z ekwipunku; inaczej gracz, który zatrzyma leki, trafia na nieobsługiwalny zestaw „baton + leki”.
+8. **[K] B8 — Kasjusz: „116” vs „spod 14” vs „z naprzeciwka”.** Ujednolicić na 116 (Adam mieszka w 117).
+9. **[D] B9 — „wyprowadzić ludzi na dach”.** Niejasne: jeśli ewakuacja jest naziemna, powinno być „na parter / przed wejście”; jeśli odbiór z dachu — dopisać scenę i uzasadnienie.
+10. **[D] B10 — urwany finał rozmowy z Kasjuszem.** Brak payoffu antagonisty i decyzji końcowej; do dopisania przed dniem 3.
+11. **[D] B11 — dzień 3: „idzie na sklepy” (liczba mnoga) vs limit 1 sklep/dzień.** Zdecydować: dzień 3 znosi limit (ostatnia wyprawa) czy gracz wybiera jeden sklep.
+12. **[K] B12 — asortyment w kodzie vs lista.** `shop_interior.gd`: Galeria musi dostać baton i baterie; Apteka ma baterie, których lista nie wymienia — rekomendacja: zostawić (inaczej opcjonalna 3. gwiazdka w wariancie aptekowym znika).
+13. **[D] B13 — brak definicji oceny końcowej.** Gwiazdki (1–3 na zadanie) są już w `TaskManager`; trzeba ustalić, jak sumują się na finał (progi, wpływ na epilog).

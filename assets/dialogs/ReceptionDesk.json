@@ -1,0 +1,72 @@
+{
+	"id": "ReceptionDesk",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "regulamin_written",
+			"next_true": "check_hung",
+			"next_false": "brak_regulamin"
+		},
+		"brak_regulamin": {
+			"speaker": "Adam (myśli)",
+			"text": "Najpierw muszę spisać regulamin w mieszkaniu. Bez kartki nie mam co wieszać.",
+			"end": true
+		},
+		"check_hung": {
+			"type": "if",
+			"condition": "task_obj_d1_regulamin_wywieszenie",
+			"next_true": "check_spis",
+			"next_false": "wywies"
+		},
+		"wywies": {
+			"speaker": "Adam",
+			"text": "Wywieszam regulamin przy recepcji. Siedem zasad, czytelnie.",
+			"emit": "TaskObjective:d1_regulamin:wywieszenie:1",
+			"next": "complete_reg"
+		},
+		"complete_reg": {
+			"text": "",
+			"emit": "CompleteTask:d1_regulamin",
+			"next": "check_spis"
+		},
+		"check_spis": {
+			"type": "if",
+			"condition": "task_obj_d1_spis_mieszkancy",
+			"next_true": "check_report",
+			"next_false": "brak_spis"
+		},
+		"brak_spis": {
+			"speaker": "Adam (myśli)",
+			"text": "Najpierw muszę obejść wszystkie mieszkania: 113, 114, 115, 116 i 118.",
+			"end": true
+		},
+		"check_report": {
+			"type": "if",
+			"condition": "task_obj_d1_spis_raport",
+			"next_true": "wszystko",
+			"next_false": "raport"
+		},
+		"raport": {
+			"speaker": "Adam",
+			"text": "Lista gotowa: Antonina, Julia, Karolina z Markiem, Mateusz i Kasjusz. Zgłaszam do administracji.",
+			"emit": "TaskObjective:d1_spis:raport:1",
+			"next": "complete_spis"
+		},
+		"complete_spis": {
+			"text": "",
+			"emit": "CompleteTask:d1_spis",
+			"next": "zakonczone"
+		},
+		"zakonczone": {
+			"speaker": "Adam (myśli)",
+			"text": "Spis zgłoszony. Mogę iść na ekspedycję po zapasy.",
+			"end": true
+		},
+		"wszystko": {
+			"speaker": "Adam (myśli)",
+			"text": "Regulamin wisi, spis zgłoszony. Recepcja załatwiona.",
+			"end": true
+		}
+	}
+}

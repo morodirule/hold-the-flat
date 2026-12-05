@@ -7,6 +7,6 @@
 script = ExtResource("2_iju0q")
 
 [node name="Timer" type="Timer" parent="." index="1" unique_id=679585696]
-wait_time = 2.0
+wait_time = 0.8
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

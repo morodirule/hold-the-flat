@@ -55,8 +55,10 @@ const SHOP_DATA: Dictionary = {
 		"items": [
 			{"id": "food", "count": 3},
 			{"id": "water", "count": 3},
+			{"id": "sugar_food", "count": 1},
 			{"id": "fuel", "count": 1},
 			{"id": "pads", "count": 1},
+			{"id": "hearing_batteries", "count": 1},
 		],
 	},
 }

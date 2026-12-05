@@ -18,9 +18,11 @@ signal phase_changed(phase: String)
 signal hours_changed(hours_left: int)
 signal rcb_alert(text: String)
 signal campaign_reset
+signal resident_died(npc_id: String)
 
 const TOTAL_DAYS := 3
 const START_HOURS := 72.0
+const HOURS_PER_DAY := 24.0
 const PHASES := ["morning", "reception", "expedition", "evening", "night"]
 
 var day: int = 1
@@ -33,6 +35,11 @@ var trust: float = 0.0
 ## 0–100; rośnie przy wychodzeniu, kontakcie z chorymi i braku masek.
 var infection_risk: float = 0.0
 var rcb_message: String = ""
+## Ustawiane przy śmierci kogokolwiek w budynku; domyślnie false.
+## Prawdziwe = zakończenie gry będzie złym zakończeniem.
+var bad_ending: bool = false
+## Id mieszkańców, którzy zmarli (nie odbierają drzwi i nie dają tasków).
+var dead_residents: Array[String] = []
 
 var _finished: bool = false
 
@@ -40,6 +47,7 @@ var _finished: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_connect_dialog_signals()
+	_connect_task_signals()
 	_sync_flags()
 
 
@@ -50,7 +58,51 @@ func advance_hours(hours: float) -> void:
 		return
 	hours_left = maxf(0.0, hours_left - hours)
 	hours_changed.emit(int(ceil(hours_left)))
+	_update_phase_from_time()
 	_sync_flags()
+
+
+## Ile godzin mineło od początku bieżącego dnia.
+func day_elapsed() -> float:
+	return clampf(HOURS_PER_DAY - day_hours_left(), 0.0, HOURS_PER_DAY)
+
+
+## Ile godzin zostało do końca bieżącego dnia (0–24).
+func day_hours_left() -> float:
+	return clampf(hours_left - float(TOTAL_DAYS - day) * HOURS_PER_DAY, 0.0, HOURS_PER_DAY)
+
+
+## Faza dnia zależna od zegara: rano → recepcja → wyprawa → wieczór → noc.
+func _update_phase_from_time() -> void:
+	var elapsed := day_elapsed()
+	var new_phase := "morning"
+	if elapsed >= 16.0:
+		new_phase = "night"
+	elif elapsed >= 12.0:
+		new_phase = "evening"
+	elif elapsed >= 8.0:
+		new_phase = "expedition"
+	elif elapsed >= 4.0:
+		new_phase = "reception"
+	set_phase(new_phase)
+
+
+## Czy starczy czasu dnia na rzecz o podanym koszcie.
+func can_spend_hours(hours: float) -> bool:
+	return hours <= 0.0 or day_hours_left() + 0.001 >= hours
+
+
+## Czy zostało dość czasu na choćby jedno aktywne zadanie
+## (brak zadań też oznacza "nie ma na co czekać").
+func has_time_for_any_task() -> bool:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null or not tm.has_method("get_tasks") or not tm.has_method("get_task_hours"):
+		return true
+	var tasks: Array = tm.call("get_tasks")
+	for task in tasks:
+		if can_spend_hours(float(tm.call("get_task_hours", str(task.get("id", ""))))):
+			return true
+	return false
 
 
 func set_phase(new_phase: String) -> void:
@@ -72,6 +124,16 @@ func set_day(new_day: int) -> void:
 func end_day() -> void:
 	if _finished:
 		return
+
+	# Przebieg zadań: p3 przepada, p2 po jednym dniu, p1 zostaje.
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm != null and tm.has_method("sweep_day_end"):
+		tm.call("sweep_day_end")
+
+	# Spanie kończy dzień: reszta godzin dnia przepala się (ewakuacja bliżej).
+	var leftover := day_hours_left()
+	if leftover > 0.0:
+		advance_hours(leftover)
 
 	var finished_day := day
 	day_finished.emit(finished_day)
@@ -114,6 +176,24 @@ func is_finished() -> bool:
 	return _finished
 
 
+## Śmierć mieszkańca: zły ending, +20 paniki, −15 zaufania, +40 ryzyka infekcji.
+func kill_resident(npc_id: String) -> void:
+	var id := npc_id.strip_edges()
+	if id == "" or dead_residents.has(id):
+		return
+	dead_residents.append(id)
+	bad_ending = true
+	change_panic(20.0)
+	change_trust(-15.0)
+	change_infection_risk(40.0)
+	_sync_flags()
+	resident_died.emit(id)
+
+
+func is_resident_dead(npc_id: String) -> bool:
+	return dead_residents.has(npc_id.strip_edges())
+
+
 func reset_campaign() -> void:
 	day = 1
 	phase = "morning"
@@ -122,6 +202,8 @@ func reset_campaign() -> void:
 	trust = 0.0
 	infection_risk = 0.0
 	rcb_message = ""
+	bad_ending = false
+	dead_residents.clear()
 	_finished = false
 	_sync_flags()
 	campaign_reset.emit()
@@ -165,6 +247,45 @@ func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String
 		end_day()
 
 
+func _connect_task_signals() -> void:
+	if not is_inside_tree():
+		return
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null:
+		return
+	if tm.has_signal("task_completed") and not tm.is_connected("task_completed", _on_task_completed):
+		tm.connect("task_completed", _on_task_completed)
+	if tm.has_signal("task_failed") and not tm.is_connected("task_failed", _on_task_failed):
+		tm.connect("task_failed", _on_task_failed)
+
+
+## Każde ukończone zadanie zajmuje czas dnia.
+func _on_task_completed(task_id: String) -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	var hours := 0.0
+	if tm != null and tm.has_method("get_task_hours"):
+		hours = float(tm.call("get_task_hours", task_id))
+	advance_hours(hours)
+
+
+## Nieudane zadanie: kary zależne od priorytetu; krytyczne zabija przypisanego NPC.
+func _on_task_failed(task_id: String) -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null:
+		return
+	var definition: Dictionary = tm.call("get_task_definition", task_id)
+	var priority := int(definition.get("priority", 2))
+	match priority:
+		2:
+			change_trust(-10.0)
+			change_panic(10.0)
+		3:
+			change_trust(-5.0)
+			change_panic(5.0)
+	if bool(definition.get("critical", false)) and str(definition.get("npc", "")) != "":
+		kill_resident(str(definition.get("npc", "")))
+
+
 func _set_flag(flag_name: String, value: Variant) -> void:
 	if not is_inside_tree():
 		return
@@ -205,3 +326,6 @@ func _sync_flags() -> void:
 	flags["campaign_infection"] = infection_risk
 	flags["campaign_finished"] = _finished
 	flags["campaign_rcb"] = rcb_message
+	flags["campaign_bad_ending"] = bad_ending
+	for npc_id in dead_residents:
+		flags["dead_" + str(npc_id)] = true

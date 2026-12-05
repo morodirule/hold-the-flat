@@ -1,0 +1,16 @@
+{
+	"id": "DoorLocked",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam (myśli)",
+			"text": "Zamknięte. Szarpię za klamkę, ale drzwi ani drgną.",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam (myśli)",
+			"text": "To pewnie komórki lokatorskie mieszkańców. Bez właściciela nic tu nie zdziałam.",
+			"end": true
+		}
+	}
+}

@@ -1,6 +1,15 @@
 extends Node3D
 
+const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
+
 @export var SignalName: String = "EnterHouse"
+## Dialog, który wywołuje otwarcie drzwi (musi być z nim zgodny trigger obok).
+@export var DialogID: String = "DoorToHome"
+## Scena ładowana po otwarciu drzwi. Puste = drzwi tylko się otwierają
+## i zamykają (np. drzwi do mieszkania, gdzie scenę zmienia Interactable).
+@export_file("*.tscn") var target_scene: String = ""
+## Nazwa Marker3D w SpawnPoints sceny docelowej (gdzie pojawi się gracz).
+@export var target_spawn: String = ""
 @export var open_angle: float = 90.0
 @export var rotation_duration: float = 0.5
 @export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
@@ -21,14 +30,22 @@ func _ready() -> void:
 	DialogManager.signal_requested.connect(_on_dialog_signal)
 
 func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String) -> void:
-	print("Recieved"+signal_name)
-	if dialog_id == "DoorToHome" and signal_name == SignalName:
+	if dialog_id == DialogID and signal_name == SignalName:
 		toggle_door()
 		timer.start()
 
 
 func SwitchScene() -> void:
-	var error = get_tree().change_scene_to_file("res://assets/scenes/levels/mieszkanie.tscn")
+	var path := target_scene.strip_edges()
+	if path == "":
+		return
+	if target_spawn.strip_edges() != "":
+		SpawnManager.set_spawn(target_spawn)
+	var fade := get_tree().get_first_node_in_group("fade_overlay")
+	if fade != null and fade.has_method("fade_to_scene"):
+		fade.call("fade_to_scene", path)
+		return
+	var error = get_tree().change_scene_to_file(path)
 	if error != OK:
 		print("Failed to load scene!")
 
@@ -46,5 +63,17 @@ func toggle_door() -> void:
 
 
 func _on_timer_timeout() -> void:
-	SwitchScene()
+	var path := target_scene.strip_edges()
+	var fade := get_tree().get_first_node_in_group("fade_overlay")
+	if path == "" or fade == null or not fade.has_method("fade_out") or not fade.has_signal("fade_finished"):
+		SwitchScene()
+		toggle_door()
+		return
+	# Najpierw zaciemnienie, a dopiero po nim zamknięcie drzwi (za kulisami):
+	# gracz nie widzi ich zamykania w trakcie przenikania do czerni.
+	if target_spawn.strip_edges() != "":
+		SpawnManager.set_spawn(target_spawn)
+	fade.call("fade_out")
+	await fade.fade_finished
 	toggle_door()
+	get_tree().change_scene_to_file(path)

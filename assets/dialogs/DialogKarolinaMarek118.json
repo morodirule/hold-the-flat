@@ -17,6 +17,7 @@
 		"linia": {
 			"speaker": "Adam",
 			"text": "Dzień dobry. Nazywam się Adam, mieszkam naprzeciwko. Sporządzam ewidencję mieszkańców przed planowaną ewakuacją.",
+			"emit": "DoorOpen",
 			"next": "linia_3"
 		},
 		"linia_2": {
@@ -233,6 +234,11 @@
 		"linia_30": {
 			"text": "",
 			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"next": "door_close"
+		},
+		"door_close": {
+			"text": "",
+			"emit": "DoorClose",
 			"end": true
 		}
 	},

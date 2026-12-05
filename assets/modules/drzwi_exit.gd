@@ -1,6 +1,10 @@
 extends Node3D
 
+const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
+
 @export var SignalName: String = "ExitToStair"
+## Nazwa Marker3D w SpawnPoints sceny docelowej (gdzie pojawi się gracz).
+@export var target_spawn: String = ""
 @export var open_angle: float = 90.0
 @export var rotation_duration: float = 0.5
 @export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
@@ -23,6 +27,8 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 		SwitchScene()
 		
 func SwitchScene() -> void:
+	if target_spawn.strip_edges() != "":
+		SpawnManager.set_spawn(target_spawn)
 	var fade = get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
 		await fade.fade_to_scene("res://assets/scenes/levels/klatka_schodowa.tscn")

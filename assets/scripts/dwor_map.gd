@@ -5,6 +5,8 @@ extends Node2D
 ## Na mapie mysz jest VISIBLE (sceny 3D używają CAPTURED); przy wyjściu
 ## ze sceny przywracamy CAPTURED w _exit_tree().
 
+const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
+
 const BACK_SCENE: String = "res://assets/scenes/levels/klatka_schodowa.tscn"
 const SHOP_IDS: Array[String] = ["sklep", "apteka", "stonka", "galeria"]
 const MAP_TEXTURES: Array[String] = [
@@ -53,6 +55,7 @@ func _ready() -> void:
 	_refresh_shop_visuals()
 	(_buttons["sklep"] as TextureButton).call_deferred("grab_focus")
 	_ensure_ekspedycja_task()
+	_register_outside_risk()
 	call_deferred("_maybe_play_intro")
 
 
@@ -154,7 +157,24 @@ func _on_shop_hover(shop_id: String, hovered: bool) -> void:
 	_hover_tweens[shop_id] = tw
 
 
+## Wyjście z budynku podnosi ryzyko infekcji (raz na dzień, nie przy powrocie
+## ze sklepu do mapy).
+func _register_outside_risk() -> void:
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null or not cm.has_method("change_infection_risk"):
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	var flags: Dictionary = dm.get("flags") if dm != null else {}
+	var today := int(cm.get("day"))
+	if int(flags.get("outside_risk_day", -1)) == today:
+		return
+	flags["outside_risk_day"] = today
+	cm.call("change_infection_risk", 5.0)
+
+
 func _on_back_pressed() -> void:
+	# Wracamy do klatki od strony wejścia z dworu.
+	SpawnManager.set_spawn("dwor")
 	var fade: Node = get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
 		fade.call("fade_to_scene", BACK_SCENE)

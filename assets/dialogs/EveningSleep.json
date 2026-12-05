@@ -28,6 +28,11 @@
 			"speaker": "Adam (myśli)",
 			"text": "DZIEŃ 1 UKOŃCZONY. Dzień 2 — w przygotowaniu.",
 			"emit": "CompleteTask:d1_wieczor",
+			"next": "zakoncz_dzien"
+		},
+		"zakoncz_dzien": {
+			"text": "",
+			"emit": "EndDay",
 			"end": true
 		}
 	}
