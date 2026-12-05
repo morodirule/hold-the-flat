@@ -185,6 +185,30 @@ func finish_dialog() -> void:
 	if not is_active:
 		return
 	var finished_id := _dialog_id
+	_reset_state()
+	_set_player_locked(false)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	dialog_finished.emit(finished_id)
+
+
+## Wymuszone zamknięcie dialogu bez jego ukończenia (wyjście do menu/z gry,
+## zmiana sceny). NIE emituje `dialog_finished`: przerwany dialog nie może
+## kończyć zadań ani dawać nagród.
+## Domyślnie gracz zostaje zablokowany, bo sceną najczęściej zaraz znika
+## (fade / quit); `unlock_player = true` tylko gdy gra toczy się dalej.
+func cancel_dialog(unlock_player: bool = false) -> void:
+	if not is_active:
+		return
+	_reset_state()
+	if unlock_player:
+		_set_player_locked(false)
+		if get_tree().get_nodes_in_group("player").is_empty():
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _reset_state() -> void:
 	is_active = false
 	_dialog_id = ""
 	_lines = {}
@@ -192,9 +216,9 @@ func finish_dialog() -> void:
 	_current_choices = []
 	if is_instance_valid(ui) and ui.has_method("hide_dialog"):
 		ui.call("hide_dialog")
-	_set_player_locked(false)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	dialog_finished.emit(finished_id)
+	# Prompt należy do poprzedniej sceny — nie może przeciekać do następnej.
+	current_prompt_text = ""
+	current_prompt_owner = null
 
 
 func _show_line(line_id: String) -> void:

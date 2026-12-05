@@ -38,6 +38,8 @@ var rcb_message: String = ""
 ## Ustawiane przy śmierci kogokolwiek w budynku; domyślnie false.
 ## Prawdziwe = zakończenie gry będzie złym zakończeniem.
 var bad_ending: bool = false
+## Id osiągniętego zakończenia ("ending_1" itd.); puste do finału.
+var ending_id: String = ""
 ## Id mieszkańców, którzy zmarli (nie odbierają drzwi i nie dają tasków).
 var dead_residents: Array[String] = []
 
@@ -188,6 +190,18 @@ func is_finished() -> bool:
 	return _finished
 
 
+## Zamyka kampanię konkretnym zakończeniem (używane przez finał na dachu).
+## Nie zmienia dnia godzin ani zadań — to robi end_day(); tutaj tylko stan.
+func finish_campaign(ending: String) -> void:
+	var clean := ending.strip_edges()
+	if clean == "":
+		clean = "ending_1"
+	ending_id = clean
+	_finished = true
+	_sync_flags()
+	campaign_finished.emit()
+
+
 ## Śmierć mieszkańca: zły ending, +20 paniki, −15 zaufania, +40 ryzyka infekcji.
 func kill_resident(npc_id: String) -> void:
 	var id := npc_id.strip_edges()
@@ -215,6 +229,7 @@ func reset_campaign() -> void:
 	infection_risk = 0.0
 	rcb_message = ""
 	bad_ending = false
+	ending_id = ""
 	dead_residents.clear()
 	_finished = false
 	_sync_flags()
@@ -338,6 +353,7 @@ func _sync_flags() -> void:
 	flags["campaign_trust"] = trust
 	flags["campaign_infection"] = infection_risk
 	flags["campaign_finished"] = _finished
+	flags["campaign_ending"] = ending_id
 	flags["campaign_rcb"] = rcb_message
 	flags["campaign_bad_ending"] = bad_ending
 	for npc_id in dead_residents:

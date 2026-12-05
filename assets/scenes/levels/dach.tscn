@@ -1,3 +1,112 @@
-[gd_scene format=3 uid="uid://co1wjfyk1u8kb"]
+[gd_scene load_steps=15 format=3 uid="uid://co1wjfyk1u8kb"]
 
-[node name="Dach" type="Node3D" unique_id=544044392]
+[ext_resource type="PackedScene" path="res://assets/scenes/prefabs/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="2_fade"]
+[ext_resource type="PackedScene" path="res://assets/ui/dialogi.tscn" id="3_dialogi"]
+[ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="4_pause"]
+[ext_resource type="Script" path="res://assets/scripts/dach_ending.gd" id="5_ending"]
+[ext_resource type="Script" path="res://assets/scripts/roof_geometry.gd" id="6_geometry"]
+[ext_resource type="Script" path="res://assets/scripts/ending_screen.gd" id="7_screen"]
+[ext_resource type="Script" path="res://assets/scripts/interactable.gd" id="8_interact"]
+[ext_resource type="Script" path="res://assets/scripts/day_atmosphere.gd" id="9_atmosphere"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dach"]
+sky_top_color = Color(0.22, 0.48, 0.95, 1)
+sky_horizon_color = Color(0.72, 0.82, 0.95, 1)
+ground_horizon_color = Color(0.62, 0.66, 0.72, 1)
+
+[sub_resource type="Sky" id="Sky_dach"]
+sky_material = SubResource("ProceduralSkyMaterial_dach")
+
+[sub_resource type="Environment" id="Environment_dach"]
+background_mode = 2
+sky = SubResource("Sky_dach")
+ambient_light_source = 3
+ambient_light_energy = 1.0
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.66, 0.72, 0.8, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.25
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_board"]
+size = Vector3(5, 3, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(2.6, 2.4, 2.6)
+
+[node name="Dach" type="Node3D"]
+script = ExtResource("5_ending")
+
+[node name="Environment" type="Node" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment"]
+environment = SubResource("Environment_dach")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment"]
+transform = Transform3D(0.766044, 0, 0.642788, 0.39574, 0.788011, -0.471624, -0.506524, 0.615661, 0.603651, 0, 20, 0)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 260.0
+
+[node name="Geometry" type="Node3D" parent="."]
+script = ExtResource("6_geometry")
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="BoardHelicopter" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.5, 4)
+script = ExtResource("8_interact")
+prompt_text = "[E] Wsiądź do śmigłowca"
+one_shot = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/BoardHelicopter"]
+shape = SubResource("BoxShape3D_board")
+
+[node name="BackToStairs" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 1.2, -6.5)
+script = ExtResource("8_interact")
+prompt_text = "[E] Wróć na klatkę schodową"
+target_scene = "res://assets/scenes/levels/klatka_schodowa.tscn"
+target_spawn = "dach"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/BackToStairs"]
+shape = SubResource("BoxShape3D_back")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(-0.400349, 0, -0.916363, 0, 1, 0, 0.916363, 0, -0.400349, -12, 0.2, -3)
+
+[node name="Cinematics" type="Node3D" parent="."]
+
+[node name="CutsceneCamera" type="Camera3D" parent="Cinematics"]
+fov = 70.0
+near = 0.05
+far = 600.0
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="klatka" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.400349, 0, -0.916363, 0, 1, 0, 0.916363, 0, -0.400349, -12, 0.2, -3)
+
+[node name="DayAtmosphere" type="Node" parent="."]
+script = ExtResource("9_atmosphere")
+
+[node name="UI" type="Node" parent="."]
+
+[node name="FadeIn" parent="UI" instance=ExtResource("2_fade")]
+
+[node name="Dialogi" parent="UI" instance=ExtResource("3_dialogi")]
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("4_pause")]
+
+[node name="EndingScreen" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_screen")

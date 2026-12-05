@@ -41,6 +41,7 @@ func save_game() -> bool:
 		cfg.set_value("campaign", "infection_risk", cm.get("infection_risk"))
 		cfg.set_value("campaign", "finished", cm.get("_finished"))
 		cfg.set_value("campaign", "bad_ending", cm.get("bad_ending"))
+		cfg.set_value("campaign", "ending_id", cm.get("ending_id"))
 		cfg.set_value("campaign", "dead_residents", cm.get("dead_residents"))
 	# Stan dzienny sklepów (anti-farming: półka nie odrasta po wczytaniu).
 	cfg.set_value("shop", "visited_shop_today", SHOP_SCRIPT.visited_shop_today)
@@ -124,6 +125,7 @@ func _apply_state(cfg: ConfigFile) -> void:
 		cm.set("infection_risk", float(cfg.get_value("campaign", "infection_risk", 0.0)))
 		cm.set("_finished", bool(cfg.get_value("campaign", "finished", false)))
 		cm.set("bad_ending", bool(cfg.get_value("campaign", "bad_ending", false)))
+		cm.set("ending_id", str(cfg.get_value("campaign", "ending_id", "")))
 		# dead_residents jest typowaną tablicą - uzupełniamy w miejscu.
 		var dead_list: Array = cm.get("dead_residents")
 		dead_list.clear()

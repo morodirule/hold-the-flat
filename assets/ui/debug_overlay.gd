@@ -453,13 +453,15 @@ func _tab_campaign() -> String:
 	out += _row("Zaufanie", _progress(float(cm.get("trust")), 100.0))
 	out += _row("Ryzyko infekcji", _progress(float(cm.get("infection_risk")), 100.0))
 	out += _row("Zakończona", cm.call("is_finished") if cm.has_method("is_finished") else cm.get("_finished"))
+	out += _row("Zakończenie", cm.get("ending_id"))
 	out += _row("Alert RCB", cm.get("rcb_message"))
 
 	out += _section("FLAGI KAMPANII (DialogManager.flags)")
 	var flags := _flags()
 	for key in [
 		"campaign_day", "campaign_phase", "campaign_hours_left", "campaign_panic",
-		"campaign_trust", "campaign_infection", "campaign_finished", "campaign_rcb",
+		"campaign_trust", "campaign_infection", "campaign_finished", "campaign_ending",
+		"campaign_rcb",
 	]:
 		out += _row(str(key), flags.get(key, "—"))
 

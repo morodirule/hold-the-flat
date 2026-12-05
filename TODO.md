@@ -64,7 +64,8 @@ godot --headless --quit
 - [ ] Julia call: Kasjusz left before the blackout (116)
 - [ ] Mateusz SMS: evacuation plan (roof vs ground floor — audit B9)
 - [ ] Kasjusz 116 confrontation (dialogue cut off in spec — audit B10)
-- [ ] Evacuation scene + final rating (stars + survivors) — audit B13
+- [x] `dach.tscn` — ENDING 1: dach z lądowiskiem, cutscena śmigłowca, plansza wyniku (gwiazdki + ocaleni + zaufanie), wejście z klatki po drabinie od Dnia 3 (`assets/scripts/roof_door.gd`); ENDING 2–4 do podpięcia w tym samym reżyserze
+- [ ] Finalne ocenienie (gwiazdki + ocaleni) dla pozostałych zakończeń — audit B13
 
 ## Blockers before Day 2 implementation
 

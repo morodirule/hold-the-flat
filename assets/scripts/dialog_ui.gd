@@ -43,6 +43,18 @@ func _ready() -> void:
 	_apply_text_settings()
 
 
+## Wyjście ze sceny w trakcie dialogu (menu, fade, quit) nie może zostawić
+## `DialogManager.is_active = true` — w nowej scenie każda interakcja byłaby
+## zablokowana, a dialog nigdy by się nie otworzył.
+func _exit_tree() -> void:
+	if _manager == null or not is_instance_valid(_manager):
+		return
+	if _manager.get("ui") != self:
+		return
+	if _manager.has_method("cancel_dialog"):
+		_manager.call("cancel_dialog")
+
+
 func _process(delta: float) -> void:
 	if _arrow.visible and not _reduce_motion():
 		_blink_time += delta

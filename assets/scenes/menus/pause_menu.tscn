@@ -123,6 +123,20 @@ texture_pressed = ExtResource("3_ust")
 texture_hover = ExtResource("3_ust")
 texture_focused = ExtResource("3_ust")
 
+[node name="MenuButton" type="Button" parent="MenuLayer/PauseOverlay/Center/VBox"]
+layout_mode = 2
+tooltip_text = "Powrót do menu głównego — porzucisz bieżącą grę"
+theme_override_colors/font_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_colors/font_focus_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_colors/font_pressed_color = Color(0.02, 0.01, 0, 1)
+theme_override_colors/font_hover_color = Color(0.04, 0.03, 0.02, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "MENU GŁÓWNE"
+
 [node name="ExitButton" type="TextureButton" parent="MenuLayer/PauseOverlay/Center/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
