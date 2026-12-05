@@ -3,6 +3,12 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "dialog_gave_quest_NeighbourTest",
+			"next_true": "already_gave",
+			"next_false": "start_intro"
+		},
+		"start_intro": {
 			"text": "Chcesz zapukać do sąsiada?",
 			"choices": [
 				{
@@ -14,6 +20,11 @@
 					"next": "linia_6"
 				}
 			]
+		},
+		"already_gave": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "Już dałem ci zadanie. Spadaj, nie mam więcej.",
+			"end": true
 		},
 		"linia": {
 			"speaker": "Jakiś staruch xDDDD",
@@ -74,6 +85,14 @@
 			"start": [
 				201.18881225585938,
 				-47.90591812133789
+			],
+			"start_intro": [
+				201.18881225585938,
+				220.0
+			],
+			"already_gave": [
+				640.0,
+				-260.0
 			],
 			"linia": [
 				1169.844482421875,

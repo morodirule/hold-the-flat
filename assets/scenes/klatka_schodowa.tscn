@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="1_8ayim"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="1_fade"]
-[ext_resource type="PackedScene" uid="uid://7vnh345dutud" path="res://assets/scenes/dialog_trigger.tscn" id="3_17i3m"]
+[ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="3_17i3m"]
 [ext_resource type="PackedScene" uid="uid://dq15e5ma784mo" path="res://assets/models/korytarz_colliders.glb" id="3_m75gh"]
+[ext_resource type="PackedScene" uid="uid://qov2eabg4gvn" path="res://assets/modules/hello_neighbour.tscn" id="4_4x8w0"]
+[ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="6_evpq6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -17,10 +19,22 @@ background_mode = 2
 sky = SubResource("Sky_2426m")
 glow_enabled = true
 
+[sub_resource type="PrismMesh" id="PrismMesh_evpq6"]
+flip_faces = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q07kr"]
+shading_mode = 0
+diffuse_mode = 1
+specular_mode = 2
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+albedo_color = Color(0, 0, 0, 1)
+
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_8ayim")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.3544722, 3.470165, -9.935588)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.10343194, 3.470165, -9.935588)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=308011977]
 environment = SubResource("Environment_17i3m")
@@ -30,12 +44,22 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_energy = 1.3
 shadow_enabled = true
 
-[node name="drzwi#DialogTrigger" parent="." unique_id=1496848334 instance=ExtResource("3_17i3m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4384513, 3.8367732, -10.307179)
-dialog_json_path = "res://assets/dialogs/NeighbourTest.json"
-prompt_text = "[E] Zapukaj"
-
 [node name="FadeIn" parent="." unique_id=861544045 instance=ExtResource("1_fade")]
 
 [node name="korytarz_colliders" parent="." unique_id=646735694 instance=ExtResource("3_m75gh")]
-transform = Transform3D(1.0792742, 0, 0, 0, 1.0792742, 0, 0, 0, 1.0792742, 7.441437, -2.8179584, -1.9458776)
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.441781, -2.8023572, -1.9262347)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="korytarz_colliders" unique_id=1444483523]
+transform = Transform3D(-8.4446825e-08, -1.6300216, 2.9178468e-08, 0, 1.9437811e-08, 2.4468563, -1.9319181, 7.12505e-08, -1.2754314e-15, -10.374744, 6.520011, -7.3077106)
+mesh = SubResource("PrismMesh_evpq6")
+surface_material_override/0 = SubResource("StandardMaterial3D_q07kr")
+
+[node name="drzwi" parent="." unique_id=598019271 instance=ExtResource("4_4x8w0")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2400961, 2.159931, -8.091755)
+DialougeID = "NeighbourTest"
+
+[node name="DialogTrigger" parent="." unique_id=839609902 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0323998, 2.9446585, -8.740457)
+dialog_json_path = "res://assets/dialogs/NeighbourTest.json"
+
+[node name="Dialogi" parent="." unique_id=1396088814 instance=ExtResource("6_evpq6")]

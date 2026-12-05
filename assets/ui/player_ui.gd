@@ -2,7 +2,8 @@ extends Control
 ## Player phone UI.
 ##
 ## "phoneout" (F) — pulls the phone out: plays FRAMES_DIR
-##     (e.g. wyciaganie_telefonu0001.png … 0043.png). Second press hides it.
+##     (e.g. wyciaganie_telefonu0001.png … 0043.png). Second press plays it
+##     in reverse (puts the phone down) and hides it at the end.
 ## "phoneswitch" (G) — plays FRAMES_SWITCH_DIR ("frames.01",
 ##     e.g. wyciaganie_telefonu0043.png … 0054.png): the on-phone gesture.
 ##     If the phone is hidden, it appears first, then the gesture plays.
@@ -32,7 +33,7 @@ var video: VideoStreamPlayer = null
 var _phone_visible: bool = false
 var _use_frames: bool = false
 var _has_switch: bool = false
-var _prev_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
+var _putting_away: bool = false
 
 @onready var screen: Control = get_node_or_null("PhoneLayer/PhoneAnim/PhoneScreen")
 
@@ -88,6 +89,7 @@ func toggle_phone() -> void:
 
 func show_phone() -> void:
 	_phone_visible = true
+	_putting_away = false
 	_hide_screen()
 	_set_player_phone_mode(true)
 	if _use_frames and anim != null:
@@ -103,9 +105,20 @@ func show_phone() -> void:
 
 
 func hide_phone() -> void:
-	_phone_visible = false
 	_hide_screen()
+	# Clear phone mode on the F press, not when the reverse animation ends, so
+	# the flashlight goes out immediately.
 	_set_player_phone_mode(false)
+	if _use_frames and anim != null and anim.visible:
+		# Put the phone down: reverse the pull-out animation, hide when done.
+		_putting_away = true
+		_phone_visible = false
+		# Note: play_backwards() always starts at the last frame. If F is hit
+		# mid pull-out this jumps to phone-fully-out first, then puts it away.
+		anim.play_backwards(ANIM_OUT)
+		return
+	_phone_visible = false
+	_putting_away = false
 	if anim != null and anim.visible:
 		anim.stop()
 		anim.hide()
@@ -118,21 +131,31 @@ func hide_phone() -> void:
 func switch_phone() -> void:
 	if not _has_switch or anim == null:
 		return
-	_phone_visible = true
+	_putting_away = false
+	if not _phone_visible:
+		_phone_visible = true
+		_set_player_phone_mode(true)
 	# The gesture frames draw the thumb over the screen; hide the UI so the hand
 	# stays visible, then bring the screen back when the animation ends.
-	_hide_screen()
+	_hide_screen(false)
 	anim.show()
 	anim.play(ANIM_SWITCH)
 
 
 func _on_anim_finished() -> void:
+	# Reverse pull-out done: hand is gone, hide everything.
+	if _putting_away:
+		_putting_away = false
+		_phone_visible = false
+		if anim != null:
+			anim.stop()
+			anim.hide()
+		return
 	# Hold the last frame (phone stays out / gesture end pose)
 	# until "phoneout" hides it or another animation plays.
-	if _phone_visible and anim != null and anim.animation == ANIM_OUT:
-		_show_screen()
-	elif _phone_visible:
-		_show_screen()
+	if _phone_visible:
+		# After the swipe gesture keep the page the player was on.
+		_show_screen(anim == null or anim.animation != ANIM_SWITCH)
 
 
 func _on_video_finished() -> void:
@@ -141,27 +164,22 @@ func _on_video_finished() -> void:
 		_show_screen()
 
 
-func _show_screen() -> void:
+func _show_screen(reset: bool = true) -> void:
 	if screen != null and screen.has_method("show_screen"):
-		screen.call("show_screen")
+		screen.call("show_screen", false, reset)
 
 
-func _hide_screen() -> void:
+func _hide_screen(reset: bool = true) -> void:
 	if screen != null and screen.has_method("hide_screen"):
-		screen.call("hide_screen")
+		screen.call("hide_screen", reset)
 
 
-## While the phone is out the player must not walk or look around, and the
-## cursor is released so the screen can be used with the mouse.
+## While the phone is out walking and camera look stay enabled; the flashlight
+## turns on with the phone. The cursor is never released during play.
 func _set_player_phone_mode(open: bool) -> void:
 	for player in get_tree().get_nodes_in_group("player"):
 		if "phone_open" in player:
 			player.set("phone_open", open)
-	if open:
-		_prev_mouse_mode = Input.mouse_mode
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		Input.mouse_mode = _prev_mouse_mode
 
 
 ## Loads all PNGs from a folder into a non-looping SpriteFrames animation.

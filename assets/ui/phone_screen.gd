@@ -45,10 +45,12 @@ const APPS := [
 	},
 ]
 
-const CLOCK_COLOR := Color(0.95, 0.76, 0.4, 1)
+const WEEKDAYS := ["NIEDZIELA", "PONIEDZIAŁEK", "WTOREK", "ŚRODA", "CZWARTEK", "PIĄTEK", "SOBOTA"]
+const MONTHS := ["STYCZNIA", "LUTEGO", "MARCA", "KWIETNIA", "MAJA", "CZERWCA", "LIPCA", "SIERPNIA", "WRZEŚNIA", "PAŹDZIERNIKA", "LISTOPADA", "GRUDNIA"]
 
 @onready var _clock: Label = $ScreenPanel/Margin/VBox/StatusBar/Clock
 @onready var _battery: Label = $ScreenPanel/Margin/VBox/StatusBar/Battery
+@onready var _widget_date: Label = $ScreenPanel/Margin/VBox/HomePage/Widget/VBox/Date
 @onready var _home_page: VBoxContainer = $ScreenPanel/Margin/VBox/HomePage
 @onready var _app_page: VBoxContainer = $ScreenPanel/Margin/VBox/AppPage
 @onready var _app_grid: GridContainer = $ScreenPanel/Margin/VBox/HomePage/AppGrid
@@ -82,11 +84,12 @@ func _process(delta: float) -> void:
 		_update_battery()
 
 
-func show_screen(instant: bool = false) -> void:
+func show_screen(instant: bool = false, reset: bool = true) -> void:
 	if visible:
 		return
 	visible = true
-	_open_home(false)
+	if reset:
+		_open_home(false)
 	_update_clock()
 	_update_battery()
 	_update_pivot()
@@ -104,12 +107,12 @@ func show_screen(instant: bool = false) -> void:
 		_show_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_show_tween.tween_property(self, "scale", Vector2.ONE, 0.22)
 		_show_tween.tween_property(self, "modulate", Color.WHITE, 0.18)
-	if _first_app != null:
-		_first_app.grab_focus.call_deferred()
+	# Deferred: containers need one frame to lay the page out before focus works.
+	_focus_active_control.call_deferred()
 	screen_opened.emit()
 
 
-func hide_screen() -> void:
+func hide_screen(reset: bool = true) -> void:
 	if not visible:
 		return
 	if _show_tween != null and _show_tween.is_valid():
@@ -117,7 +120,8 @@ func hide_screen() -> void:
 	visible = false
 	scale = Vector2.ONE
 	modulate = Color.WHITE
-	_open_home(false)
+	if reset:
+		_open_home(false)
 	if is_inside_tree():
 		get_viewport().gui_release_focus()
 	screen_closed.emit()
@@ -125,6 +129,15 @@ func hide_screen() -> void:
 
 func _update_pivot() -> void:
 	pivot_offset = size * 0.5
+
+
+func _focus_active_control() -> void:
+	# The screen may have been hidden again before this deferred call runs.
+	if not visible:
+		return
+	var target: Control = _back_button if _opened_app != "" else _first_app
+	if target != null:
+		target.grab_focus()
 
 
 func _build_app_grid() -> void:
@@ -171,6 +184,10 @@ func _update_clock() -> void:
 	var now := Time.get_time_dict_from_system()
 	_clock.text = "%02d:%02d" % [now.get("hour", 0), now.get("minute", 0)]
 	_clock.modulate = Color.WHITE
+	var date := Time.get_date_dict_from_system()
+	var weekday: int = clampi(int(date.get("weekday", 0)), 0, 6)
+	var month: int = clampi(int(date.get("month", 1)), 1, 12)
+	_widget_date.text = "%s, %d %s" % [WEEKDAYS[weekday], int(date.get("day", 1)), MONTHS[month - 1]]
 
 
 func _update_battery() -> void:

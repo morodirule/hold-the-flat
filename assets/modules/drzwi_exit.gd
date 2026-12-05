@@ -15,11 +15,9 @@ var player_in_range: bool = false
 
 func _ready() -> void:
 	closed_rotation = rotation_degrees.y
-	print("Ready")
 	DialogManager.signal_requested.connect(_on_dialog_signal)
 
 func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String) -> void:
-	print("Recieved"+signal_name)
 	if dialog_id == "DoorToStairs" and signal_name == SignalName:
 		toggle_door()
 		SwitchScene()
@@ -34,7 +32,6 @@ func SwitchScene() -> void:
 		print("Failed to load scene!")
 
 func toggle_door() -> void:
-	print("Opening")
 	is_open = !is_open
 	
 	if tween:
