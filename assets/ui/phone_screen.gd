@@ -830,7 +830,7 @@ func _task_cards(task: Dictionary, state: String = "active") -> Array[Control]:
 	for group in _group_task_lines(lines):
 		var line_count := group.count("\n") + 1
 		var use_big := group.length() > 35 or line_count >= 2
-		var extra := 18.0 * max(0, line_count - 2)
+		var extra := 18.0 * maxi(0, line_count - 2)
 		var card := _art_card(TASK_BIG if use_big else TASK_MEDIUM, group, 12, 30.0, 8.0, 10.0, 10.0, false, false, false, extra)
 		if is_ready or is_done or is_failed:
 			card.modulate = Color(0.72, 0.72, 0.72, 1)

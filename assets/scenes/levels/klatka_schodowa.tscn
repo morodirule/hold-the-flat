@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="10_interact"]
 [ext_resource type="PackedScene" uid="uid://daqtkhkf8bvmt" path="res://assets/modules/drzwi_kol.tscn" id="11_8xv8w"]
 [ext_resource type="Script" uid="uid://d2fimes1a4kxc" path="res://assets/scripts/day_atmosphere.gd" id="12_atmosfera"]
+[ext_resource type="Texture2D" uid="uid://b8xy5ac0pyjyt" path="res://assets/mapa/kato.png" id="13_fvb5o"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -36,6 +37,16 @@ disable_ambient_light = true
 disable_fog = true
 disable_specular_occlusion = true
 albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k50j0"]
+albedo_texture = ExtResource("13_fvb5o")
+backlight_enabled = true
+backlight = Color(0.737193, 0.7371929, 0.7371929, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_gx0c2"]
+lightmap_size_hint = Vector2i(146, 68)
+material = SubResource("StandardMaterial3D_k50j0")
+size = Vector2(28.995, 13.225)
 
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
@@ -233,3 +244,25 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.88784, 0.37720788, -32.
 
 [node name="DayAtmosphere" type="Node" parent="." unique_id=200000011]
 script = ExtResource("12_atmosfera")
+
+[node name="Node" type="Node" parent="." unique_id=1097910344]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node" unique_id=1450610800]
+transform = Transform3D(83.31325, 0, 47.025497, 0, 95.668655, 0, -47.025497, 0, 83.31325, -16.919613, 3.4009748, -1027.6831)
+mesh = SubResource("QuadMesh_gx0c2")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Node" unique_id=1265452628]
+transform = Transform3D(80.95108, 0, -50.984474, 0, 95.66865, 0, 50.984474, 0, 80.95108, -16.919613, 3.4009748, -1027.6831)
+mesh = SubResource("QuadMesh_gx0c2")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Node" unique_id=1930863377]
+transform = Transform3D(-83.31325, -7.283474e-06, 47.025505, 8.3636205e-06, -95.668655, -2.2737368e-13, 47.025505, 4.111099e-06, 83.31325, -16.919516, 1266.5962, -1027.6831)
+mesh = SubResource("QuadMesh_gx0c2")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Node" unique_id=1526967799]
+transform = Transform3D(-80.95108, -7.0769665e-06, -50.984467, 8.3636205e-06, -95.66865, -4.5474735e-13, -50.984467, -4.457203e-06, 80.95107, -16.919611, 1266.5231, -1027.6831)
+mesh = SubResource("QuadMesh_gx0c2")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Node" unique_id=1245161470]
+transform = Transform3D(95.66414, 0.65856427, -0.6585643, 5.9604645e-08, 67.64796, 67.647964, 0.9313507, -67.64475, 67.64476, -15.45863, -246.50854, -1230.3877)
+mesh = SubResource("QuadMesh_gx0c2")
