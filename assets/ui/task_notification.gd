@@ -7,10 +7,10 @@ extends CanvasLayer
 ## Kolejka: kilka zadań przyznanych naraz (np. "unlocks") pokazuje się po kolei,
 ## zamiast nadpisywać się nawzajem. Ten sam task_id nie dubluje się w kolejce.
 ##
-## Wygląd: biały wiersz kontaktu z telefonu ("kontakt z nowa wiadomoscia.png"),
-## z avatarem po lewej i kopertą po prawej; tytuł i opis leżą pomiędzy nimi.
+## Wygląd: biały wiersz powiadomienia z telefonu ("notifikacja pusty.png"),
+## z kopertą po prawej; tytuł i opis zajmują resztę karty.
 
-const CARD_TEXTURE := "res://assets/phone/kontakt z nowa wiadomoscia.png"
+const CARD_TEXTURE := "res://assets/phone/notifikacja pusty.png"
 const TEXTURE_W := 1146.0
 const TEXTURE_H := 277.0
 const CARD_WIDTH := 640.0
@@ -21,10 +21,10 @@ const IN_TIME := 0.32
 const OUT_TIME := 0.24
 const MAX_QUEUE := 8
 
-## Marginesy tekstu dobrane do grafiki: avatar kończy się ~23% szerokości,
-## koperta zaczyna się ~73%, więc tekst zajmuje środek wiersza.
-const TEXT_LEFT_RATIO := 0.248
-const TEXT_RIGHT_RATIO := 0.287
+## Marginesy tekstu dobrane do grafiki: gruba ramka po lewej, koperta
+## z wykrzyknikiem zaczyna się ~80% szerokości.
+const TEXT_LEFT_RATIO := 0.04
+const TEXT_RIGHT_RATIO := 0.23
 
 const HEADER_INK := Color(0.36, 0.33, 0.22, 1.0)
 const TITLE_INK := Color(0.05, 0.05, 0.06, 1.0)
