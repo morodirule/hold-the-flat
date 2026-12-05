@@ -68,6 +68,8 @@ var _messages: Array[Dictionary] = []
 var _unread: Dictionary = {}
 var _notify_token: int = 0
 var _font_scale: float = 1.0
+## Jednorazowo: po przebudowie czatu ustaw górę zamiast dołu (intro).
+var _chat_snap_top: bool = false
 ## Nadawca pokazywany jako "pisze…" na dole otwartego czatu ("" = brak).
 var _typing_from: String = ""
 var _typing_timer: float = 0.0
@@ -366,7 +368,8 @@ func set_thread(messages: Array) -> void:
 ## Dokłada jedną wiadomość na koniec wątku (intro pokazuje je po kolei).
 ## Gdy SMS-y są otwarte, czat przeskakuje na żywo do nowej wiadomości;
 ## w innych aplikacjach zapala się tylko baner.
-func add_message(message: Dictionary) -> void:
+## `snap_top` = po przebudowie pokaż początek wątku (pierwszy SMS w intro).
+func add_message(message: Dictionary, snap_top: bool = false) -> void:
 	var copy := message.duplicate(true)
 	# Czas odbioru = bieżący czas w grze (SMS-y przychodzą "teraz").
 	copy["time"] = _format_game_time()
@@ -378,6 +381,7 @@ func add_message(message: Dictionary) -> void:
 	elif partner != "":
 		_unread[partner] = true
 	_flash_notify()
+	_chat_snap_top = snap_top
 	if visible:
 		_refresh()
 
@@ -632,7 +636,12 @@ func _rebuild_chat() -> void:
 			first = false
 	if _typing_from != "" and _typing_from == _chat_with:
 		_chat_box.add_child(_typing_card(_typing_from))
-	_snap_bottom(_sms_chat)
+	var to_top := _chat_snap_top
+	_chat_snap_top = false
+	if to_top:
+		_snap_top(_sms_chat)
+	else:
+		_snap_bottom(_sms_chat)
 
 
 ## Dymek "X pisze…" na dole czatu. Kropki dopisuje _animate_typing.

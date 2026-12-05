@@ -100,7 +100,8 @@ func _play_thread() -> void:
 		if typeof(message) != TYPE_DICTIONARY:
 			continue
 		if _phone_screen != null:
-			_phone_screen.call("add_message", message)
+			# Pierwszy SMS (długi alert RCB) pokazujemy od początku, nie od dołu.
+			_phone_screen.call("add_message", message, first)
 		if first:
 			_alarm()
 			first = false
