@@ -491,12 +491,6 @@ dialog_json_path = "res://assets/dialogs/PaperRegulamin.json"
 prompt_text = "[E] (przytrzymaj) Spisz regulamin"
 hold_seconds = 1.5
 
-[node name="PreExit" parent="Interactables" unique_id=900200103 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1, 0.5)
-dialog_json_path = "res://assets/dialogs/PreExitThought.json"
-prompt_text = "[E] Przemyśl wyjście"
-one_shot = true
-
 [node name="Bed" parent="Interactables" unique_id=900200104 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5767636, 1, -2.7181954)
 dialog_json_path = "res://assets/dialogs/EveningSleep.json"

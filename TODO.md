@@ -14,7 +14,7 @@ godot --headless --quit
 
 - [x] Wake-up RCB alert + Adam monologue dialog (`assets/dialogs/`)
 - [x] Mateusz SMS chain (phone `sms` app)
-- [x] `mieszkanie.tscn`: fridge (`FridgeEmpty.json` → `d1_zapasy` + `d1_uzupelnij`), paper hold-E (`PaperRegulamin.json`, 7 rules), pre-exit (`PreExitThought.json`), bed (`EveningSleep.json`, requires `d1_dostawa`, sets `day1_complete`)
+- [x] `mieszkanie.tscn`: fridge (`FridgeEmpty.json` → `d1_zapasy` + `d1_uzupelnij`), paper hold-E (`PaperRegulamin.json`, 7 rules), pre-exit thought merged into the door (`DoorToStairs.json`: `!preexit_done` → thought once, then exit choice), bed (`EveningSleep.json`, requires `d1_dostawa`, sets `day1_complete`)
 - [x] Reception regulamin board (`ReceptionBoard.json`, `d1_regulamin`)
 
 ## Day 1 — piwnica (done)
@@ -80,4 +80,4 @@ godot --headless --quit
 - [x] Unify item ids: shops give `jedzenie/leki/baterie`, quests want `food/heart_meds/hearing_batteries` (plus `insulin/sugar_food/toilet_paper/pads/water/fuel/mask/crowbar/radio` unplaced) — see `assets/items/items.json` vs `assets/scripts/shop_interior.gd` → canonical EN ids (`food`, `heart_meds`, `hearing_batteries`), removed `jedzenie/leki/baterie` dupes from catalog, shops + 5 dialogs now use EN ids; all 13 catalog items placed (crowbar in piwnica, not `stonka_dialog`)
 - [x] `sklep_galeria.tscn` extra kept and wired: `ShopManager.SHOPS` + `shop_interior.SHOP_DATA` + `dwor_map.gd` + `dwor.tscn` (GaleriaBtn/GaleriaLabel)
 - [x] Interactable system: `assets/scripts/interactable.gd` + `prefabs/interactable.tscn` (tap/hold E, prompt, dialog, grant/complete/objective, flags, items, requires_task/flag comma-separated, `target_scene` via fade); Day 1 uses it for fridge/paper/bed, piwnica, reception, scene routing
-- [x] New Day 1 dialogs: `FridgeEmpty`, `PaperRegulamin`, `PreExitThought`, `ReceptionBoard`, `ReceptionReport`, `PiwnicaGenerator`, `Mateusz113`, `ExpeditionIntro`, `EveningSleep`, `DialogJulia115_active/_completed`, `DialogKarolinaMarek118_active/_completed`
+- [x] New Day 1 dialogs: `FridgeEmpty`, `PaperRegulamin`, `ReceptionBoard`, `ReceptionReport`, `PiwnicaGenerator`, `Mateusz113`, `ExpeditionIntro`, `EveningSleep`, `DialogJulia115_active/_completed`, `DialogKarolinaMarek118_active/_completed` (pre-exit thought merged into `DoorToStairs`, old `PreExitThought.json` removed)

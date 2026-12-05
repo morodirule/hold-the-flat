@@ -1,7 +1,29 @@
 {
 	"id": "DoorToStairs",
-	"start": "start",
+	"start": "check_thought",
 	"lines": {
+		"check_thought": {
+			"type": "if",
+			"condition": "!preexit_done",
+			"next_true": "mysl1",
+			"next_false": "start"
+		},
+		"mysl1": {
+			"speaker": "",
+			"text": "Zanim zacznę obchód, powinienem sprawdzić czym dysponujemy w piwnicy.",
+			"next": "mysl2"
+		},
+		"mysl2": {
+			"speaker": "",
+			"text": "Maska, łom, krótkofalówka... i agregat. Bez prądu długo nie pociągniemy.",
+			"next": "zapamietaj"
+		},
+		"zapamietaj": {
+			"speaker": "",
+			"text": "",
+			"emit": "SetFlag:preexit_done:true",
+			"next": "start"
+		},
 		"start": {
 			"text": "Czy chcesz wyjść na klatke schodową?",
 			"choices": [
@@ -26,6 +48,22 @@
 			"__start__": [
 				-45.0,
 				-65.0
+			],
+			"check_thought": [
+				-45.0,
+				-143.0
+			],
+			"mysl1": [
+				254.0,
+				-260.0
+			],
+			"mysl2": [
+				524.0,
+				-260.0
+			],
+			"zapamietaj": [
+				524.0,
+				-143.0
 			],
 			"start": [
 				254.0,
