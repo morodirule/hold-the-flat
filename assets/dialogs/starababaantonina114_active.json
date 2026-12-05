@@ -10,7 +10,7 @@
 		},
 		"start_intro": {
 			"speaker": "Antonina",
-			"text": "Tak? To znowu pan? Przyniósł pan to jedzenie?",
+			"text": "Tak? To znowu pan? Przyniósł pan te rzeczy?",
 			"emit": "DoorOpen",
 			"choices": [
 				{
@@ -18,7 +18,7 @@
 					"next": "idzie"
 				},
 				{
-					"text": "Szukam odpowiedniego jedzenia.",
+					"text": "Szukam tych rzeczy.",
 					"next": "szuka"
 				}
 			]
@@ -52,7 +52,7 @@
 		},
 		"idzie": {
 			"speaker": "Antonina",
-			"text": "Dobrze, dobrze. Człowiek z głodu nie umrze w pięć minut.",
+			"text": "Dobrze, dobrze. Człowiek poczeka.",
 			"next": "koniec"
 		},
 		"szuka": {
@@ -62,7 +62,7 @@
 		},
 		"koniec": {
 			"speaker": "Adam",
-			"text": "Wrócę z jedzeniem, obiecuję.",
+			"text": "Wrócę z rzeczami, obiecuję.",
 			"next": "zamknij"
 		},
 		"zamknij": {

@@ -82,6 +82,9 @@ func _ready() -> void:
 	_btn_sms.pressed.connect(_on_icon_pressed.bind("sms"))
 	_btn_tasks.pressed.connect(_on_icon_pressed.bind("tasks"))
 	_btn_flash.pressed.connect(_on_icon_pressed.bind("flashlight"))
+	# Ikony tylko myszką; Enter/Space nie może przełączać latarki.
+	for b in [_btn_sms, _btn_tasks, _btn_flash]:
+		b.focus_mode = Control.FOCUS_NONE
 	_connect_task_signals()
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm != null and sm.has_signal("settings_changed"):
@@ -412,16 +415,15 @@ func _focus_active_control() -> void:
 		return
 	match current_app():
 		"flashlight":
-			_btn_flash.grab_focus()
+			pass # bez fokusu ikon; latarka fizyczna tylko pod Q
 		"sms":
 			if _chat_with == "":
 				var first := _first_contact_button()
 				if first != null:
 					first.grab_focus()
 					return
-			_btn_sms.grab_focus()
 		"tasks":
-			_btn_tasks.grab_focus()
+			pass
 
 
 func _first_contact_button() -> Button:

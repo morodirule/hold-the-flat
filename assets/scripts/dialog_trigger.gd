@@ -21,6 +21,9 @@ const STAGE_SUFFIXES := ["_before", "_active", "_completed"]
 @export var one_shot: bool = false
 ## Akcja z InputMap otwierająca dialog (domyślnie "context", czyli E).
 @export var action_name: String = "context"
+## Opcjonalna blokada: wymagaj ukończenia zadania.
+@export var requires_task_completed: String = ""
+@export var locked_prompt: String = ""
 
 var _player_in_range: bool = false
 var _used: bool = false
@@ -45,6 +48,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _manager != null and bool(_manager.get("is_active")):
 		return
 	if event.is_action_pressed(action_name):
+		var block_reason := _block_reason()
+		if block_reason != "":
+			if _manager != null and _manager.has_method("set_prompt"):
+				_manager.call("set_prompt", block_reason, self)
+			var am := get_node_or_null("/root/AudioManager")
+			if am != null and am.has_method("play_blocked"):
+				am.call("play_blocked")
+			return
 		if _manager != null and _manager.has_method("start_dialog"):
 			var ok: bool = bool(_manager.call("start_dialog", _resolve_dialog_path()))
 			if ok and one_shot:
@@ -60,7 +71,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if _manager != null and bool(_manager.get("is_active")):
 		return
 	if _manager != null and _manager.has_method("set_prompt"):
-		_manager.call("set_prompt", _quest_marker() + prompt_text, self)
+		_manager.call("set_prompt", _display_prompt(), self)
 
 
 func _on_body_exited(body: Node3D) -> void:
@@ -82,7 +93,7 @@ func _physics_process(_delta: float) -> void:
 	if _manager == null or bool(_manager.get("is_active")):
 		return
 	if _manager.has_method("refresh_prompt_for"):
-		_manager.call("refresh_prompt_for", self, _quest_marker() + prompt_text)
+		_manager.call("refresh_prompt_for", self, _display_prompt())
 
 
 func _on_manager_signal(signal_name: String, dialog_id: String, line_id: String) -> void:
@@ -95,7 +106,28 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 	# Po końcu dialogu pokaż prompt ponownie, jeśli gracz dalej stoi w strefie.
 	if _player_in_range and not (_used and one_shot):
 		if _manager != null and _manager.has_method("set_prompt"):
-			_manager.call("set_prompt", _quest_marker() + prompt_text, self)
+			_manager.call("set_prompt", _display_prompt(), self)
+
+
+func _display_prompt() -> String:
+	if _block_reason() != "":
+		if locked_prompt.strip_edges() != "":
+			return locked_prompt.strip_edges()
+		return _block_reason()
+	return _quest_marker() + prompt_text
+
+
+func _block_reason() -> String:
+	if requires_task_completed.strip_edges() == "":
+		return ""
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm != null and tm.has_method("has_completed"):
+		var ok := bool(tm.call("has_completed", requires_task_completed.strip_edges()))
+		if ok:
+			return ""
+	if locked_prompt.strip_edges() != "":
+		return locked_prompt.strip_edges()
+	return "Najpierw wywieś regulamin."
 
 
 func _quest_marker() -> String:

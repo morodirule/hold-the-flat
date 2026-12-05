@@ -58,10 +58,18 @@ signal activation_blocked(reason: String)
 ## aktywne zadanie (np. przy łóżku: "Jesteś zmęczony. Połóż się spać.").
 @export var tired_prompt: String = ""
 
+@export_group("Widoczność")
+## Ukryj ten obiekt (i disappear_node), gdy zadanie jest ukończone.
+@export var disappear_when_task_completed: String = ""
+## Ukryj ten obiekt (i disappear_node), gdy flaga DialogManagera jest prawdziwa.
+@export var disappear_when_flag: String = ""
+
 @export_group("Scena")
 @export_file("*.tscn") var target_scene: String = ""
 ## Nazwa Marker3D w SpawnPoints sceny docelowej (gdzie pojawi się gracz).
 @export var target_spawn: String = ""
+## Opcjonalny węzeł do ukrycia po użyciu / gdy one-shot jest już zużyty.
+@export var disappear_node: NodePath
 
 var _player_in_range: bool = false
 var _used: bool = false
@@ -78,6 +86,25 @@ func _ready() -> void:
 		if not _manager.is_connected("dialog_finished", _on_dialog_finished):
 			_manager.connect("dialog_finished", _on_dialog_finished)
 	_maybe_consume_if_owned()
+	_maybe_disappear_if_done()
+
+
+func _maybe_disappear_if_done() -> void:
+	if _used:
+		return
+	var should_hide := false
+	if disappear_when_task_completed.strip_edges() != "":
+		var tm := get_node_or_null("/root/TaskManager")
+		if tm != null and tm.has_method("has_completed"):
+			should_hide = bool(tm.call("has_completed", disappear_when_task_completed.strip_edges()))
+	if not should_hide and disappear_when_flag.strip_edges() != "":
+		var dm := get_node_or_null("/root/DialogManager")
+		if dm != null:
+			var flags: Dictionary = dm.get("flags")
+			should_hide = bool(flags.get(disappear_when_flag.strip_edges(), false))
+	if should_hide:
+		_used = true
+		_hide_pickup()
 
 
 ## Jednorazowy pickup znika, gdy gracz ma już ten przedmiot (np. po powrocie do piwnicy).
@@ -89,9 +116,19 @@ func _maybe_consume_if_owned() -> void:
 		return
 	if int(inv.call("count", give_item.strip_edges())) > 0:
 		_used = true
-		visible = false
-		set_deferred("monitoring", false)
-		set_deferred("monitorable", false)
+		_hide_pickup()
+
+
+func _hide_pickup() -> void:
+	visible = false
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	if disappear_node != NodePath(""):
+		var target := get_node_or_null(disappear_node)
+		if target is Node3D:
+			(target as Node3D).visible = false
+		elif target is CanvasItem:
+			(target as CanvasItem).visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -235,6 +272,7 @@ func _after_activation() -> void:
 		_used = true
 		if _manager != null and _manager.has_method("clear_prompt"):
 			_manager.call("clear_prompt", self)
+		_hide_pickup()
 
 
 func _go_to_scene() -> void:

@@ -87,6 +87,8 @@ DialougeID = "NeighbourTest"
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.64870167, 0.7847276, -0.2097733)
 dialog_json_path = "res://assets/dialogs/NeighbourTest_before.json"
 dialog_id = "NeighbourTest"
+requires_task_completed = "d1_regulamin"
+locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 
 [node name="NeighbourDoor_Antonina" parent="Interactables" unique_id=1572878965 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.762318, -0.028117776, -30.331104)
@@ -96,6 +98,8 @@ DialougeID = "starababaantonina114"
 transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.62781906, 0.7847276, -0.37573433)
 dialog_json_path = "res://assets/dialogs/starababaantonina114_before.json"
 dialog_id = "starababaantonina114"
+requires_task_completed = "d1_regulamin"
+locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 
 [node name="Door_Julia115" parent="Interactables" unique_id=900400101 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.120424, 2.7655745, -29.392756)
@@ -105,6 +109,8 @@ DialougeID = "DialogJulia115"
 transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
 dialog_json_path = "res://assets/dialogs/DialogJulia115.json"
 dialog_id = "DialogJulia115"
+requires_task_completed = "d1_regulamin"
+locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 
 [node name="Door_Karolina118" parent="Interactables" unique_id=900400103 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.075304, 5.578278, -29.374283)
@@ -114,6 +120,8 @@ DialougeID = "DialogKarolinaMarek118"
 transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
 dialog_json_path = "res://assets/dialogs/DialogKarolinaMarek118.json"
 dialog_id = "DialogKarolinaMarek118"
+requires_task_completed = "d1_regulamin"
+locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 
 [node name="Door_Mateusz113" parent="Interactables" unique_id=900400105 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.156733, -0.046809793, -29.377956)
@@ -123,6 +131,8 @@ DialougeID = "Mateusz113"
 transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, -0.099479675, 0.7847276, -0.3432026)
 dialog_json_path = "res://assets/dialogs/Mateusz113.json"
 dialog_id = "Mateusz113"
+requires_task_completed = "d1_regulamin"
+locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 
 [node name="Door_Kasjusz116" parent="Interactables" unique_id=900400107 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.864341, 2.7921512, -30.32302)
@@ -132,6 +142,8 @@ DialougeID = "Dialog116Kasjusz"
 transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.203125, 1.120728, 0.20769691)
 dialog_json_path = "res://assets/dialogs/Dialog116Kasjusz.json"
 dialog_id = "Dialog116Kasjusz"
+requires_task_completed = "d1_regulamin"
+locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 
 [node name="ReceptionDesk" parent="Interactables" unique_id=900400109 instance=ExtResource("10_interact")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.897593, 0.36028016, -31.332424)

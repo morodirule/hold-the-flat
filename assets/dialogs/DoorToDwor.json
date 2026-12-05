@@ -17,7 +17,7 @@
 		"check_basement": {
 			"type": "if",
 			"condition": "task_completed_d1_agregat",
-			"next_true": "ready",
+			"next_true": "check_mask",
 			"next_false": "locked_basement"
 		},
 		"locked_regulamin": {
@@ -62,6 +62,17 @@
 		"blocked_expedition": {
 			"speaker": "Adam (myśli)",
 			"text": "Na dziś ekspedycja już była. Lepiej nie wychodzić znowu.",
+			"end": true
+		},
+		"check_mask": {
+			"type": "if",
+			"condition": "has_mask",
+			"next_true": "ready",
+			"next_false": "locked_mask"
+		},
+		"locked_mask": {
+			"speaker": "Adam (myśli)",
+			"text": "Za niebezpiecznie, żeby wychodzić bez ochrony. Muszę znaleźć coś, co ochroni mnie przed chorobą.",
 			"end": true
 		}
 	}
