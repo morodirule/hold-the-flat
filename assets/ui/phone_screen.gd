@@ -11,7 +11,8 @@ extends Control
 ##
 ## API (używa tego IntroSequence i PlayerUi — bez zmian):
 ## show_screen / hide_screen / next_app / open_app / current_app /
-## set_thread / add_message / clear_thread. Nowe: open_chat / close_chat.
+## set_thread / add_message / clear_thread. Nowe: open_chat / close_chat,
+## show_typing / hide_typing ("X pisze…" na dole otwartego czatu).
 
 signal screen_opened
 signal screen_closed
@@ -67,6 +68,11 @@ var _messages: Array[Dictionary] = []
 var _unread: Dictionary = {}
 var _notify_token: int = 0
 var _font_scale: float = 1.0
+## Nadawca pokazywany jako "pisze…" na dole otwartego czatu ("" = brak).
+var _typing_from: String = ""
+var _typing_timer: float = 0.0
+var _typing_dots: int = 0
+var _typing_label: Label = null
 
 
 func _ready() -> void:
@@ -88,12 +94,27 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not visible:
+		_animate_typing(delta)
 		return
+	_animate_typing(delta)
 	_clock_timer += delta
 	if _clock_timer >= 5.0:
 		_clock_timer = 0.0
 		_update_clock()
 		_update_battery()
+
+
+## Kropki "pisze…" animują się same (telefon jak żywy), też przy schowanym ekranie.
+func _animate_typing(delta: float) -> void:
+	if _typing_from == "":
+		return
+	_typing_timer += delta
+	if _typing_timer < 0.45:
+		return
+	_typing_timer = 0.0
+	_typing_dots = (_typing_dots + 1) % 4
+	if is_instance_valid(_typing_label):
+		_typing_label.text = "%s pisze%s" % [_typing_from, "...".substr(0, _typing_dots)]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -291,11 +312,47 @@ func close_chat() -> void:
 		_focus_active_control()
 
 
+## Pokazuje dymek "X pisze…" na dole czatu (intro: odpowiedź rozmówcy).
+## Gdy lista kontaktów jest otwarta, przełącza na czat z tym nadawcą —
+## tak samo jak przychodząca wiadomość w add_message.
+func show_typing(sender: String) -> void:
+	var who := sender.strip_edges()
+	if who == "":
+		return
+	_typing_from = who
+	_typing_dots = 0
+	_typing_timer = 0.0
+	_typing_label = null
+	if current_app() == "sms":
+		if _chat_with == "":
+			_chat_with = who
+			_unread.erase(who)
+		if visible and _chat_with == who:
+			_refresh()
+
+
+## Gasi dymek "pisze…". Puste who gasi każdy, podane tylko zgodny.
+func hide_typing(who: String = "") -> void:
+	var target := who.strip_edges()
+	if target != "" and target != _typing_from:
+		return
+	_typing_from = ""
+	_typing_label = null
+	if visible and current_app() == "sms" and _chat_with != "":
+		_refresh()
+
+
+func is_typing() -> bool:
+	return _typing_from != ""
+
+
 ## Ustawia cały wątek SMS (używane przez intro i przy wczytywaniu sceny).
 func set_thread(messages: Array) -> void:
 	_messages.clear()
 	_unread.clear()
 	_chat_with = ""
+	_typing_from = ""
+	_typing_label = null
 	for message in messages:
 		if typeof(message) == TYPE_DICTIONARY:
 			_messages.append((message as Dictionary).duplicate(true))
@@ -324,6 +381,8 @@ func clear_thread() -> void:
 	_messages.clear()
 	_unread.clear()
 	_chat_with = ""
+	_typing_from = ""
+	_typing_label = null
 	if visible:
 		_refresh()
 
@@ -567,7 +626,23 @@ func _rebuild_chat() -> void:
 		for chunk in _chunk_text(body, 150):
 			_chat_box.add_child(_bubble_card(chunk, head if first else "", outgoing))
 			first = false
+	if _typing_from != "" and _typing_from == _chat_with:
+		_chat_box.add_child(_typing_card(_typing_from))
 	_snap_bottom(_sms_chat)
+
+
+## Dymek "X pisze…" na dole czatu. Kropki dopisuje _animate_typing.
+func _typing_card(sender: String) -> Control:
+	var card := _bubble_card("%s pisze" % sender, "", false)
+	card.name = "TypingCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in card.get_children():
+		if child is Label:
+			_typing_label = child
+			break
+	_typing_dots = 0
+	_typing_timer = 0.0
+	return card
 
 
 ## Po przebudowie listy pokazuje najnowszy dół (jak prawdziwy czat).

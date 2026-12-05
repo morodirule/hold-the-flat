@@ -109,10 +109,15 @@ func _play_thread() -> void:
 		await _wait(0.25)
 		# Własna wiadomość "wysyła" się sama — odpowiedź rozmówcy
 		# przychodzi po chwili automatycznie (E pomija czekanie).
+		# W tle wisi dymek "X pisze…" w telefonie (show_typing).
 		if bool(message.get("outgoing", false)) and _has_incoming_reply(messages, i):
+			var sender := _reply_sender(messages, i)
+			_show_typing(sender)
 			_set_prompt(_reply_prompt(messages, i))
 			if not await _wait_reply():
+				_hide_typing()
 				return
+			_hide_typing()
 			_set_prompt(PROMPT_TEXT)
 		elif not await _wait_for_advance():
 			return
@@ -131,11 +136,32 @@ func _has_incoming_reply(messages: Array, index: int) -> bool:
 
 ## "Ktoś pisze…" z imieniem autora najbliższej przychodzącej odpowiedzi.
 func _reply_prompt(messages: Array, index: int) -> String:
+	var sender := _reply_sender(messages, index)
+	if sender != "":
+		return "[%s pisze…]  [E] Pomiń" % sender
+	return "[E] Dalej"
+
+
+## Nadawca najbliższej przychodzącej odpowiedzi po danej wiadomości.
+func _reply_sender(messages: Array, index: int) -> String:
 	for j in range(index + 1, messages.size()):
 		var later: Variant = messages[j]
 		if typeof(later) == TYPE_DICTIONARY and not bool(later.get("outgoing", false)):
-			return "[%s pisze…]  [E] Pomiń" % str(later.get("sender", "?"))
-	return "[E] Dalej"
+			return str(later.get("sender", "?"))
+	return ""
+
+
+## Dymek "X pisze…" w telefonie (PhoneScreen.show_typing).
+func _show_typing(sender: String) -> void:
+	if sender == "" or _phone_screen == null:
+		return
+	if _phone_screen.has_method("show_typing"):
+		_phone_screen.call("show_typing", sender)
+
+
+func _hide_typing() -> void:
+	if _phone_screen != null and _phone_screen.has_method("hide_typing"):
+		_phone_screen.call("hide_typing")
 
 
 ## Czeka REPLY_DELAY na odpowiedź; wciśnięcie E (context) pomija czekanie.
@@ -158,6 +184,7 @@ func _wait_for_advance() -> bool:
 
 func _finish() -> void:
 	_clear_prompt()
+	_hide_typing()
 	if _player_ui != null:
 		_player_ui.call("hide_phone")
 	await _wait(1.1)
