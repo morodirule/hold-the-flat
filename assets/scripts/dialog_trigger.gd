@@ -25,6 +25,18 @@ const STAGE_SUFFIXES := ["_before", "_active", "_completed"]
 @export var requires_task_completed: String = ""
 @export var locked_prompt: String = ""
 
+@export_group("Warianty (losowe na run)")
+## Losowe warianty dialogu (pełne ścieżki do plików *_before.json lub bazowych .json).
+## Jeśli niepuste, wybierany raz na run i zapamiętywany w DialogManager.flags.
+@export var variant_dialog_paths: Array[String] = []
+## Klucz flagi wariantu. Pusty = auto z dialog_id/nazwy noda.
+@export var variant_flag: String = ""
+
+@export_group("Śmierć NPC")
+## Jeśli NPC nie żyje (flag dead_<id>), nie odpowiada na pukanie.
+@export var dead_npc_id: String = ""
+@export var dead_prompt: String = "Nikt nie odpowiada..."
+
 var _player_in_range: bool = false
 var _used: bool = false
 var _manager: Node = null
@@ -110,14 +122,34 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 
 
 func _display_prompt() -> String:
-	if _block_reason() != "":
+	if _is_dead_npc():
+		return dead_prompt
+	var block := _block_reason()
+	if block != "":
 		if locked_prompt.strip_edges() != "":
 			return locked_prompt.strip_edges()
-		return _block_reason()
+		return block
 	return _quest_marker() + prompt_text
 
 
+func _is_dead_npc() -> bool:
+	var raw := dead_npc_id.strip_edges()
+	if raw == "":
+		return false
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return false
+	var flags: Dictionary = dm.get("flags")
+	for part in raw.split(",", false):
+		var npc := str(part).strip_edges()
+		if npc != "" and bool(flags.get("dead_" + npc, false)):
+			return true
+	return false
+
+
 func _block_reason() -> String:
+	if _is_dead_npc():
+		return dead_prompt
 	if requires_task_completed.strip_edges() == "":
 		return ""
 	var tm := get_node_or_null("/root/TaskManager")
@@ -152,8 +184,16 @@ func _quest_marker() -> String:
 func _effective_dialog_id() -> String:
 	var explicit_id := dialog_id.strip_edges()
 	if explicit_id != "":
+		# Jeśli używamy wariantów, dialog_id na triggerze traktujemy jako klucz NPC,
+		# a realny dialog_id bierzemy z wybranego pliku wariantu.
+		if variant_dialog_paths.size() > 0:
+			return _dialog_id_from_path(_active_dialog_path())
 		return explicit_id
-	return _strip_stage_suffix(dialog_json_path.get_file().get_basename())
+	return _dialog_id_from_path(_active_dialog_path())
+
+
+func _dialog_id_from_path(path: String) -> String:
+	return _strip_stage_suffix(path.get_file().get_basename())
 
 
 func _strip_stage_suffix(base_name: String) -> String:
@@ -163,19 +203,52 @@ func _strip_stage_suffix(base_name: String) -> String:
 	return base_name
 
 
+func _variant_key() -> String:
+	var key := variant_flag.strip_edges()
+	if key != "":
+		return key
+	var base := dialog_id.strip_edges()
+	if base == "":
+		base = _strip_stage_suffix(dialog_json_path.get_file().get_basename())
+	return "npc_variant_" + base
+
+
+func _active_dialog_path() -> String:
+	if variant_dialog_paths.is_empty():
+		return dialog_json_path
+	var dm := get_node_or_null("/root/DialogManager")
+	var key := _variant_key()
+	if dm != null:
+		var flags: Dictionary = dm.get("flags")
+		var chosen := str(flags.get(key, "")).strip_edges()
+		if chosen != "":
+			# Waliduj, czy wybrany wariant nadal jest na liście.
+			for p in variant_dialog_paths:
+				if str(p) == chosen:
+					return chosen
+	# Losuj raz na run i zapamiętaj.
+	var idx := randi() % variant_dialog_paths.size()
+	var picked := str(variant_dialog_paths[idx])
+	if dm != null:
+		var flags2: Dictionary = dm.get("flags")
+		flags2[key] = picked
+	return picked
+
+
 ## Wybiera plik etapu na podstawie stanu zadania; fallback to dialog_json_path.
 func _resolve_dialog_path() -> String:
+	var active_path := _active_dialog_path()
 	var stage := "before"
 	if is_inside_tree():
 		var task_manager := get_node_or_null("/root/TaskManager")
 		if task_manager != null and task_manager.has_method("get_dialog_stage"):
 			stage = str(task_manager.call("get_dialog_stage", _effective_dialog_id()))
 
-	var base := _strip_stage_suffix(dialog_json_path.get_file().get_basename())
-	var candidate := dialog_json_path.get_base_dir().path_join("%s_%s.json" % [base, stage])
+	var base := _strip_stage_suffix(active_path.get_file().get_basename())
+	var candidate := active_path.get_base_dir().path_join("%s_%s.json" % [base, stage])
 	if FileAccess.file_exists(candidate):
 		return candidate
-	return dialog_json_path
+	return active_path
 
 
 func _is_player(body: Node) -> bool:

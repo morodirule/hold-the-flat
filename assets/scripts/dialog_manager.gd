@@ -51,6 +51,23 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+func reset() -> void:
+	# Nowy run = czyste flagi/stan dialogów (warianty NPC losowane od nowa).
+	is_active = false
+	_dialog_id = ""
+	_lines = {}
+	_current_line_id = ""
+	_current_choices = []
+	flags.clear()
+	history.clear()
+	current_prompt_text = ""
+	current_prompt_owner = null
+	if is_instance_valid(ui) and ui.has_method("hide_dialog"):
+		ui.call("hide_dialog")
+	if is_instance_valid(ui) and ui.has_method("hide_prompt"):
+		ui.call("hide_prompt")
+
+
 func register_ui(dialog_ui: Control) -> void:
 	ui = dialog_ui
 	# Jeśli dialog był już aktywny (np. wystartował w trakcie zmiany sceny),

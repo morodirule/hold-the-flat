@@ -269,6 +269,9 @@ func _reset_run_state() -> void:
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm != null and cm.has_method("reset_campaign"):
 		cm.call("reset_campaign")
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null and dm.has_method("reset"):
+		dm.call("reset")
 
 
 func _setup_hover_button(button: TextureButton) -> void:

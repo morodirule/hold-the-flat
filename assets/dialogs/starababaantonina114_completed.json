@@ -3,74 +3,9 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"type": "if",
-			"condition": "campaign_day >= 2",
-			"next_true": "day2_check",
-			"next_false": "day1_done"
-		},
-		"day1_done": {
 			"speaker": "Antonina",
-			"text": "Dziękuję jeszcze raz za jedzenie. Jakoś dam radę.",
+			"text": "Dziękuję jeszcze raz. Jakoś dam radę.",
 			"emit": "DoorOpen",
-			"next": "zamknij"
-		},
-		"day2_check": {
-			"type": "if",
-			"condition": "task_completed_d1_antonina_leki",
-			"next_true": "all_done",
-			"next_false": "meds_active_check"
-		},
-		"all_done": {
-			"speaker": "Antonina",
-			"text": "Dziękuję za wszystko, kochany. I za jedzenie, i za leki.",
-			"emit": "DoorOpen",
-			"next": "zamknij"
-		},
-		"meds_active_check": {
-			"type": "if",
-			"condition": "task_granted_d1_antonina_leki",
-			"next_true": "meds_waiting",
-			"next_false": "meds_ask"
-		},
-		"meds_ask": {
-			"speaker": "Antonina",
-			"text": "Och, to pan... Jedzenie było, dziękuję. Ale serce mi mocniej łomoce. Skończyły mi się leki na serce.",
-			"emit": "DoorOpen",
-			"next": "meds_ask2"
-		},
-		"meds_ask2": {
-			"speaker": "Adam",
-			"text": "Dobrze, pani Antonino. Postaram się przynieść leki.",
-			"emit": "GiveQuest:d1_antonina_leki",
-			"next": "zamknij"
-		},
-		"meds_waiting": {
-			"type": "if",
-			"condition": "has_heart_meds",
-			"next_true": "meds_deliver",
-			"next_false": "meds_no"
-		},
-		"meds_no": {
-			"speaker": "Antonina",
-			"text": "Ma pan moje leki na serce? Bez nich naprawdę źle się czuję.",
-			"emit": "DoorOpen",
-			"next": "zamknij"
-		},
-		"meds_deliver": {
-			"speaker": "Antonina",
-			"text": "O, dzięki Bogu. Daj mi te leki, dziecko.",
-			"emit": "DoorOpen",
-			"next": "take_meds"
-		},
-		"take_meds": {
-			"text": "",
-			"emit": "TakeItem:heart_meds",
-			"next": "meds_done"
-		},
-		"meds_done": {
-			"speaker": "Antonina",
-			"text": "Dziękuję. Od razu mi lżej na duszy.",
-			"emit": "CompleteTask:d1_antonina_leki",
 			"next": "zamknij"
 		},
 		"zamknij": {

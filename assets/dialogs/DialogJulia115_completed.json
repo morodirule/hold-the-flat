@@ -3,79 +3,9 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"type": "if",
-			"condition": "campaign_day >= 2",
-			"next_true": "day2_check",
-			"next_false": "day1_done"
-		},
-		"day1_done": {
 			"speaker": "Julia",
 			"text": "Dziękuję jeszcze raz za pomoc. Dam sobie radę.",
 			"emit": "DoorOpen",
-			"next": "zamknij"
-		},
-		"day2_check": {
-			"type": "if",
-			"condition": "task_completed_d1_julia_pads",
-			"next_true": "all_done",
-			"next_false": "pads_active_check"
-		},
-		"all_done": {
-			"speaker": "Julia",
-			"text": "Dziękuję za wszystko. Naprawdę pomógł mi pan przetrwać ten chaos.",
-			"emit": "DoorOpen",
-			"next": "zamknij"
-		},
-		"pads_active_check": {
-			"type": "if",
-			"condition": "task_granted_d1_julia_pads",
-			"next_true": "pads_waiting",
-			"next_false": "pads_ask"
-		},
-		"pads_ask": {
-			"speaker": "Julia",
-			"text": "Dzień dobry... Z jedzeniem i wodą jest lepiej, dziękuję. Ale wstyd prosić... skończyły mi się podpaski.",
-			"emit": "DoorOpen",
-			"next": "pads_ask2"
-		},
-		"pads_ask2": {
-			"speaker": "Adam",
-			"text": "Nie ma czego się wstydzić. Postaram się przynieść.",
-			"emit": "GiveQuest:d1_julia_pads",
-			"next": "zamknij"
-		},
-		"pads_waiting": {
-			"type": "if",
-			"condition": "has_pads",
-			"next_true": "pads_deliver",
-			"next_false": "pads_no"
-		},
-		"pads_no": {
-			"speaker": "Julia",
-			"text": "Przyniósł pan podpaski?",
-			"emit": "DoorOpen",
-			"next": "pads_no2"
-		},
-		"pads_no2": {
-			"speaker": "Adam",
-			"text": "Jeszcze nie. Wrócę z nimi.",
-			"next": "zamknij"
-		},
-		"pads_deliver": {
-			"speaker": "Julia",
-			"text": "Dziękuję, naprawdę mi ulżyło.",
-			"emit": "DoorOpen",
-			"next": "take_pads"
-		},
-		"take_pads": {
-			"text": "",
-			"emit": "TakeItem:pads",
-			"next": "pads_done"
-		},
-		"pads_done": {
-			"speaker": "Julia",
-			"text": "Dziękuję jeszcze raz.",
-			"emit": "CompleteTask:d1_julia_pads",
 			"next": "zamknij"
 		},
 		"zamknij": {

@@ -5,8 +5,13 @@
 		"start": {
 			"text": "Zapukać do drzwi Julii (115)?",
 			"choices": [
-				{"text": "Tak", "next": "linia"},
-				{"text": "Nie"}
+				{
+					"text": "Tak",
+					"next": "linia"
+				},
+				{
+					"text": "Nie"
+				}
 			]
 		},
 		"linia": {
@@ -29,12 +34,17 @@
 			"speaker": "Adam",
 			"text": "Nie ma czego się wstydzić. Postaram się przynieść.",
 			"emit": "GiveQuest",
-			"next": "koniec"
+			"next": "spis"
 		},
 		"koniec": {
 			"text": "",
 			"emit": "DoorClose",
 			"end": true
+		},
+		"spis": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"next": "koniec"
 		}
 	}
 }

@@ -549,6 +549,6 @@ func _try_complete_supply_tasks() -> void:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null or not tm.has_method("is_task_ready_to_complete"):
 		return
-	for tid in ["d1_uzupelnij", "d1_paliwo", "d1_antonina", "d1_julia", "d1_karolina"]:
+	for tid in ["d1_uzupelnij", "d1_paliwo", "d1_antonina", "d1_antonina_leki", "d1_julia", "d1_julia_pads", "d1_karolina", "d1_karolina_insulina"]:
 		if bool(tm.call("is_task_ready_to_complete", tid)):
 			tm.call("complete_task", tid)

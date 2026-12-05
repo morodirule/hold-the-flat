@@ -5,8 +5,13 @@
 		"start": {
 			"text": "Zapukać do drzwi Antoniny (114)?",
 			"choices": [
-				{"text": "Tak", "next": "linia"},
-				{"text": "Nie"}
+				{
+					"text": "Tak",
+					"next": "linia"
+				},
+				{
+					"text": "Nie"
+				}
 			]
 		},
 		"linia": {
@@ -34,8 +39,14 @@
 			"speaker": "Antonina",
 			"text": "Na serce. Te zwykłe, co zawsze biorę. Bez nich słabo mi i w głowie się kręci.",
 			"choices": [
-				{"text": "Postaram się przynieść.", "next": "linia_6"},
-				{"text": "A baterie do aparatu?", "next": "linia_bat"}
+				{
+					"text": "Postaram się przynieść.",
+					"next": "linia_6"
+				},
+				{
+					"text": "A baterie do aparatu?",
+					"next": "linia_bat"
+				}
 			]
 		},
 		"linia_bat": {
@@ -47,12 +58,17 @@
 			"speaker": "Adam",
 			"text": "Dobrze. Przyniosę pani leki na serce.",
 			"emit": "GiveQuest",
-			"next": "koniec"
+			"next": "spis"
 		},
 		"koniec": {
 			"text": "",
 			"emit": "DoorClose",
 			"end": true
+		},
+		"spis": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"next": "koniec"
 		}
 	}
 }

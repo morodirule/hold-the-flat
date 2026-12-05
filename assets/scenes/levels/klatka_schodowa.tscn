@@ -101,6 +101,9 @@ dialog_json_path = "res://assets/dialogs/starababaantonina114_before.json"
 dialog_id = "starababaantonina114"
 requires_task_completed = "d1_regulamin"
 locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
+variant_dialog_paths = Array[String](["res://assets/dialogs/starababaantonina114_before.json", "res://assets/dialogs/starababaantonina114_meds_before.json"])
+variant_flag = "npc_variant_antonina"
+dead_npc_id = "antonina"
 
 [node name="Door_Julia115" parent="Interactables" unique_id=900400101 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.120424, 2.7655745, -29.392756)
@@ -112,6 +115,9 @@ dialog_json_path = "res://assets/dialogs/DialogJulia115.json"
 dialog_id = "DialogJulia115"
 requires_task_completed = "d1_regulamin"
 locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
+variant_dialog_paths = Array[String](["res://assets/dialogs/DialogJulia115.json", "res://assets/dialogs/DialogJulia115_pads_before.json"])
+variant_flag = "npc_variant_julia"
+dead_npc_id = "julia"
 
 [node name="Door_Karolina118" parent="Interactables" unique_id=900400103 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.075304, 5.578278, -29.374283)
@@ -123,6 +129,9 @@ dialog_json_path = "res://assets/dialogs/DialogKarolinaMarek118.json"
 dialog_id = "DialogKarolinaMarek118"
 requires_task_completed = "d1_regulamin"
 locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
+variant_dialog_paths = Array[String](["res://assets/dialogs/DialogKarolinaMarek118.json", "res://assets/dialogs/DialogKarolinaMarek118_insulin_before.json"])
+variant_flag = "npc_variant_karolina"
+dead_npc_id = "karolina,marek"
 
 [node name="Door_Mateusz113" parent="Interactables" unique_id=900400105 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.156733, -0.046809793, -29.377956)
@@ -151,8 +160,8 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.897593, 0.36028016,
 dialog_json_path = "res://assets/dialogs/ReceptionDesk.json"
 dialog_id = "ReceptionDesk"
 prompt_text = "[E] Recepcja"
-appear_when_task_completed = "d1_regulamin"
 appear_node = NodePath("../../KartkaRegulamin")
+appear_when_task_completed = "d1_regulamin"
 
 [node name="ReceptionKasjusz" parent="Interactables" unique_id=900400111 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -7)
@@ -366,6 +375,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 2.311846, -31.229
 [node name="OmniLight3D5" type="OmniLight3D" parent="." unique_id=1595494409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, -0.44935894, -31.22937)
 
-[node name="KartkaRegulamin" parent="." unique_id=900400130 instance=ExtResource("15_kartka")]
-transform = Transform3D(-3.496911e-08, 0, 0.8, 0, 0.8, 0, -0.8, 0, -3.496911e-08, -18.55, 1.35, -31.33)
+[node name="KartkaRegulamin" parent="." unique_id=517767745 instance=ExtResource("15_kartka")]
+transform = Transform3D(-1.3113417e-08, 0.3, -1.3113417e-08, 0, -1.3113417e-08, -0.3, -0.3, -1.3113417e-08, 5.7320567e-16, -18.84109, 1.4165848, -31.33)
 visible = false

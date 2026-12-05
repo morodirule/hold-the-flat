@@ -1,0 +1,93 @@
+{
+	"id": "DialogKarolinaMarek118_insulin",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 118?",
+			"choices": [
+				{"text": "Tak", "next": "linia"},
+				{"text": "Nie"}
+			]
+		},
+		"linia": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Nazywam się Adam, mieszkam naprzeciwko. Sporządzam ewidencję mieszkańców przed planowaną ewakuacją.",
+			"emit": "DoorOpen",
+			"next": "linia_3"
+		},
+		"linia_3": {
+			"speaker": "Kobieta",
+			"text": "Dzień Dobry. Oczywiście, nazywam się Karolina Trąbkowicz. A to mój synek Marek.",
+			"choices": [
+				{"text": "Ile Marek ma lat?", "next": "linia_2"},
+				{"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?", "next": "linia_5"}
+			]
+		},
+		"linia_2": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"choices": [
+				{"text": "Czy ktoś z państwa wymaga specjalnej opieki medycznej?", "next": "linia_8"}
+			]
+		},
+		"linia_5": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_22"
+		},
+		"linia_8": {
+			"speaker": "Karolina",
+			"text": "Marek choruje na cukrzycę. Muszę podawać mu insulinę i pilnować jego poziomu cukru.",
+			"next": "linia_11"
+		},
+		"linia_11": {
+			"speaker": "Adam ",
+			"text": "Czy mają państwo wystarczający zapas?",
+			"next": "linia_12"
+		},
+		"linia_12": {
+			"speaker": "Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"next": "linia_28"
+		},
+		"linia_22": {
+			"speaker": "Adam",
+			"text": "Czy mają państwo wystarczający zapas?",
+			"next": "linia_23"
+		},
+		"linia_23": {
+			"speaker": "Karolina",
+			"text": "Jeszcze trochę, ale bardzo się martwię. Jeśli nie uda mi się zdobyć kolejnej insuliny, możemy mieć problem.",
+			"choices": [
+				{"text": "Ile Marek ma lat?", "next": "linia_24"},
+				{"text": "Potrzebują państwo jakiś produktów?", "next": "linia_26"}
+			]
+		},
+		"linia_24": {
+			"speaker": "Karolina",
+			"text": "Siedem.",
+			"next": "linia_28"
+		},
+		"linia_26": {
+			"speaker": "Karolina",
+			"text": "Wody, papieru toaletowego i czegoś słodkiego dla Marka, na wypadek spadku cukru.",
+			"next": "linia_28"
+		},
+		"linia_28": {
+			"speaker": "Adam",
+			"text": "Zapiszę to jako specjalna potrzebę.",
+			"emit": "GiveQuest",
+			"next": "spis"
+		},
+		"spis": {
+			"text": "",
+			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"next": "koniec"
+		},
+		"koniec": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

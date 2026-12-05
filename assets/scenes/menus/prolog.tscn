@@ -1,16 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://c7yi8xxw6e4cm"]
 
-[ext_resource type="Script" path="res://assets/scripts/prolog.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://chmoljbm5o527" path="res://assets/scripts/prolog.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="2_fade"]
-[ext_resource type="PackedScene" path="res://assets/ui/retro_ntsc_overlay.tscn" id="3_retro"]
-[ext_resource type="FontFile" path="res://assets/fonts/Video.otf" id="4_font"]
+[ext_resource type="PackedScene" uid="uid://blxh84sx2t0uw" path="res://assets/ui/retro_ntsc_overlay.tscn" id="3_retro"]
+[ext_resource type="FontFile" uid="uid://dy4tv4ymiaaif" path="res://assets/fonts/Video.otf" id="4_font"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font = ExtResource("4_font")
 font_size = 26
 font_color = Color(1, 1, 1, 0.8)
 
-[node name="Prolog" type="Control"]
+[node name="Prolog" type="Control" unique_id=2124615044]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,8 +18,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+paragraphs = PackedStringArray("ARCHIWUM PAŃSTWOWE // MATERIAŁ INFORMACYJNY \\nGRUDZIEŃ 2026", "KOMUNIKAT O ZAGROŻENIU EPIDEMIOLOGICZNYM ", "Na terenie kraju odnotowano gwałtowny wzrost zachorowań na niezidentyfikowaną chorobę zakaźną atakującą układ oddechowy.\\n", "Pomimo prowadzonych badań pochodzenie patogenu pozostaje nieznane. Dotychczas nie opracowano skutecznej metody leczenia.", "OBJAWY ZAKAŻENIA", "Wczesne stadium:\\nSilny świszczący kaszel\\nWysoka temperatura ciała\\nZimne poty i dreszcze\\nKrwista wydzielina z nosa\\n Uczucie ciężkości w klatce piersiowej\\nTrudności z oddychaniem\\n", "Zaawansowane stadium:\\nWydzielanie mlecznej substancji z jamy ustnej\\nZaburzenia percepcji i halucynacje\\nCiemne krosty na podniebieniu\\n", "Drogi zakażenia\\n\\nDroga kropelkowa\\nKontakt z wydzielinami osoby chorej\\nBezpośredni kontakt fizyczny z zakażonym\\n", "Placówki medyczne osiągneły granice. W wielu regionach wprowadzono ograniczenia przemieszczania się. Służby ratunkowe są bezsilne. Wiele mieszkańców jest spisanych na samych siebie. ", "PAMIĘTAJ!\\nNIE WYCHODŹ  Z DOMU BEZ WAŻNEJ POTRZEBY ORAZ NIE NAWIĄZUJ BEZPOŚREDNIEGO KONTAKTU Z OSOBAMI WYKAZUJĄCYMI OBJAWY \\n\\nKONIEC KOMUNIKATU")
 
-[node name="Black" type="ColorRect" parent="."]
+[node name="Black" type="ColorRect" parent="." unique_id=577491983]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,7 +29,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="TextMargin" type="MarginContainer" parent="."]
+[node name="TextMargin" type="MarginContainer" parent="." unique_id=516777427]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,23 +41,21 @@ theme_override_constants/margin_top = 140
 theme_override_constants/margin_right = 180
 theme_override_constants/margin_bottom = 140
 
-[node name="Center" type="CenterContainer" parent="TextMargin"]
+[node name="Center" type="CenterContainer" parent="TextMargin" unique_id=1841396926]
 layout_mode = 2
 
-[node name="Text" type="RichTextLabel" parent="TextMargin/Center"]
+[node name="Text" type="RichTextLabel" parent="TextMargin/Center" unique_id=1001158329]
 custom_minimum_size = Vector2(1200, 0)
 layout_mode = 2
 mouse_filter = 2
-bbcode_enabled = false
-fit_content = true
-scroll_active = false
-autowrap_mode = 2
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_fonts/normal_font = ExtResource("4_font")
 theme_override_font_sizes/normal_font_size = 38
-text = ""
+fit_content = true
+scroll_active = false
+autowrap_mode = 2
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Prompt" type="Label" parent="." unique_id=958919782]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -66,11 +65,11 @@ offset_top = -96.0
 offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 0
-horizontal_alignment = 1
-vertical_alignment = 1
 text = "[E] Dalej"
 label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="FadeIn" parent="." instance=ExtResource("2_fade")]
+[node name="FadeIn" parent="." unique_id=1282536518 instance=ExtResource("2_fade")]
 
-[node name="RetroNTSC" parent="." instance=ExtResource("3_retro")]
+[node name="RetroNTSC" parent="." unique_id=992878759 instance=ExtResource("3_retro")]

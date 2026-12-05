@@ -142,16 +142,26 @@ func end_day() -> void:
 
 
 func _apply_day_story_hooks() -> void:
-	# Dzień 2: Marek potrzebuje insuliny, jeśli nie dostał zapasu w dniu 1.
-	if day != 2:
-		return
+	if day == 2:
+		_apply_day2_hooks()
+
+
+func _apply_day2_hooks() -> void:
 	var dm := get_node_or_null("/root/DialogManager")
 	var flags: Dictionary = dm.get("flags") if dm != null else {}
+	var tm := get_node_or_null("/root/TaskManager")
+
+	# Dzień 2: pierwszy task po przebudzeniu — sprawdź lodówkę (pusta).
+	if tm != null and tm.has_method("is_granted") and tm.has_method("grant_task"):
+		if not bool(tm.call("is_granted", "d2_lodowka")):
+			tm.call("grant_task", "d2_lodowka")
+
+	# Dzień 2: Marek potrzebuje insuliny, jeśli nie dostał zapasu w dniu 1.
 	if bool(flags.get("marek_insulin_delivered", false)):
 		return
-	if not bool(flags.get("task_completed_d1_karolina", false)):
+	var karolina_done := bool(flags.get("task_completed_d1_karolina", false)) or bool(flags.get("task_completed_d1_karolina_insulina", false))
+	if not karolina_done:
 		return
-	var tm := get_node_or_null("/root/TaskManager")
 	if tm != null and tm.has_method("is_granted") and tm.has_method("grant_task"):
 		if not bool(tm.call("is_granted", "d2_marek_insulina")):
 			tm.call("grant_task", "d2_marek_insulina")
@@ -308,9 +318,25 @@ func _on_task_completed(task_id: String) -> void:
 	if tm != null and tm.has_method("get_task_hours"):
 		hours = float(tm.call("get_task_hours", task_id))
 	advance_hours(hours)
+	_apply_task_completion_reward(task_id)
 
 
-## Nieudane zadanie: kary zależne od priorytetu; krytyczne zabija przypisanego NPC.
+## P1: brak terminu, ale ukończenie daje mały bonus (więcej zaufania, mniej paniki).
+func _apply_task_completion_reward(task_id: String) -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null or not tm.has_method("get_task_definition"):
+		return
+	var definition: Dictionary = tm.call("get_task_definition", task_id)
+	var priority := int(definition.get("priority", 2))
+	if priority == 1:
+		change_trust(5.0)
+		change_panic(-5.0)
+
+
+## Nieudane zadanie: konsekwencje oparte na priorytecie.
+## P3 (krytyczne): śmierć przypisanego NPC + duże kary (panic/trust/infection).
+## P2: duże kary statów, bez śmierci.
+## P1: bez terminu (nie powinno odpadać przez sweep).
 func _on_task_failed(task_id: String) -> void:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null:
@@ -318,14 +344,23 @@ func _on_task_failed(task_id: String) -> void:
 	var definition: Dictionary = tm.call("get_task_definition", task_id)
 	var priority := int(definition.get("priority", 2))
 	match priority:
-		2:
-			change_trust(-10.0)
-			change_panic(10.0)
 		3:
-			change_trust(-5.0)
-			change_panic(5.0)
-	if bool(definition.get("critical", false)) and str(definition.get("npc", "")) != "":
-		kill_resident(str(definition.get("npc", "")))
+			# Krytyczne: śmierć NPC (przestaje odpowiadać na pukanie) + duże kary.
+			var npc_id := str(definition.get("npc", ""))
+			if npc_id != "":
+				kill_resident(npc_id) # kill_resident: panic+20, trust-15, infection+40, bad_ending
+			else:
+				change_trust(-20.0)
+				change_panic(25.0)
+				change_infection_risk(25.0)
+		2:
+			# Poważne kary, ale bez śmierci.
+			change_trust(-15.0)
+			change_panic(15.0)
+			change_infection_risk(10.0)
+		_:
+			# P1 nie ma terminu — awaryjnie bez dużych kar.
+			pass
 
 
 func _set_flag(flag_name: String, value: Variant) -> void:

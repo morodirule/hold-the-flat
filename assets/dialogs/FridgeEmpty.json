@@ -3,15 +3,55 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "task_granted_d2_lodowka",
+			"next_true": "d2_check",
+			"next_false": "d1_check"
+		},
+		"d1_check": {
+			"type": "if",
+			"condition": "task_completed_d1_zapasy",
+			"next_true": "already_checked",
+			"next_false": "d1_empty"
+		},
+		"d1_empty": {
 			"speaker": "",
 			"text": "No pięknie, wygląda na to, że nic tutaj nie zostało. Trzeba uzupełnić zapasy.",
 			"emit": "TaskObjective:d1_zapasy:lodowka:1",
-			"next": "koniec"
+			"next": "d1_done"
 		},
-		"koniec": {
+		"d1_done": {
 			"speaker": "",
 			"text": "Sklep albo apteka — muszę iść po jedzenie i wodę. Najpierw regulamin i obchód.",
 			"emit": "CompleteTask:d1_zapasy",
+			"end": true
+		},
+		"d2_check": {
+			"type": "if",
+			"condition": "task_completed_d2_lodowka",
+			"next_true": "d2_already",
+			"next_false": "d2_empty"
+		},
+		"d2_empty": {
+			"speaker": "",
+			"text": "No pięknie, wygląda na to, że nic tutaj nie zostało. Trzeba uzupełnić zapasy.",
+			"emit": "TaskObjective:d2_lodowka:lodowka:1",
+			"next": "d2_done"
+		},
+		"d2_done": {
+			"speaker": "",
+			"text": "Lodówka jest pusta. Muszę zdobyć zapasy.",
+			"emit": "CompleteTask:d2_lodowka",
+			"end": true
+		},
+		"d2_already": {
+			"speaker": "",
+			"text": "Lodówka jest pusta. Muszę zdobyć zapasy.",
+			"end": true
+		},
+		"already_checked": {
+			"speaker": "",
+			"text": "Lodówka jest pusta. Muszę zdobyć zapasy.",
 			"end": true
 		}
 	}

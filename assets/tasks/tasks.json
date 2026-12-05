@@ -296,7 +296,7 @@
 			"dialog_id": "starababaantonina114",
 			"title": "Pomoc Antoninie (114)",
 			"description": "Przynieś jedzenie dla Antoniny",
-			"priority": 1,
+			"priority": 2,
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
@@ -343,7 +343,7 @@
 			"dialog_id": "DialogKarolinaMarek118",
 			"title": "Pomoc Karolinie i Markowi (118)",
 			"description": "Przynieś wodę, papier i coś słodkiego dla Marka",
-			"priority": 1,
+			"priority": 2,
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
@@ -438,7 +438,7 @@
 		},
 		{
 			"id": "d2_marek_insulina",
-			"dialog_id": "DialogKarolinaMarek118_insulin",
+			"dialog_id": "DialogKarolinaMarek118_insulin_d2",
 			"title": "Insulina dla Marka (118)",
 			"description": "Przynieś insulinę dla Marka, inaczej jego stan się pogorszy.",
 			"priority": 3,
@@ -453,6 +453,87 @@
 					"text": "Insulina dla Marka",
 					"type": "item",
 					"target": "insulin",
+					"amount": 1
+				}
+			]
+		},
+		{
+			"id": "d1_antonina_leki",
+			"dialog_id": "starababaantonina114_meds",
+			"title": "Leki dla Antoniny (114)",
+			"description": "Przynieś leki na serce dla Antoniny",
+			"priority": 3,
+			"day": 1,
+			"critical": true,
+			"hours": 1.5,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "heart_meds",
+					"text": "Leki na serce dla Antoniny",
+					"type": "item",
+					"target": "heart_meds",
+					"amount": 1
+				}
+			],
+			"npc": "antonina"
+		},
+		{
+			"id": "d1_julia_pads",
+			"dialog_id": "DialogJulia115_pads",
+			"title": "Podpaski dla Julii (115)",
+			"description": "Przynieś podpaski dla Julii",
+			"priority": 1,
+			"day": 1,
+			"hours": 1.0,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "pads",
+					"text": "Podpaski dla Julii",
+					"type": "item",
+					"target": "pads",
+					"amount": 1
+				}
+			],
+			"npc": "julia"
+		},
+		{
+			"id": "d1_karolina_insulina",
+			"dialog_id": "DialogKarolinaMarek118_insulin",
+			"title": "Insulina dla Marka (118)",
+			"description": "Zdobądź insulinę dla Marka",
+			"priority": 3,
+			"day": 1,
+			"critical": true,
+			"hours": 1.5,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "insulin",
+					"text": "Insulina dla Marka",
+					"type": "item",
+					"target": "insulin",
+					"amount": 1
+				}
+			],
+			"npc": "marek"
+		},
+		{
+			"id": "d2_lodowka",
+			"dialog_id": "FridgeEmptyDay2",
+			"title": "Pusta lodówka",
+			"description": "Sprawdź lodówkę po przebudzeniu — nic nie zostało",
+			"priority": 2,
+			"day": 2,
+			"hours": 0.5,
+			"stars_max": 1,
+			"objectives": [
+				{
+					"id": "lodowka",
+					"text": "Zajrzyj do lodówki",
+					"type": "interact",
+					"target": "fridge",
 					"amount": 1
 				}
 			]
