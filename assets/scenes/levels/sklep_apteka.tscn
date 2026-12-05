@@ -1,10 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://do8fd8da41ckw"]
 
-[ext_resource type="Script" path="res://assets/scripts/shop_interior.gd" id="1_shop"]
+[ext_resource type="Script" uid="uid://leeynm1pxyyr" path="res://assets/scripts/shop_interior.gd" id="1_shop"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="2_fade"]
 [ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="3_pause"]
 
-[node name="SklepApteka" type="Control"]
+[node name="SklepApteka" type="Control" unique_id=535084015]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -13,6 +14,7 @@ grow_vertical = 2
 script = ExtResource("1_shop")
 shop_id = "apteka"
 
-[node name="FadeIn" parent="." instance=ExtResource("2_fade")]
+[node name="FadeIn" parent="." unique_id=650705429 instance=ExtResource("2_fade")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+[node name="PauseMenu" parent="." unique_id=785700260 instance=ExtResource("3_pause")]
+layout_mode = 1

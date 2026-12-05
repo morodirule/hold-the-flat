@@ -17,6 +17,11 @@ Scenes are grouped under `res://assets/scenes/`: `levels/` (playable `mieszkanie
   ```bash
   godot --headless -s res://addons/dialog_editor/_selftest.gd
   ```
+- **Rebake phone viewmodel frames (after adding/removing PNGs):**
+  ```bash
+  godot --headless -s res://tools/bake_phone_frames.gd
+  ```
+  Writes `res://assets/animations/phone/phone_frames.tres`. Runtime folder scanning cannot see `.png` files inside an exported PCK (only `*.png.import`), so `PlayerUi` loads this baked `SpriteFrames` first and only falls back to the directory scan in the editor.
 - **Check project load & GDScript parse errors (headless):**
   ```bash
   godot --headless --quit

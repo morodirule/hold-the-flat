@@ -1,0 +1,235 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0001.png" id="1_ydtfi"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0002.png" id="2_3cf3g"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0003.png" id="3_sg0h7"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0004.png" id="4_mpopc"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0005.png" id="5_4n7mk"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0006.png" id="6_0bqf1"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0007.png" id="7_b3mwa"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0008.png" id="8_0i57p"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0009.png" id="9_xep48"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0010.png" id="10_r4gkb"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0011.png" id="11_vs6uu"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0012.png" id="12_7y7bi"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0013.png" id="13_boxm1"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0014.png" id="14_afnjl"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0015.png" id="15_af6wb"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0016.png" id="16_532kb"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0017.png" id="17_nyrfb"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0018.png" id="18_0e7cj"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0019.png" id="19_w5im2"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0020.png" id="20_qd4fa"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0021.png" id="21_bjjaq"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0022.png" id="22_agk4t"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0023.png" id="23_ucq1o"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0024.png" id="24_k8iw1"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0025.png" id="25_1efdl"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0026.png" id="26_ocyuk"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0027.png" id="27_1lrms"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0028.png" id="28_iguju"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0029.png" id="29_tcru6"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0030.png" id="30_fjv3i"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0031.png" id="31_41q4y"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0032.png" id="32_fbooa"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0033.png" id="33_j5c6s"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0034.png" id="34_72yjy"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0035.png" id="35_usj0m"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0036.png" id="36_4culu"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0037.png" id="37_jmkeu"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0038.png" id="38_6ibcn"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0039.png" id="39_rthcp"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0040.png" id="40_sootn"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0041.png" id="41_itfth"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0042.png" id="42_wovpi"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames/wyciaganie_telefonu0043.png" id="43_vxs1l"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0043.png" id="44_c4sra"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0044.png" id="45_3mi1c"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0045.png" id="46_bq7ip"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0046.png" id="47_eeg6y"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0047.png" id="48_3cbgg"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0048.png" id="49_6m6k5"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0049.png" id="50_nfoua"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0050.png" id="51_20tcu"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0051.png" id="52_yss1r"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0052.png" id="53_2f8jc"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0053.png" id="54_ldgbt"]
+[ext_resource type="Texture2D" path="res://assets/animations/phone/frames.01/wyciaganie_telefonu0054.png" id="55_a7k2s"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ydtfi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3cf3g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_sg0h7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_mpopc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_4n7mk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_0bqf1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_b3mwa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_0i57p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_xep48")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_r4gkb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_vs6uu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_7y7bi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_boxm1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_afnjl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_af6wb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_532kb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_nyrfb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_0e7cj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_w5im2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_qd4fa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_bjjaq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_agk4t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_ucq1o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_k8iw1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_1efdl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_ocyuk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_1lrms")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_iguju")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_tcru6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_fjv3i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_41q4y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_fbooa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_j5c6s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_72yjy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_usj0m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_4culu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_jmkeu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_6ibcn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_rthcp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_sootn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_itfth")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_wovpi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_vxs1l")
+}],
+"loop": 0,
+"name": &"phone_out",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("44_c4sra")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_3mi1c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_bq7ip")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_eeg6y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_3cbgg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_6m6k5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_nfoua")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_20tcu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_yss1r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_2f8jc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_ldgbt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_a7k2s")
+}],
+"loop": 0,
+"name": &"phone_switch",
+"speed": 24.0
+}]

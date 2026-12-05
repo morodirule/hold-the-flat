@@ -27,6 +27,10 @@ extends Control
 
 const FRAMES_DIR := "res://assets/animations/phone/frames"
 const FRAMES_SWITCH_DIR := "res://assets/animations/phone/frames.01"
+## Baked SpriteFrames (tools/bake_phone_frames.gd). Export builds only carry
+## `*.png.import` for the source PNGs, so the runtime folder scan below sees
+## nothing there; this resource is the export-safe source of truth.
+const FRAMES_RESOURCE := "res://assets/animations/phone/phone_frames.tres"
 const ANIM_OUT := "phone_out"
 const ANIM_SWITCH := "phone_switch"
 const BASE_W := 1280.0
@@ -84,8 +88,8 @@ func _ready() -> void:
 		anim.hide()
 	if video != null:
 		video.hide()
-	_use_frames = anim != null and _build_frames_animation(FRAMES_DIR, ANIM_OUT)
-	_has_switch = _use_frames and _build_frames_animation(FRAMES_SWITCH_DIR, ANIM_SWITCH)
+	_use_frames = anim != null and _prepare_frames()
+	_has_switch = _use_frames and _has_frames(ANIM_SWITCH)
 	if _use_frames:
 		anim.animation_finished.connect(_on_anim_finished)
 	elif video != null:
@@ -300,20 +304,45 @@ func _set_player_phone_mode(open: bool) -> void:
 			player.set("phone_open", open)
 
 
+## Loads the baked resource first and tops up any missing animation from disk
+## (editor runs, or frames added after the last bake). Returns true when the
+## pull-out animation is usable.
+func _prepare_frames() -> bool:
+	_load_baked_frames()
+	if not _has_frames(ANIM_OUT):
+		_build_frames_animation(FRAMES_DIR, ANIM_OUT)
+	if not _has_frames(ANIM_SWITCH):
+		_build_frames_animation(FRAMES_SWITCH_DIR, ANIM_SWITCH)
+	return _has_frames(ANIM_OUT)
+
+
+func _has_frames(anim_name: String) -> bool:
+	return anim != null and anim.sprite_frames != null \
+		and anim.sprite_frames.has_animation(anim_name) \
+		and anim.sprite_frames.get_frame_count(anim_name) > 0
+
+
+func _load_baked_frames() -> void:
+	if anim == null or anim.sprite_frames != null:
+		return
+	if not ResourceLoader.exists(FRAMES_RESOURCE):
+		return
+	var frames := load(FRAMES_RESOURCE) as SpriteFrames
+	if frames == null:
+		push_warning("PlayerUi: nie mogę wczytać %s." % FRAMES_RESOURCE)
+		return
+	anim.sprite_frames = frames
+
+
 ## Loads all PNGs from a folder into a non-looping SpriteFrames animation.
 ## Creates the SpriteFrames resource on first call, appends on the second.
 ## Returns true when at least one frame was loaded.
 func _build_frames_animation(folder: String, anim_name: String) -> bool:
 	if anim == null or not DirAccess.dir_exists_absolute(folder):
 		return false
-	var files: PackedStringArray = DirAccess.get_files_at(folder)
-	var pngs: Array[String] = []
-	for f in files:
-		if f.to_lower().ends_with(".png"):
-			pngs.append(f)
+	var pngs := _frame_files(folder)
 	if pngs.is_empty():
 		return false
-	pngs.sort()
 	if anim.sprite_frames == null:
 		var frames := SpriteFrames.new()
 		frames.remove_animation("default")
@@ -329,6 +358,25 @@ func _build_frames_animation(folder: String, anim_name: String) -> bool:
 			continue
 		anim.sprite_frames.add_frame(anim_name, tex)
 	return anim.sprite_frames.get_frame_count(anim_name) > 0
+
+
+## PNG names in `folder`, tolerant of editor runs (real `.png` files) and
+## exported data (the PCK only lists `*.png.import` entries).
+func _frame_files(folder: String) -> PackedStringArray:
+	var out: Array[String] = []
+	var seen := {}
+	for file_name in DirAccess.get_files_at(folder):
+		var clean := file_name
+		if clean.to_lower().ends_with(".import"):
+			clean = clean.substr(0, clean.length() - 7)
+		if not clean.to_lower().ends_with(".png"):
+			continue
+		if seen.has(clean):
+			continue
+		seen[clean] = true
+		out.append(clean)
+	out.sort()
+	return PackedStringArray(out)
 
 
 ## Fullscreen aspect-fill for the overlay: covers the screen, keeps 16:9.

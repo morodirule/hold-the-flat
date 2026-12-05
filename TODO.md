@@ -75,9 +75,13 @@ godot --headless --quit
 - [ ] **B8** Kasjusz flat: unify to 116.
 
 ## Housekeeping (blocks quests)
-
 - [x] Fix dialog `id` == filename stem: `stara_baba_antonina_114.json`, `Kasjusz_konfrontacja_na_recepcji.json`, `DialogKarolinaMarek118.json` (renamed `Dalog…` → `Dialog…`, `Dialod116Kasjusz` → `Dialog116Kasjusz`, `intro_morning` id lowercased; `_before/_active/_completed` stage files intentionally share base id per `dialog_trigger.gd`)
 - [x] Unify item ids: shops give `jedzenie/leki/baterie`, quests want `food/heart_meds/hearing_batteries` (plus `insulin/sugar_food/toilet_paper/pads/water/fuel/mask/crowbar/radio` unplaced) — see `assets/items/items.json` vs `assets/scripts/shop_interior.gd` → canonical EN ids (`food`, `heart_meds`, `hearing_batteries`), removed `jedzenie/leki/baterie` dupes from catalog, shops + 5 dialogs now use EN ids; all 13 catalog items placed (crowbar in piwnica, not `stonka_dialog`)
 - [x] `sklep_galeria.tscn` extra kept and wired: `ShopManager.SHOPS` + `shop_interior.SHOP_DATA` + `dwor_map.gd` + `dwor.tscn` (GaleriaBtn/GaleriaLabel)
 - [x] Interactable system: `assets/scripts/interactable.gd` + `prefabs/interactable.tscn` (tap/hold E, prompt, dialog, grant/complete/objective, flags, items, requires_task/flag comma-separated, `target_scene` via fade); Day 1 uses it for fridge/paper/bed, piwnica, reception, scene routing
 - [x] New Day 1 dialogs: `FridgeEmpty`, `PaperRegulamin`, `ReceptionBoard`, `ReceptionReport`, `PiwnicaGenerator`, `Mateusz113`, `ExpeditionIntro`, `EveningSleep`, `DialogJulia115_active/_completed`, `DialogKarolinaMarek118_active/_completed` (pre-exit thought merged into `DoorToStairs`, old `PreExitThought.json` removed)
+
+## Credits (started)
+- [x] Scaffold: `assets/scripts/credits_data.gd` (treść do edycji) + `assets/scripts/credits_builder.gd` (overlay w stylu Settings) + przycisk NAPISY w `main_menu.gd` (ESC zamyka, focus na WRÓĆ)
+- [ ] Uzupełnić prawdziwe nazwiska/role w `credits_data.gd` (obecnie TODO)
+- [ ] Opcjonalnie: ten sam overlay w `pause_menu.gd`; dedykowana grafika przycisku jak `graj/ustawienia/wyjscie.png`; przewijane napisy końcowe po ewakuacji (Dzień 3)

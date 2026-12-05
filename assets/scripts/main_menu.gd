@@ -16,6 +16,11 @@ extends Control
 @onready var _settings_overlay: Control = $MenuLayer/SettingsOverlay
 @onready var _fullscreen_check: CheckButton = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/FullscreenCheck
 @onready var _back_button: Button = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/BackButton
+@onready var _menu_layer: CanvasLayer = $MenuLayer
+
+var _credits_overlay: Control
+var _credits_button: Button
+var _credits_back: Button
 
 
 var _base_scales: Dictionary = {}
@@ -42,16 +47,22 @@ func _ready() -> void:
 	_sync_settings_ui()
 	_build_accessibility_rows()
 	_add_continue_button()
+	_ensure_credits()
 
 	_settings_overlay.visible = false
 	_graj_button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _settings_overlay.visible:
-		_settings_overlay.visible = false
-		_ustawienia_button.grab_focus()
-		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_cancel"):
+		if _credits_overlay != null and _credits_overlay.visible:
+			_close_credits()
+			get_viewport().set_input_as_handled()
+			return
+		if _settings_overlay.visible:
+			_settings_overlay.visible = false
+			_ustawienia_button.grab_focus()
+			get_viewport().set_input_as_handled()
 
 
 func _on_graj_pressed() -> void:
@@ -66,8 +77,87 @@ func _on_graj_pressed() -> void:
 
 
 func _on_ustawienia_pressed() -> void:
+	if _credits_overlay != null:
+		_credits_overlay.visible = false
 	_settings_overlay.visible = true
 	_back_button.grab_focus()
+
+
+func _ensure_credits() -> void:
+	# Overlay w stylu SettingsOverlay, budowany w kodzie (CreditsBuilder),
+	# żeby nie dublować ciężkiej struktury w .tscn.
+	const Builder := preload("res://assets/scripts/credits_builder.gd")
+	if _credits_overlay == null or not is_instance_valid(_credits_overlay):
+		_credits_overlay = Builder.make_overlay()
+		_menu_layer.add_child(_credits_overlay)
+		_credits_back = _credits_overlay.get_meta("back_button") as Button
+		_credits_back.pressed.connect(_close_credits)
+	_add_credits_button()
+
+
+func _add_credits_button() -> void:
+	if _credits_button != null and is_instance_valid(_credits_button):
+		return
+	var btn := Button.new()
+	btn.name = "NapisyButton"
+	btn.text = "NAPISY"
+	btn.tooltip_text = "Napisy — autorzy i podziękowania"
+	btn.add_theme_font_size_override("font_size", 22)
+	btn.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	btn.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
+	btn.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
+	btn.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
+	_apply_credits_button_style(btn)
+	# Pod przyciskiem Wyjście, w tej samej kolumnie co Graj/Ustawienia/Wyjście.
+	btn.anchor_left = 0.05416667
+	btn.anchor_top = 0.88
+	btn.anchor_right = 0.30
+	btn.anchor_bottom = 0.96
+	btn.offset_left = 0.0
+	btn.offset_top = 0.0
+	btn.offset_right = 0.0
+	btn.offset_bottom = 0.0
+	btn.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	btn.grow_vertical = Control.GROW_DIRECTION_BOTH
+	btn.pressed.connect(_on_credits_pressed)
+	var bg := _graj_button.get_parent()
+	if bg != null:
+		bg.add_child(btn)
+	_credits_button = btn
+
+
+func _apply_credits_button_style(btn: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.76, 0.71, 0.65, 1.0)
+	normal.border_color = Color(0.16, 0.13, 0.1, 1.0)
+	normal.set_border_width_all(2)
+	normal.content_margin_left = 28.0
+	normal.content_margin_top = 8.0
+	normal.content_margin_right = 28.0
+	normal.content_margin_bottom = 8.0
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.9, 0.85, 0.79, 1.0)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.6, 0.55, 0.49, 1.0)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_stylebox_override("pressed", pressed)
+	btn.add_theme_stylebox_override("focus", hover)
+
+
+func _on_credits_pressed() -> void:
+	_settings_overlay.visible = false
+	if _credits_overlay != null:
+		_credits_overlay.visible = true
+		if _credits_back != null and is_instance_valid(_credits_back):
+			_credits_back.grab_focus()
+
+
+func _close_credits() -> void:
+	if _credits_overlay != null:
+		_credits_overlay.visible = false
+	if _credits_button != null and is_instance_valid(_credits_button):
+		_credits_button.grab_focus()
 
 
 func _on_wyjscie_pressed() -> void:
