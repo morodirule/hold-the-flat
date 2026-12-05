@@ -96,7 +96,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.
 DialougeID = "starababaantonina114"
 
 [node name="DialogTrigger2" parent="Interactables/NeighbourDoor_Antonina" unique_id=169956478 instance=ExtResource("3_17i3m")]
-transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.62781906, 0.7847276, -0.37573433)
+transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.41479874, 0.7847276, -0.09155275)
 dialog_json_path = "res://assets/dialogs/starababaantonina114_before.json"
 dialog_id = "starababaantonina114"
 requires_task_completed = "d1_regulamin"
@@ -129,7 +129,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.
 DialougeID = "Mateusz113"
 
 [node name="DialogTrigger_Mateusz" parent="Interactables/Door_Mateusz113" unique_id=900400106 instance=ExtResource("3_17i3m")]
-transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, -0.099479675, 0.7847276, -0.3432026)
+transform = Transform3D(-3.4969112e-08, 0, -0.8, 0, 0.8, 0, 0.8, 0, -3.4969112e-08, 0.24147032, 0.7847276, 0.031349212)
 dialog_json_path = "res://assets/dialogs/Mateusz113.json"
 dialog_id = "Mateusz113"
 requires_task_completed = "d1_regulamin"
@@ -167,7 +167,7 @@ prompt_text = "[E] Wróć do mieszkania"
 target_scene = "res://assets/scenes/levels/mieszkanie.tscn"
 target_spawn = "klatka"
 
-[node name="RoofDoor" type="Area3D" parent="Interactables" unique_id=900400121]
+[node name="RoofDoor-dowymiany-namodel" type="Area3D" parent="Interactables" unique_id=900400121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.12, 6.9, -31.8)
 script = ExtResource("14_roofdoor")
 prompt_text = "[E] Wejdź po drabinie na dach"
@@ -175,42 +175,42 @@ locked_prompt = "Dach jest zamknięty do czasu ewakuacji."
 target_scene = "res://assets/scenes/levels/dach.tscn"
 target_spawn = "klatka"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/RoofDoor" unique_id=900400122]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400122]
 shape = SubResource("BoxShape3D_roofdoor")
 
-[node name="LadderRailA" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400123]
+[node name="LadderRailA" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.36)
 mesh = SubResource("BoxMesh_ladder_rail")
 
-[node name="LadderRailB" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400124]
+[node name="LadderRailB" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.36)
 mesh = SubResource("BoxMesh_ladder_rail")
 
-[node name="LadderRung1" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400125]
+[node name="LadderRung1" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
-[node name="LadderRung2" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400126]
+[node name="LadderRung2" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
-[node name="LadderRung3" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400127]
+[node name="LadderRung3" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
-[node name="LadderRung4" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400128]
+[node name="LadderRung4" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
-[node name="LadderRung5" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400129]
+[node name="LadderRung5" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
-[node name="LadderRung6" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400130]
+[node name="LadderRung6" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
-[node name="RoofSign" type="Label3D" parent="Interactables/RoofDoor" unique_id=900400131]
+[node name="RoofSign" type="Label3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400131]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.12, 2.05, 0)
 pixel_size = 0.004
 modulate = Color(0.85, 0.82, 0.7, 1)
@@ -229,7 +229,7 @@ DialogID = "DoorToDwor"
 target_scene = "res://assets/scenes/levels/dwor.tscn"
 
 [node name="ExitDworTrigger" parent="ExitDworDoor" unique_id=900400120 instance=ExtResource("3_17i3m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20636001, 0.858918, 0.223862)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5398625, 0.858918, -0.17222147)
 dialog_json_path = "res://assets/dialogs/DoorToDwor.json"
 dialog_id = "DoorToDwor"
 prompt_text = "[E] Wyjdź na dwór (ekspedycja)"
