@@ -1,0 +1,57 @@
+{
+	"id": "DoorToDwor",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d1_regulamin",
+			"next_true": "check_spis",
+			"next_false": "locked_regulamin"
+		},
+		"check_spis": {
+			"type": "if",
+			"condition": "task_completed_d1_spis",
+			"next_true": "check_basement",
+			"next_false": "locked_spis"
+		},
+		"check_basement": {
+			"type": "if",
+			"condition": "task_completed_d1_agregat",
+			"next_true": "ready",
+			"next_false": "locked_basement"
+		},
+		"locked_regulamin": {
+			"speaker": "Adam (myśli)",
+			"text": "Za wcześnie na wyprawę. Najpierw muszę spisać i wywiesić regulamin na recepcji.",
+			"end": true
+		},
+		"locked_spis": {
+			"speaker": "Adam (myśli)",
+			"text": "Jeszcze nie. Muszę skończyć spis mieszkańców i zgłosić go na recepcji.",
+			"end": true
+		},
+		"locked_basement": {
+			"speaker": "Adam (myśli)",
+			"text": "Zanim wyjdę, muszę zejść do piwnicy i sprawdzić agregat. Bez tego nie wiem, czego naprawdę brakuje.",
+			"end": true
+		},
+		"ready": {
+			"text": "Wyjść na dwór na ekspedycję? Możesz odwiedzić tylko jeden sklep.",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia",
+					"emit": "ExitToDwor"
+				},
+				{
+					"text": "Nie",
+					"next": "linia"
+				}
+			]
+		},
+		"linia": {
+			"text": "",
+			"end": true
+		}
+	}
+}

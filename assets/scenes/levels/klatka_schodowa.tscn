@@ -117,14 +117,6 @@ dialog_json_path = "res://assets/dialogs/Kasjusz_konfrontacja_na_recepcji.json"
 dialog_id = "Kasjusz_konfrontacja_na_recepcji"
 prompt_text = "[E] Porozmawiaj (recepcja)"
 
-[node name="ExitDwor" parent="Interactables" unique_id=900400113 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.001926, 0.7709359, -34.070843)
-dialog_json_path = "res://assets/dialogs/PreExitThought.json"
-prompt_text = "[E] Wyjdź na dwór (ekspedycja)"
-locked_prompt = "Najpierw ukończ spis, regulamin i piwnicę."
-requires_task = "d1_spis,d1_regulamin"
-target_scene = "res://assets/scenes/levels/dwor.tscn"
-
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
 dialog_json_path = "res://assets/dialogs/DoorToHome.json"
@@ -134,6 +126,18 @@ target_spawn = "klatka"
 
 [node name="drzwi" parent="Interactables" unique_id=1789091589 instance=ExtResource("4_mohgs")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -14.780235, 5.5879655, -30.34086)
+
+[node name="ExitDworDoor" parent="." unique_id=900400119 instance=ExtResource("4_mohgs")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -17.475271, -0.49116245, -33.49539)
+SignalName = "ExitToDwor"
+DialogID = "DoorToDwor"
+target_scene = "res://assets/scenes/levels/dwor.tscn"
+
+[node name="ExitDworTrigger" parent="ExitDworDoor" unique_id=900400120 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20636001, 0.858918, 0.223862)
+dialog_json_path = "res://assets/dialogs/DoorToDwor.json"
+dialog_id = "DoorToDwor"
+prompt_text = "[E] Wyjdź na dwór (ekspedycja)"
 
 [node name="UI" type="Node" parent="." unique_id=1396088815]
 
