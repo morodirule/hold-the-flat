@@ -401,19 +401,18 @@
 		{
 			"id": "d1_kasjusz",
 			"dialog_id": "Kasjusz_konfrontacja_na_recepcji",
-			"title": "Spis: Kasjusz (116)",
-			"description": "Uzupełnij spis o Kasjusza z recepcji",
+			"title": "Woda dla Kasjusza (116)",
+			"description": "Po ekspedycji zanieś wodę do mieszkania 116",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
 				{
 					"id": "woda",
-					"text": "Woda dla Kasjusza (opcjonalnie)",
+					"text": "Zanieś wodę Kasjuszowi (116)",
 					"type": "item",
 					"target": "water",
-					"amount": 1,
-					"optional": true
+					"amount": 1
 				}
 			],
 			"npc": "kasjusz"

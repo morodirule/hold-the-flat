@@ -9,6 +9,12 @@
 			"next_false": "d1_start"
 		},
 		"d1_start": {
+			"type": "if",
+			"condition": "kasjusz_day1_talked",
+			"next_true": "d1_home_gate",
+			"next_false": "d1_knock_prompt"
+		},
+		"d1_knock_prompt": {
 			"text": "Czy chcesz zapukać do mieszkania 116?",
 			"choices": [
 				{
@@ -66,6 +72,131 @@
 		},
 		"linia_7": {
 			"text": "",
+			"end": true
+		},
+		"d1_home_gate": {
+			"type": "if",
+			"condition": "task_completed_d1_kasjusz",
+			"next_true": "d1_home_done",
+			"next_false": "d1_home_day"
+		},
+		"d1_home_day": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "d1_home_empty",
+			"next_false": "d1_home_expedition_gate"
+		},
+		"d1_home_empty": {
+			"speaker": "Adam",
+			"text": "Pusto. Kasjusz pewnie znowu stoi przy recepcji.",
+			"end": true
+		},
+		"d1_home_expedition_gate": {
+			"type": "if",
+			"condition": "task_completed_d1_ekspedycja",
+			"next_true": "d1_home_prompt",
+			"next_false": "d1_home_too_early"
+		},
+		"d1_home_too_early": {
+			"speaker": "Kasjusz",
+			"text": "Tak? Czego chcesz? Wróć po ekspedycji — i przynieś mi wtedy wodę.",
+			"next": "d1_home_too_early_2"
+		},
+		"d1_home_too_early_2": {
+			"speaker": "Adam",
+			"text": "Dobrze. Wrócę po ekspedycji.",
+			"end": true
+		},
+		"d1_home_prompt": {
+			"text": "Czy chcesz zapukać do mieszkania 116?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "d1_home_1"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"d1_home_1": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Wróciłem z ekspedycji i przyniosłem panu wodę.",
+			"next": "d1_home_water_gate"
+		},
+		"d1_home_water_gate": {
+			"type": "if",
+			"condition": "has_water",
+			"next_true": "d1_home_offer",
+			"next_false": "d1_home_nowater"
+		},
+		"d1_home_offer": {
+			"speaker": "Kasjusz",
+			"text": "Wreszcie. Dawaj tę wodę.",
+			"choices": [
+				{
+					"text": "Proszę, butelka wody.",
+					"next": "d1_home_take"
+				},
+				{
+					"text": "Zaraz wrócę.",
+					"next": "d1_home_later"
+				}
+			]
+		},
+		"d1_home_later": {
+			"speaker": "Adam",
+			"text": "Zaraz wrócę.",
+			"end": true
+		},
+		"d1_home_nowater": {
+			"speaker": "Adam",
+			"text": "Niestety nie mam przy sobie wody.",
+			"next": "d1_home_nowater_2"
+		},
+		"d1_home_nowater_2": {
+			"speaker": "Kasjusz",
+			"text": "To po co pukasz? Wróć, jak będziesz ją miał.",
+			"end": true
+		},
+		"d1_home_take": {
+			"text": "",
+			"emit": "TakeItem:water:1",
+			"next": "d1_home_objective"
+		},
+		"d1_home_objective": {
+			"text": "",
+			"emit": "TaskObjective:d1_kasjusz:woda:1",
+			"next": "d1_home_dostawa"
+		},
+		"d1_home_dostawa": {
+			"text": "",
+			"emit": "TaskObjective:d1_dostawa:kasjusz_extra:1",
+			"next": "d1_home_complete"
+		},
+		"d1_home_complete": {
+			"text": "",
+			"emit": "CompleteTask:d1_kasjusz",
+			"next": "d1_home_dostawa_done"
+		},
+		"d1_home_dostawa_done": {
+			"text": "",
+			"emit": "CompleteTask:d1_dostawa",
+			"next": "d1_home_thanks"
+		},
+		"d1_home_thanks": {
+			"speaker": "Kasjusz",
+			"text": "No dobrze. Możesz już iść.",
+			"next": "d1_home_bye"
+		},
+		"d1_home_bye": {
+			"speaker": "Adam",
+			"text": "Do widzenia.",
+			"end": true
+		},
+		"d1_home_done": {
+			"speaker": "Kasjusz",
+			"text": "Dostałem już wodę. Nie mamy o czym rozmawiać.",
 			"end": true
 		},
 		"d3_gate": {

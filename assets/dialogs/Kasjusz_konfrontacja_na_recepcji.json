@@ -130,54 +130,14 @@
 			"end": true
 		},
 		"day1_repeat": {
-			"type": "if",
-			"condition": "has_water",
-			"next_true": "day1_water_offer",
-			"next_false": "day1_repeat_plain"
-		},
-		"day1_repeat_plain": {
 			"speaker": "Kasjusz",
-			"text": "Potrzebuję tylko wody. Możemy już skończyć?",
+			"text": "Możemy już skończyć? Wracam do swojego mieszkania.",
 			"next": "day1_repeat_bye"
 		},
 		"day1_repeat_bye": {
 			"speaker": "Adam",
 			"text": "Dziękuję. Do widzenia.",
 			"end": true
-		},
-		"day1_water_offer": {
-			"speaker": "Kasjusz",
-			"text": "Potrzebuję tylko wody. Możemy już skończyć?",
-			"choices": [
-				{
-					"text": "Mam butelkę wody. Proszę.",
-					"next": "day1_water_take"
-				},
-				{
-					"text": "Dziękuję. Do widzenia.",
-					"next": "day1_repeat_bye"
-				}
-			]
-		},
-		"day1_water_take": {
-			"text": "",
-			"emit": "TakeItem:water:1",
-			"next": "day1_water_objective"
-		},
-		"day1_water_objective": {
-			"text": "",
-			"emit": "TaskObjective:d1_kasjusz:woda:1",
-			"next": "day1_water_done"
-		},
-		"day1_water_done": {
-			"text": "",
-			"emit": "CompleteTask:d1_kasjusz",
-			"next": "day1_water_thanks"
-		},
-		"day1_water_thanks": {
-			"speaker": "Kasjusz",
-			"text": "Dziękuję. Możemy już skończyć?",
-			"next": "day1_repeat_bye"
 		},
 		"day2_gate": {
 			"type": "if",

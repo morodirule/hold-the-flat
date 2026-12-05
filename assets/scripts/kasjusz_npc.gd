@@ -4,7 +4,9 @@ extends Node3D
 ## Widoczność zależy od dnia kampanii:
 ##   Dzień 1 — pojawia się dopiero po całym obchodzie: regulamin wisi,
 ##             gracz rozmawiał z 113/114/115/118, zapukał do 116 i zszedł
-##             do piwnicy (d1_piwnica).
+##             do piwnicy (d1_piwnica). Po rozmowie wraca do mieszkania 116
+##             (flaga kasjusz_day1_talked chowa NPC — wodę dostarcza się
+##             pod drzwi 116 po ekspedycji).
 ##   Dzień 2 — stoi przy recepcji od wejścia do sceny; rozmowa o zatrutej
 ##             wodzie startuje sama, gdy gracz podejdzie (raz).
 ##   Dzień 3+ — ukryty (Kasjusz jest w mieszkaniu 116, rozmowa przez drzwi).
@@ -98,6 +100,9 @@ func _should_show() -> bool:
 	if dm == null:
 		return false
 	var flags: Dictionary = dm.get("flags")
+	# Po rozmowie Kasjusz wraca do mieszkania — przy recepcji go nie ma.
+	if bool(flags.get("kasjusz_day1_talked", false)):
+		return false
 	for flag_name in DAY1_FLAGS:
 		if not bool(flags.get(flag_name, false)):
 			return false
