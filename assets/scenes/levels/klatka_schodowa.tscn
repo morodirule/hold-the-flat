@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://b8xy5ac0pyjyt" path="res://assets/mapa/kato.png" id="13_fvb5o"]
 [ext_resource type="Script" uid="uid://di8ctcdsoyc8x" path="res://assets/scripts/roof_door.gd" id="14_roofdoor"]
 [ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="15_kartka"]
+[ext_resource type="PackedScene" path="res://assets/scenes/prefabs/kasjusz_npc.tscn" id="16_kasjusz"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -163,11 +164,8 @@ prompt_text = "[E] Recepcja"
 appear_node = NodePath("../../KartkaRegulamin")
 appear_when_task_completed = "d1_regulamin"
 
-[node name="ReceptionKasjusz" parent="Interactables" unique_id=900400111 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -7)
-dialog_json_path = "res://assets/dialogs/Kasjusz_konfrontacja_na_recepcji.json"
-dialog_id = "Kasjusz_konfrontacja_na_recepcji"
-prompt_text = "[E] Porozmawiaj (recepcja)"
+[node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.1, 0, -29.6)
 
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)

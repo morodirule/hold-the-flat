@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dlvyyc2clornv" path="res://assets/models/Kasjusz.glb" id="1_model"]
+[ext_resource type="Script" uid="uid://dhh24p5d04yi3" path="res://assets/scripts/kasjusz_npc.gd" id="2_npc"]
+[ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="3_interact"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kasjusz"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kasjusz_talk"]
+size = Vector3(1.6, 2.0, 1.6)
+
+[node name="KasjuszNPC" type="Node3D"]
+script = ExtResource("2_npc")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.95, 0, 9.49)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_kasjusz")
+
+[node name="Interactable" parent="." instance=ExtResource("3_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+dialog_json_path = "res://assets/dialogs/Kasjusz_konfrontacja_na_recepcji.json"
+dialog_id = "Kasjusz_konfrontacja_na_recepcji"
+prompt_text = "[E] Porozmawiaj"
+
+[node name="CollisionShape3D" parent="Interactable" index="0"]
+shape = SubResource("BoxShape3D_kasjusz_talk")

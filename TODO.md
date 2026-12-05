@@ -31,6 +31,7 @@ godot --headless --quit
 - [x] Karolina/Marek 118 + `_active/_completed` (GiveQuest, Take water/paper/sugar, Complete `d1_karolina` + `d1_dostawa:karolina`)
 - [x] Mateusz 113 (GiveQuest, spis +1, Complete `d1_mateusz`)
 - [x] Kasjusz 116 knock (flavor, `kasjusz_door_knocked`) + confrontation (GiveQuest, spis +1 → `d1_kasjusz`)
+- [x] Kasjusz model (`assets/scenes/prefabs/kasjusz_npc.tscn` + `assets/scripts/kasjusz_npc.gd`): recepcja, idle + kapsuła kolizji; Dzień 1 pojawia się po regulaminie + 113/114/115/118 + pukaniu 116 + piwnicy, Dzień 2 od razu, Dzień 3 ukryty
 - [x] `assets/tasks/tasks.json`: full Day 1 chain (`d1_zapasy→d1_uzupelnij`, `d1_regulamin`, `d1_piwnica→d1_paliwo`, `d1_spis→d1_ekspedycja→d1_dostawa→d1_wieczor`, residents) with `day/objectives/stars_max/requires/unlocks`
 
 ## Day 1 — expedition + evening (done, no timer per decision)
@@ -46,7 +47,7 @@ godot --headless --quit
 - [ ] 7:30 wake + evacuation-tomorrow RCB alert (`SetFlag`, `RCBAlert`)
 - [ ] Reception intercom stranger choice dialog (let in vs refuse)
 - [ ] Infection path: let in → infection → death → game-over → `SaveManager.load_game()`
-- [ ] Kasjusz confrontation: poisoned water, 2 dialogue branches (calm vs confront)
+- [x] Kasjusz confrontation: poisoned water, 2 dialogue branches (calm vs confront) — `Kasjusz_konfrontacja_na_recepcji.json`, auto-start po podejściu, `ChangePanic`/`ChangeTrust`, flagi `kasjusz_water_*`
 - [ ] `day1_shop` flag (apteka/sklep/stonka/galeria) set during Day 1 expedition — **source of truth for Day 2 needs** (audit B7)
 - [ ] Karolina call: two cases (insulin vs baton) driven by the flag, not by inventory
 - [ ] Antonina call: heart meds (if not delivered) else food (apteka route) — batteries only as optional 3★ objective
@@ -63,7 +64,7 @@ godot --headless --quit
 - [ ] Distribute leftovers + restore power (if not done on Day 2)
 - [ ] Julia call: Kasjusz left before the blackout (116)
 - [ ] Mateusz SMS: evacuation plan (roof vs ground floor — audit B9)
-- [ ] Kasjusz 116 confrontation (dialogue cut off in spec — audit B10)
+- [x] Kasjusz 116 confrontation — `Dialog116Kasjusz.json` gałąź `campaign_day >= 3` (głos zza drzwi), opcjonalne `d3_kasjusz` (grant w `CampaignManager`, ukończenie po rozmowie)
 - [x] `dach.tscn` — ENDING 1: dach z lądowiskiem, cutscena śmigłowca, plansza wyniku (gwiazdki + ocaleni + zaufanie), wejście z klatki po drabinie od Dnia 3 (`assets/scripts/roof_door.gd`); ENDING 2–4 do podpięcia w tym samym reżyserze
 - [ ] Finalne ocenienie (gwiazdki + ocaleni) dla pozostałych zakończeń — audit B13
 

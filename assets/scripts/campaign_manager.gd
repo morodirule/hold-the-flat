@@ -8,6 +8,8 @@ extends Node
 ## Sygnały dialogowe obsługiwane przez CampaignManager:
 ##   SetFlag:<nazwa>:<wartość>   — ustawia flagę DialogManagera,
 ##   AddHours:<liczba>           — odejmuje godziny od licznika kampanii,
+##   ChangePanic:<liczba>        — zmienia poziom paniki (np. -5 / 5),
+##   ChangeTrust:<liczba>        — zmienia poziom zaufania (np. 5 / -5),
 ##   RCBAlert:<tekst>            — emituje alert RCB,
 ##   EndDay                      — kończy bieżący dzień.
 
@@ -142,11 +144,14 @@ func end_day() -> void:
 
 
 func _apply_day_story_hooks() -> void:
+	# Dzień 2: Marek potrzebuje insuliny, jeśli nie dostał zapasu w dniu 1.
 	if day == 2:
-		_apply_day2_hooks()
+		_apply_day2_story_hooks()
+	elif day == 3:
+		_apply_day3_story_hooks()
 
 
-func _apply_day2_hooks() -> void:
+func _apply_day2_story_hooks() -> void:
 	var dm := get_node_or_null("/root/DialogManager")
 	var flags: Dictionary = dm.get("flags") if dm != null else {}
 	var tm := get_node_or_null("/root/TaskManager")
@@ -165,6 +170,16 @@ func _apply_day2_hooks() -> void:
 	if tm != null and tm.has_method("is_granted") and tm.has_method("grant_task"):
 		if not bool(tm.call("is_granted", "d2_marek_insulina")):
 			tm.call("grant_task", "d2_marek_insulina")
+
+
+## Dzień 3: opcjonalna rozmowa z Kasjuszem pod drzwiami 116.
+func _apply_day3_story_hooks() -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null or not tm.has_method("grant_task"):
+		return
+	if tm.has_method("is_granted") and bool(tm.call("is_granted", "d3_kasjusz")):
+		return
+	tm.call("grant_task", "d3_kasjusz")
 
 
 func _clear_day_flags() -> void:
@@ -295,6 +310,14 @@ func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String
 	elif base == "RCBAlert" and parts.size() >= 2:
 		var separator := raw.find(":")
 		trigger_rcb_alert(raw.substr(separator + 1).strip_edges())
+	elif base == "ChangePanic" and parts.size() >= 2:
+		var panic_text := parts[1].strip_edges()
+		if panic_text.is_valid_float():
+			change_panic(float(panic_text))
+	elif base == "ChangeTrust" and parts.size() >= 2:
+		var trust_text := parts[1].strip_edges()
+		if trust_text.is_valid_float():
+			change_trust(float(trust_text))
 	elif base == "EndDay":
 		end_day()
 

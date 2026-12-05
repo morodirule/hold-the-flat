@@ -7,12 +7,17 @@
 			"choices": [
 				{
 					"text": "Tak ",
-					"next": "linia"
+					"next": "visited"
 				},
 				{
 					"text": "Nie"
 				}
 			]
+		},
+		"visited": {
+			"text": "",
+			"emit": "SetFlag:visited_114:true",
+			"next": "linia"
 		},
 		"linia": {
 			"speaker": "Kobieta",

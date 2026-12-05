@@ -201,7 +201,7 @@ func _clear_prompt() -> void:
 func _notify() -> void:
 	var am := get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("play_notification"):
-		am.call("play_notification", 0.1)
+		am.call("play_notification")
 
 
 func _find_player_ui() -> Node:

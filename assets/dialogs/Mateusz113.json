@@ -4,6 +4,7 @@
 	"lines": {
 		"start": {
 			"text": "Tutaj mieszka Mateusz. Pisał mi, że niczego nie potrzebuje. Narazie nie ma po co pukać.",
+			"emit": "SetFlag:visited_113:true",
 			"next": "spis"
 		},
 		"spis": {

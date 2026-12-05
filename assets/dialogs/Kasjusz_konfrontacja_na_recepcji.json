@@ -3,140 +3,286 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "campaign_day >= 3",
+			"next_true": "day3_gone",
+			"next_false": "check_day2"
+		},
+		"check_day2": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "day2_gate",
+			"next_false": "day1_gate"
+		},
+		"day3_gone": {
+			"speaker": "Adam",
+			"text": "Kasjusza nie ma przy recepcji. Pewnie siedzi w swoim mieszkaniu 116.",
+			"end": true
+		},
+		"day1_gate": {
+			"type": "if",
+			"condition": "kasjusz_day1_talked",
+			"next_true": "day1_repeat",
+			"next_false": "day1_1"
+		},
+		"day1_1": {
+			"speaker": "Mężczyzna",
+			"text": "Co to ma być?",
+			"next": "day1_2"
+		},
+		"day1_2": {
+			"speaker": "Adam",
+			"text": "Słucham?",
+			"next": "day1_3"
+		},
+		"day1_3": {
 			"speaker": "Mężczyzna",
 			"text": "Te zasady! Kto to wymyślił?",
-			"next": "linia"
+			"next": "day1_4"
 		},
-		"linia": {
+		"day1_4": {
 			"speaker": "Adam",
-			"text": "Słucham? To zasady obowiązujące mieszkańców do czasu ewakuacji. \n",
-			"next": "linia_2"
+			"text": "To zasady obowiązujące mieszkańców do czasu ewakuacji.",
+			"next": "day1_5"
 		},
-		"linia_2": {
+		"day1_5": {
 			"speaker": "Mężczyzna",
-			"text": "I ty pilnujesz tego wszystkiego? \n",
-			"next": "linia_3"
+			"text": "I ty pilnujesz tego wszystkiego?",
+			"next": "day1_6"
 		},
-		"linia_3": {
+		"day1_6": {
 			"speaker": "Adam",
-			"text": "Tak, to ja odpowiadam za organizację. \n",
-			"next": "linia_4"
+			"text": "Tak, to ja odpowiadam za organizację.",
+			"next": "day1_7"
 		},
-		"linia_4": {
+		"day1_7": {
 			"speaker": "Mężczyzna",
-			"text": "No to życze powodzenia. Nie zamierzam siedzieć tutaj zamknięty. \n",
+			"text": "No to życze powodzenia. Nie zamierzam siedzieć tutaj zamknięty.",
 			"choices": [
 				{
-					"text": "Rozumiem, ale naprawde bardzo proszę o stosowanie się do zasad.",
-					"next": "linia_6"
+					"text": "Rozumiem oburzenie, lecz bardzo proszę o stosowanie się do zasad.",
+					"next": "day1_calm"
 				},
 				{
 					"text": "Proszę pana, nie zdążyłem jeszcze uzupełnić spisu wszystkich mieszkańców. Mogę prosić o imię i nazwisko?",
-					"next": "linia_5"
+					"next": "day1_name_direct"
 				}
 			]
 		},
-		"linia_5": {
+		"day1_calm": {
 			"speaker": "Mężczyzna",
-			"text": "Kasjusz Smith, mieszkanie 116. Możemy już skończyć?\n",
+			"text": "No dobrze. Zastanowię się, ale na pewno nie będziecie mnie izolować!!!",
+			"next": "day1_calm_2"
+		},
+		"day1_calm_2": {
+			"speaker": "Adam",
+			"text": "Rozumiem, jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję.",
+			"next": "day1_calm_3"
+		},
+		"day1_calm_3": {
+			"speaker": "Mężczyzna",
+			"text": "Potrzebuję tylko wody. Możemy już skończyć?",
+			"choices": [
+				{
+					"text": "Jeszcze jedna sprawa. Nie zdążyłem jeszcze uzupełnić spisu wszystkich mieszkańców. Mogę prosić o imię i nazwisko?",
+					"next": "day1_name"
+				}
+			]
+		},
+		"day1_name_direct": {
+			"speaker": "Mężczyzna",
+			"text": "Kasjusz Smith. Możemy już skończyć?",
 			"choices": [
 				{
 					"text": "Dziękuję. Jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję.",
-					"next": "linia_9"
+					"next": "day1_end"
 				}
 			]
 		},
-		"linia_6": {
+		"day1_name": {
 			"speaker": "Mężczyzna",
-			"text": "No dobrze. Zastanowię się, ale na pewno nie będziecie mnie izolować!!!",
+			"text": "Kasjusz Smith. Możemy już skończyć?",
 			"choices": [
 				{
-					"text": "Rozumiem, jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję. ",
-					"next": "linia_7"
+					"text": "Dziękuję. Jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję.",
+					"next": "day1_end"
 				}
 			]
 		},
-		"linia_7": {
-			"speaker": "Mężczyzna",
-			"text": "Potrzebuję tylko wody. Możemy już skończyć? ",
-			"choices": [
-				{
-					"text": "Jeszcze jedna sprawa. Nie zdążyłem jeszcze uzupełnić spisu wszystkich mieszkańców. Mogę prosić o imię i nazwisko? ",
-					"next": "linia_11"
-				}
-			]
+		"day1_end": {
+			"speaker": "Adam",
+			"text": "Dziękuję. Jeśli czegoś pan potrzebuje proszę powiedzieć, albo później zadzwonić na recepcję.",
+			"next": "day1_quest"
 		},
-		"linia_9": {
-			"speaker": "Kasjusz",
-			"text": "Potrzebuję tylko wody. Żegnam",
-			"next": "linia_10"
-		},
-		"linia_10": {
-			"text": "Dziękuję. Do widzenia.",
+		"day1_quest": {
+			"text": "",
 			"emit": "GiveQuest",
-			"next": "linia_12"
+			"next": "day1_objective"
 		},
-		"linia_12": {
+		"day1_objective": {
 			"text": "",
 			"emit": "TaskObjective:d1_spis:mieszkancy:1",
+			"next": "day1_flag"
+		},
+		"day1_flag": {
+			"text": "",
+			"emit": "SetFlag:kasjusz_day1_talked:true",
 			"end": true
 		},
-		"linia_11": {
-			"speaker": "Mężczyzna",
-			"text": "Kasjusz Smith, mieszkanie 116.  Żegnam. ",
-			"next": "linia_10"
-		}
-	},
-	"_editor": {
-		"positions": {
-			"__start__": [
-				40.0,
-				40.0
-			],
-			"start": [
-				-0.5955020189285278,
-				186.18479919433594
-			],
-			"linia": [
-				-20.25351333618164,
-				574.2911376953125
-			],
-			"linia_2": [
-				3.945312976837158,
-				924.085205078125
-			],
-			"linia_3": [
-				488.4095764160156,
-				802.8861083984375
-			],
-			"linia_4": [
-				489.69232177734375,
-				188.7516632080078
-			],
-			"linia_5": [
-				1013.8822021484375,
-				807.510009765625
-			],
-			"linia_6": [
-				944.0269775390625,
-				215.9958038330078
-			],
-			"linia_7": [
-				1430.252685546875,
-				205.5305633544922
-			],
-			"linia_9": [
-				1491.19091796875,
-				849.3936157226563
-			],
-			"linia_10": [
-				2083.902099609375,
-				736.6636352539063
-			],
-			"linia_11": [
-				1921.0703125,
-				213.22142028808594
+		"day1_repeat": {
+			"type": "if",
+			"condition": "has_water",
+			"next_true": "day1_water_offer",
+			"next_false": "day1_repeat_plain"
+		},
+		"day1_repeat_plain": {
+			"speaker": "Kasjusz",
+			"text": "Potrzebuję tylko wody. Możemy już skończyć?",
+			"next": "day1_repeat_bye"
+		},
+		"day1_repeat_bye": {
+			"speaker": "Adam",
+			"text": "Dziękuję. Do widzenia.",
+			"end": true
+		},
+		"day1_water_offer": {
+			"speaker": "Kasjusz",
+			"text": "Potrzebuję tylko wody. Możemy już skończyć?",
+			"choices": [
+				{
+					"text": "Mam butelkę wody. Proszę.",
+					"next": "day1_water_take"
+				},
+				{
+					"text": "Dziękuję. Do widzenia.",
+					"next": "day1_repeat_bye"
+				}
 			]
+		},
+		"day1_water_take": {
+			"text": "",
+			"emit": "TakeItem:water:1",
+			"next": "day1_water_objective"
+		},
+		"day1_water_objective": {
+			"text": "",
+			"emit": "TaskObjective:d1_kasjusz:woda:1",
+			"next": "day1_water_done"
+		},
+		"day1_water_done": {
+			"text": "",
+			"emit": "CompleteTask:d1_kasjusz",
+			"next": "day1_water_thanks"
+		},
+		"day1_water_thanks": {
+			"speaker": "Kasjusz",
+			"text": "Dziękuję. Możemy już skończyć?",
+			"next": "day1_repeat_bye"
+		},
+		"day2_gate": {
+			"type": "if",
+			"condition": "kasjusz_water_incident",
+			"next_true": "day2_repeat",
+			"next_false": "day2_1"
+		},
+		"day2_1": {
+			"speaker": "Kasjusz",
+			"text": "Woda, którą wczoraj przyniosłeś była zatruta!",
+			"next": "day2_2"
+		},
+		"day2_2": {
+			"speaker": "Adam",
+			"text": "Jak to zatruta? To niemożliwe.",
+			"next": "day2_3"
+		},
+		"day2_3": {
+			"speaker": "Kasjusz",
+			"text": "Okropnie się po niej czuje. Poinformowałem już resztę, żeby jej nie pili!",
+			"choices": [
+				{
+					"text": "Niepotrzebnie siejesz panikę! Niemożliwe żeby była zatruta! Butelki były fabrycznie zamknięte!",
+					"next": "day2_calm_panic"
+				},
+				{
+					"text": "Przestań kłamać! Przestrzegaj zasad i wróć do swojego mieszkania. Jeśli chcesz się kontaktować to skorzystaj z telefonu na recepcję.",
+					"next": "day2_strict_panic"
+				}
+			]
+		},
+		"day2_calm_panic": {
+			"text": "",
+			"emit": "ChangePanic:-5",
+			"next": "day2_calm_trust"
+		},
+		"day2_calm_trust": {
+			"text": "",
+			"emit": "ChangeTrust:5",
+			"next": "day2_calm_flag"
+		},
+		"day2_calm_flag": {
+			"text": "",
+			"emit": "SetFlag:kasjusz_water_calm:true",
+			"next": "day2_calm_line"
+		},
+		"day2_calm_line": {
+			"speaker": "Kasjusz",
+			"text": "Ta… jasne. Jeszcze zobaczymy czy jesteś taki pomocny.",
+			"next": "day2_thoughts"
+		},
+		"day2_strict_panic": {
+			"text": "",
+			"emit": "ChangePanic:5",
+			"next": "day2_strict_trust"
+		},
+		"day2_strict_trust": {
+			"text": "",
+			"emit": "ChangeTrust:-5",
+			"next": "day2_strict_flag"
+		},
+		"day2_strict_flag": {
+			"text": "",
+			"emit": "SetFlag:kasjusz_water_strict:true",
+			"next": "day2_strict_line"
+		},
+		"day2_strict_line": {
+			"speaker": "Kasjusz",
+			"text": "Nie kłamię! Pewnie sabotujesz cały nasz blok.",
+			"next": "day2_strict_adam"
+		},
+		"day2_strict_adam": {
+			"speaker": "Adam",
+			"text": "Mylisz się. Chce dla nas dobrze. Chce abyśmy dotrwali do ewakuacji i wyszli stąd cało.",
+			"next": "day2_strict_line_2"
+		},
+		"day2_strict_line_2": {
+			"speaker": "Kasjusz",
+			"text": "Ta… akurat. Jeszcze zobaczymy.",
+			"next": "day2_thoughts"
+		},
+		"day2_thoughts": {
+			"speaker": "Adam",
+			"text": "Ah... Dlaczego on się tak czepia.",
+			"next": "day2_thoughts_2"
+		},
+		"day2_thoughts_2": {
+			"speaker": "Adam",
+			"text": "Mam nadzieję, że nie planuje nic dziwnego.",
+			"next": "day2_flag"
+		},
+		"day2_flag": {
+			"text": "",
+			"emit": "SetFlag:kasjusz_water_incident:true",
+			"end": true
+		},
+		"day2_repeat": {
+			"speaker": "Kasjusz",
+			"text": "Mówiłem już wszystko. Nie zaczynajmy tego od nowa.",
+			"next": "day2_repeat_2"
+		},
+		"day2_repeat_2": {
+			"speaker": "Adam",
+			"text": "Dobrze. Do widzenia.",
+			"end": true
 		}
 	}
 }

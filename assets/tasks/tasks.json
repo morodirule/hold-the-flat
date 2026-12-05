@@ -458,6 +458,25 @@
 			]
 		},
 		{
+			"id": "d3_kasjusz",
+			"dialog_id": "Dialog116Kasjusz",
+			"title": "Kasjusz (opcjonalnie)",
+			"description": "Porozmawiaj z Kasjuszem z mieszkania 116 przed ewakuacją.",
+			"priority": 3,
+			"day": 3,
+			"stars_max": 1,
+			"npc": "kasjusz",
+			"objectives": [
+				{
+					"id": "rozmowa",
+					"text": "Porozmawiaj z Kasjuszem",
+					"type": "talk",
+					"target": "kasjusz",
+					"amount": 1
+				}
+			]
+		},
+		{
 			"id": "d1_antonina_leki",
 			"dialog_id": "starababaantonina114_meds",
 			"title": "Leki dla Antoniny (114)",

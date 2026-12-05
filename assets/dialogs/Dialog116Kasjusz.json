@@ -3,6 +3,12 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "campaign_day >= 3",
+			"next_true": "d3_gate",
+			"next_false": "d1_start"
+		},
+		"d1_start": {
 			"text": "Czy chcesz zapukać do mieszkania 116?",
 			"choices": [
 				{
@@ -16,6 +22,7 @@
 		},
 		"linia": {
 			"text": "Cisza. Nikt nie odpowiada.",
+			"emit": "SetFlag:kasjusz_door_knocked:true",
 			"choices": [
 				{
 					"text": "Zapukaj jeszcze raz. ",
@@ -39,7 +46,8 @@
 		},
 		"linia_3": {
 			"speaker": "Adam",
-			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  "
+			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  ",
+			"emit": "SetFlag:kasjusz_door_knocked:true"
 		},
 		"linia_4": {
 			"text": "Brak odpowiedzi.",
@@ -59,42 +67,79 @@
 		"linia_7": {
 			"text": "",
 			"end": true
-		}
-	},
-	"_editor": {
-		"positions": {
-			"__start__": [
-				18.155784606933594,
-				-20.678377151489258
-			],
-			"start": [
-				354.9228210449219,
-				-46.5639533996582
-			],
-			"linia": [
-				846.7887573242188,
-				-7.372348785400391
-			],
-			"linia_2": [
-				1387.6317138671875,
-				-39.973182678222656
-			],
-			"linia_3": [
-				2754.63818359375,
-				17.150169372558594
-			],
-			"linia_4": [
-				2323.29052734375,
-				5.69326639175415
-			],
-			"linia_5": [
-				1885.6259765625,
-				0.6277464032173157
-			],
-			"linia_6": [
-				1878.2501220703125,
-				415.2262268066406
+		},
+		"d3_gate": {
+			"type": "if",
+			"condition": "kasjusz_day3_talked",
+			"next_true": "d3_repeat",
+			"next_false": "d3_knock_prompt"
+		},
+		"d3_knock_prompt": {
+			"text": "Czy chcesz zapukać do mieszkania 116?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "d3_1"
+				},
+				{
+					"text": "Nie"
+				}
 			]
+		},
+		"d3_1": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Możemy chwilę porozmawiać?",
+			"next": "d3_2"
+		},
+		"d3_2": {
+			"speaker": "Kasjusz",
+			"text": "Znowu ty? Chyba nie masz co robić.",
+			"next": "d3_3"
+		},
+		"d3_3": {
+			"speaker": "Adam",
+			"text": "Chciałem tylko zapytać, czy wszystko w porządku. Wczoraj podobno kolejny raz wyszedł pan z mieszkania.",
+			"next": "d3_4"
+		},
+		"d3_4": {
+			"speaker": "Kasjusz",
+			"text": "Brawo. Człowiek nie może nawet wyjść na korytarz, bo od razu zostaje podejrzanym.",
+			"next": "d3_5"
+		},
+		"d3_5": {
+			"speaker": "Adam",
+			"text": "Nie oskarżam pana o nic. Próbuję pilnować bezpieczeństwa mieszkańców.",
+			"next": "d3_6"
+		},
+		"d3_6": {
+			"speaker": "Kasjusz",
+			"text": "Najpierw zacznij od pilnowania własnego nosa. Żegnam.",
+			"next": "d3_7"
+		},
+		"d3_7": {
+			"speaker": "Adam",
+			"text": "Rozumiem. Przypominam tylko o dzisiejszej ewakuacji. Do widzenia.",
+			"next": "d3_objective"
+		},
+		"d3_objective": {
+			"text": "",
+			"emit": "TaskObjective:d3_kasjusz:rozmowa:1",
+			"next": "d3_flag"
+		},
+		"d3_flag": {
+			"text": "",
+			"emit": "SetFlag:kasjusz_day3_talked:true",
+			"next": "d3_complete"
+		},
+		"d3_complete": {
+			"text": "",
+			"emit": "CompleteTask:d3_kasjusz",
+			"end": true
+		},
+		"d3_repeat": {
+			"speaker": "Kasjusz",
+			"text": "Nie mamy o czym rozmawiać. Żegnam.",
+			"end": true
 		}
 	}
 }

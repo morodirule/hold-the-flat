@@ -1018,3 +1018,89 @@ Adam się załamuje.
 —------------------------------------------------------------------------------------------------------------------------
 
             
+
+1. Usunąć dialog przed 1 wyjściem z mieszkania swojego  (łom itd.)  
+2. Notatnik po zapisaniu zasad musi znikać   
+3. Ostatnia kwestia dialogowa z antonina, po dziękuje nie ma nic o przynoszeniu jedzenia trzeba to wyjebać  
+     
+4. Jak pukasz poonownie to antonina wspomni o rzeczach a nie o jedzeniu\!\!  
+5. Przed wyjsciem do sklepu dac dialog \! bo teraz jest po wyjsciu   
+6. Poprawic dialog a antonina w dniu 2  
+     
+     
+     
+     
+   ARCHIWUM PAŃSTWOWE // MATERIAŁ INFORMACYJNY  
+   GRUDZIEŃ 2026  
+     
+   KOMUNIKAT O ZAGROŻENIU EPIDEMIOLOGICZNYM   
+     
+   Na terenie kraju odnotowano gwałtowny wzrost zachorowań na niezidentyfikowaną chorobę zakaźną atakującą układ oddechowy.  
+     
+   Pomimo prowadzonych badań pochodzenie patogenu pozostaje nieznane. Dotychczas nie opracowano skutecznej metody leczenia.  
+     
+   OBJAWY ZAKAŻENIA  
+     
+   Wczesne stadium:  
+   Silny świszczący kaszel  
+   Wysoka temperatura ciała  
+   Zimne poty i dreszcze  
+   Krwista wydzielina z nosa   
+   Uczucie ciężkości w klatce piersiowej  
+   Trudności z oddychaniem  
+   Zaawansowane stadium:  
+   Wydzielanie mlecznej substancji z jamy ustnej  
+   Zaburzenia percepcji i halucynacje  
+   Ciemne krosty na podniebieniu  
+     
+     
+     
+     
+   Drogi zakażenia  
+     
+   Droga kropelkowa  
+   Kontakt z wydzielinami osoby chorej  
+   Bezpośredni kontakt fizyczny z zakażonym   
+     
+     
+     
+   Placówki medyczne osiągneły granice. W wielu regionach wprowadzono ograniczenia przemieszczania się. Służby ratunkowe są bezsilne. Wiele mieszkańców jest spisanych na samych siebie.   
+     
+   PAMIĘTAJ\!  
+   NIE WYCHODŹ  Z DOMU BEZ WAŻNEJ POTRZEBY ORAZ NIE NAWIĄZUJ BEZPOŚREDNIEGO KONTAKTU Z OSOBAMI WYKAZUJĄCYMI OBJAWY   
+     
+   KONIEC KOMUNIKATU  
+     
+   —--------------------------------------------------------------------------------------------------------------  
+     
+   KATOWICE, POLSKA  
+   Luty 2027, Osiedle mieszkaniowe na obrzeżach miasta  
+     
+   Pandemia rozprzestrzenia się szybciej, niż ktokolwiek przewidywał. Kontakt z administracją jest ograniczony, sklepy pozostają zamknięte, a dostawy z zewnątrz docierają z opóźnieniem lub nie docierają wcale.  
+     
+   Zaczyna brakować żywności i podstawowych produktów. Niektórzy włamują się do budynków w poszukiwaniu zapasów…   
+     
+   Liczba ofiar śmiertelnych stale rośnie. Dalej nie znaleziono leku, a państwo zaczyna tracić kontrolę nad sytuacją…
+
+   Nazywasz się Adam. Masz 28 lat. Mieszkasz samemu w jednym z bloków na obrzeżach miasta. 
+
+   
+
+   Dzięki wcześniejszemu doświadczeniu zostałeś wciągnięty w organizację pomocy dla mieszkańców. Teraz to na Tobie spoczywa odpowiedzialność za ich bezpieczeństwo. 
+
+   —--------------------------------------------------------------------------------------------------------------
+
+                                                                                                                                                                                                                                                                                                                                                                
+
+
+   
+
+   
+
+   W Grudniu 2026 roku świat stanął w obliczu pandemii.
+
+   Nieznany dotąd wirus atakuje układ oddechowy i rozprzestrzenia się w zastraszającym tempie. 
+
+   
+
+   Szpitale pozostają przepełnione, a służby przestają sobie radzić…
