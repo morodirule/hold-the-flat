@@ -772,3 +772,7 @@ prompt_text = "[E] Weź łom"
 one_shot = true
 complete_task_id = "d1_lom"
 give_item = "crowbar"
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=797654364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8324435, 2.7095613, -1.0564983)
+light_energy = 0.256

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://co1wjfyk1u8kb"]
+[gd_scene format=3 uid="uid://co1wjfyk1u8kb"]
 
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="2_fade"]

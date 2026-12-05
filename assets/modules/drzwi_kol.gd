@@ -5,21 +5,22 @@ extends Node3D
 @export var rotation_duration: float = 0.5
 @export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
 @export var max_interaction_distance: float = 1.5 # MAKS ZASIEG
+@export var prompt_text: String = "[E] Otwórz / zamknij drzwi"
 
 var is_open: bool = false
 var closed_rotation: float
 var tween: Tween
 var player: Node3D = null
 var player_in_range: bool = false
+var _manager: Node = null
 
 func _ready() -> void:
 	closed_rotation = rotation_degrees.y
-	
+	_manager = get_node_or_null("/root/DialogManager")
 
 	for child in get_children():
 		if child is CSGBox3D:
 			child.position.x = (child.size.x / 2.0) * hinge_side
-
 
 	await get_tree().process_frame
 	var players = get_tree().get_nodes_in_group("player")
@@ -29,19 +30,36 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not player:
 		return
-		
 
 	var distance = global_position.distance_to(player.global_position)
 	var in_range = distance <= max_interaction_distance
-	
+
 	if in_range != player_in_range:
 		player_in_range = in_range
 		if player_in_range:
-			print("Press E to open door")
+			_show_prompt()
 		else:
-			print("Too far away")
+			_clear_prompt()
+	elif player_in_range:
+		# Bezpiecznik: odśwież prompt, gdy dialog się skończył.
+		if _manager != null and _manager.has_method("refresh_prompt_for") and not bool(_manager.get("is_active")):
+			_manager.call("refresh_prompt_for", self, prompt_text)
+
+
+func _show_prompt() -> void:
+	if _manager == null or bool(_manager.get("is_active")):
+		return
+	if _manager.has_method("set_prompt"):
+		_manager.call("set_prompt", prompt_text, self)
+
+
+func _clear_prompt() -> void:
+	if _manager != null and _manager.has_method("clear_prompt"):
+		_manager.call("clear_prompt", self)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _manager != null and bool(_manager.get("is_active")):
+		return
 	if player_in_range and event.is_action_pressed(action_name):
 		toggle_door()
 
