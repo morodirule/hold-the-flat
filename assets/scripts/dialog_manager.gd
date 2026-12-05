@@ -17,11 +17,21 @@ extends Node
 ## Linia bez mówcy i bez tekstu jest CICHA: nie otwiera okna dialogowego,
 ## tylko wykonuje ewentualny "emit" i przechodzi dalej (albo kończy dialog).
 ## Przydatne np. na cichy koniec dialogu albo czystą akcję bez okna.
+## Węzeł warunku: {"type": "if", "condition": "...", "next_true": "...", "next_false": "..."}
+## jest rozstrzygany automatycznie (bez okna) na podstawie flag gry.
 
 signal dialog_started(dialog_id: String)
 signal dialog_finished(dialog_id: String)
 signal line_changed(line_id: String)
 signal signal_requested(signal_name: String, dialog_id: String, line_id: String)
+
+## Flagi gry czytane przez warunki IF. Ustawiaj z gry, np.:
+##   DialogManager.flags["ma_klucze"] = true
+##   DialogManager.flags["liczba_odwiedzin"] = 3
+var flags: Dictionary = {}
+## Opcjonalny własny checker warunków: func(expr: String) -> bool.
+## Gdy ustawiony, zastępuje wbudowane porównania (przydatne dla złożonej logiki).
+var condition_checker: Callable = Callable()
 
 var is_active: bool = false
 
@@ -147,18 +157,35 @@ func finish_dialog() -> void:
 
 
 func _show_line(line_id: String) -> void:
-	# Ciche linie (bez mówcy i tekstu) nie renderują okna — wykonują tylko
-	# ewentualny sygnał i przechodzą dalej. Zabezpieczenie przed pętlą.
+	# Najpierw rozwiąż węzły IF i ciche linie, aż trafimy na linię do pokazania.
+	# visited chroni przed pętlą warunków/cichych linii.
 	var target := line_id
 	var visited := {}
 	while true:
 		if not _lines.has(target):
 			finish_dialog()
 			return
-		var silent_line: Dictionary = _lines[target]
-		if not _is_silent(silent_line):
+		var line: Dictionary = _lines[target]
+		var kind := str(line.get("type", "line")).to_lower()
+
+		if kind == "if":
+			if visited.has(target):
+				push_error("[DialogManager] Pętla węzłów IF przy '%s' — kończę dialog." % target)
+				finish_dialog()
+				return
+			visited[target] = true
+			var branch := "next_true" if _eval_condition(str(line.get("condition", ""))) else "next_false"
+			var jump := str(line.get(branch, ""))
+			if jump == "" or not _lines.has(jump):
+				finish_dialog()
+				return
+			target = jump
+			continue
+
+		if not _is_silent(line):
 			break
-		var emit_name := str(silent_line.get("emit", silent_line.get("signal", "")))
+
+		var emit_name := str(line.get("emit", line.get("signal", "")))
 		if emit_name != "":
 			signal_requested.emit(emit_name, _dialog_id, target)
 		line_changed.emit(target)
@@ -167,10 +194,10 @@ func _show_line(line_id: String) -> void:
 			finish_dialog()
 			return
 		visited[target] = true
-		if bool(silent_line.get("end", false)):
+		if bool(line.get("end", false)):
 			finish_dialog()
 			return
-		var skip_next := str(silent_line.get("next", ""))
+		var skip_next := str(line.get("next", ""))
 		if skip_next == "" or not _lines.has(skip_next):
 			finish_dialog()
 			return
@@ -207,6 +234,74 @@ static func _is_silent(line: Dictionary) -> bool:
 	for c in line.get("choices", []):
 		if typeof(c) == TYPE_DICTIONARY:
 			return false
+	return true
+
+
+func _eval_condition(expr: String) -> bool:
+	if condition_checker.is_valid():
+		return bool(condition_checker.call(expr))
+	return eval_condition(expr, flags)
+
+
+## Boczna ewaluacja warunku (bez stanu) — używana przez grę i podgląd edytora.
+##   ""                  -> true
+##   "ma_klucze"         -> flaga prawdziwa
+##   "!ma_klucze"        -> flaga fałszywa
+##   "liczba >= 3"       -> porównanie liczbowe
+##   "imie == Ala"       -> porównanie tekstu
+static func eval_condition(expr: String, values: Dictionary = {}) -> bool:
+	var e := expr.strip_edges()
+	if e == "":
+		return true
+	for op in ["==", "!=", ">=", "<=", ">", "<"]:
+		var idx := e.find(op)
+		if idx > 0:
+			var key := e.substr(0, idx).strip_edges()
+			var rhs := e.substr(idx + op.length()).strip_edges()
+			return _compare(values.get(key), rhs, op)
+	if e.begins_with("!"):
+		return not _truthy(values.get(e.substr(1).strip_edges()))
+	return _truthy(values.get(e))
+
+
+static func _compare(left: Variant, rhs: String, op: String) -> bool:
+	var rl := rhs.to_lower()
+	if rl == "true" or rl == "false":
+		var b := rl == "true"
+		if op == "==":
+			return _truthy(left) == b
+		if op == "!=":
+			return _truthy(left) != b
+		return false
+	if (left is int or left is float) and (rhs.is_valid_float() or rhs.is_valid_int()):
+		var a := float(left)
+		var c := float(rhs)
+		match op:
+			"==": return is_equal_approx(a, c)
+			"!=": return not is_equal_approx(a, c)
+			">=": return a >= c
+			"<=": return a <= c
+			">": return a > c
+			"<": return a < c
+		return false
+	var ls := str(left)
+	match op:
+		"==": return ls == rhs
+		"!=": return ls != rhs
+	return false
+
+
+static func _truthy(value: Variant) -> bool:
+	if value == null:
+		return false
+	if value is bool:
+		return value
+	if value is int:
+		return value != 0
+	if value is float:
+		return not is_zero_approx(value)
+	if value is String:
+		return value.strip_edges() != ""
 	return true
 
 

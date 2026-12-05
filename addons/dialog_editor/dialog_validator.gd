@@ -23,6 +23,24 @@ static func validate(data: DialogData) -> Array:
 		var line_id := str(id)
 		var line: Dictionary = data.lines[id]
 
+		# Węzeł IF ma własne reguły (nie ma tekstu ani wyborów).
+		if str(line.get("type", "line")).to_lower() == "if":
+			if str(line.get("condition", "")).strip_edges() == "":
+				issues.append(_issue("warning", "IF '%s' nie ma warunku (zawsze Prawda)." % line_id, line_id))
+			var t_id := str(line.get("next_true", ""))
+			var f_id := str(line.get("next_false", ""))
+			if t_id == "" and f_id == "":
+				issues.append(_issue("error", "IF '%s' nie ma żadnego wyjścia." % line_id, line_id))
+			if t_id == "":
+				issues.append(_issue("warning", "IF '%s': brak połączenia Prawda (zakończy dialog)." % line_id, line_id))
+			elif not data.lines.has(t_id):
+				issues.append(_issue("error", "IF '%s': Prawda prowadzi do nieistniejącej linii '%s'." % [line_id, t_id], line_id))
+			if f_id == "":
+				issues.append(_issue("warning", "IF '%s': brak połączenia Fałsz (zakończy dialog)." % line_id, line_id))
+			elif not data.lines.has(f_id):
+				issues.append(_issue("error", "IF '%s': Fałsz prowadzi do nieistniejącej linii '%s'." % [line_id, f_id], line_id))
+			continue
+
 		var text := str(line.get("text", ""))
 		# Cicha linia z sygnałem to zamierzona akcja bez okna (np. cichy koniec),
 		# więc brak tekstu nie jest problemem.
@@ -73,6 +91,12 @@ static func validate(data: DialogData) -> Array:
 				continue
 			reachable[current] = true
 			var line: Dictionary = data.lines[current]
+			if str(line.get("type", "line")).to_lower() == "if":
+				for key in ["next_true", "next_false"]:
+					var branch := str(line.get(key, ""))
+					if branch != "" and data.lines.has(branch):
+						queue.append(branch)
+				continue
 			var nxt := str(line.get("next", ""))
 			if nxt != "" and data.lines.has(nxt):
 				queue.append(nxt)

@@ -1,16 +1,12 @@
 @tool
 class_name DialogLineNode
-extends GraphNode
+extends DialogGraphNode
 ## Węzeł jednej linii dialogowej w grafie edytora.
 ## W Godot 4.7 porty GraphNode odpowiadają wierszom (dzieciom węzła),
 ## więc każdy element interfejsu jest osobnym dzieckiem:
 ##   wiersz "Mówca"  -> port wejściowy + port "Dalej"
 ##   wiersze wyborów -> po jednym porcie wyjściowym
 
-signal changed
-signal delete_requested(line_id: String)
-
-var line_id: String = ""
 var next_target: String = ""
 var choice_targets: Array = []
 
@@ -36,6 +32,34 @@ func setup(id: String, data: Dictionary, pos: Vector2) -> void:
 
 func get_choice_count() -> int:
 	return _choice_rows.size()
+
+
+func output_count() -> int:
+	return 1 + _choice_rows.size()
+
+
+func get_output_target(port: int) -> String:
+	if port == 0:
+		return next_target
+	var idx := port - 1
+	if idx >= 0 and idx < choice_targets.size():
+		return str(choice_targets[idx])
+	return ""
+
+
+func set_output_target(port: int, target: String) -> void:
+	if port == 0:
+		next_target = target
+		return
+	var idx := port - 1
+	if idx >= 0 and idx < choice_targets.size():
+		choice_targets[idx] = target
+
+
+func output_label(port: int) -> String:
+	if port == 0:
+		return "Dalej"
+	return "Wybór %d" % port
 
 
 func get_data() -> Dictionary:

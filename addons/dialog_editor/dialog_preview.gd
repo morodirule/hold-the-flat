@@ -20,6 +20,7 @@ var _full_text: String = ""
 var _visible_chars: float = 0.0
 var _typing := false
 var _choice_buttons: Array = []
+var _is_if_current := false
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _process(delta: float) -> void:
 func start_with(data: DialogData) -> void:
 	_lines = data.lines
 	_start_line = data.start_line
+	_is_if_current = false
 	_log.text = ""
 	if _lines.is_empty() or _start_line == "" or not _lines.has(_start_line):
 		_current_id = ""
@@ -56,6 +58,8 @@ func start_with(data: DialogData) -> void:
 func advance() -> void:
 	if _typing:
 		_complete_typing()
+		return
+	if _is_if_current:
 		return
 	if not _choice_buttons.is_empty():
 		return
@@ -131,33 +135,37 @@ func _build_ui() -> void:
 
 
 func _show_line(line_id: String) -> void:
-	# Ciche linie (bez mówcy i tekstu) pomijamy tak samo jak gra —
-	# pokazujemy tylko ewentualny sygnał w logu i idziemy dalej.
+	# Ciche linie (bez mówcy i tekstu) pomijamy tak samo jak gra,
+	# a węzły IF pokazujemy jako ręczny wybór gałęzi w podglądzie.
 	var target := line_id
 	var visited := {}
 	while true:
 		if not _lines.has(target):
 			_end()
 			return
-		var silent_line: Dictionary = _lines.get(target, {})
-		if not _is_silent(silent_line):
+		var line: Dictionary = _lines.get(target, {})
+		if str(line.get("type", "line")).to_lower() == "if":
+			_show_if(target, line)
+			return
+		if not _is_silent(line):
 			break
-		var skip_emit := str(silent_line.get("emit", silent_line.get("signal", "")))
+		var skip_emit := str(line.get("emit", line.get("signal", "")))
 		if skip_emit != "":
 			_log.text = "→ sygnał: %s" % skip_emit
 		if visited.has(target):
 			_end()
 			return
 		visited[target] = true
-		if bool(silent_line.get("end", false)):
+		if bool(line.get("end", false)):
 			_end()
 			return
-		var skip_next := str(silent_line.get("next", ""))
+		var skip_next := str(line.get("next", ""))
 		if skip_next == "" or not _lines.has(skip_next):
 			_end()
 			return
 		target = skip_next
 
+	_is_if_current = false
 	_current_id = target
 	var line: Dictionary = _lines.get(target, {})
 	_speaker.text = str(line.get("speaker", ""))
@@ -208,6 +216,47 @@ func _on_choice_pressed(index: int) -> void:
 	_show_line(next_id)
 
 
+## Podgląd węzła IF: edytor nie zna flag gry, więc tester wybiera gałąź ręcznie.
+func _show_if(line_id: String, line: Dictionary) -> void:
+	_current_id = line_id
+	_is_if_current = true
+	_typing = false
+	_visible_chars = 0.0
+	_speaker.text = "IF"
+	_full_text = "Warunek: %s" % str(line.get("condition", "(brak)"))
+	_text.text = _full_text
+	_text.visible_characters = -1
+	_clear_choices()
+
+	var true_id := str(line.get("next_true", ""))
+	var false_id := str(line.get("next_false", ""))
+	var btn_true := Button.new()
+	btn_true.text = "✓ Prawda → %s" % (true_id if true_id != "" else "(brak)")
+	btn_true.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_true.disabled = true_id == ""
+	btn_true.pressed.connect(_on_if_branch.bind(true_id))
+	_choices.add_child(btn_true)
+	_choice_buttons.append(btn_true)
+
+	var btn_false := Button.new()
+	btn_false.text = "✗ Fałsz → %s" % (false_id if false_id != "" else "(brak)")
+	btn_false.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_false.disabled = false_id == ""
+	btn_false.pressed.connect(_on_if_branch.bind(false_id))
+	_choices.add_child(btn_false)
+	_choice_buttons.append(btn_false)
+
+	_hint.text = "Podgląd: wybierz gałąź ręcznie. W grze zdecyduje DialogManager.flags."
+
+
+func _on_if_branch(target: String) -> void:
+	_is_if_current = false
+	if target == "" or not _lines.has(target):
+		_end()
+		return
+	_show_line(target)
+
+
 func _complete_typing() -> void:
 	_typing = false
 	_text.visible_characters = -1
@@ -234,6 +283,7 @@ static func _is_silent(line: Dictionary) -> bool:
 
 func _end() -> void:
 	_current_id = ""
+	_is_if_current = false
 	_speaker.text = ""
 	_full_text = "— Koniec dialogu —"
 	_text.text = _full_text

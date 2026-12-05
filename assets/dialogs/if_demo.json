@@ -1,0 +1,56 @@
+{
+	"id": "if_demo",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Sąsiad",
+			"text": "Masz klucze do piwnicy?",
+			"next": "sprawdz_klucze"
+		},
+		"sprawdz_klucze": {
+			"type": "if",
+			"condition": "ma_klucze",
+			"next_true": "ma_klucze",
+			"next_false": "nie_ma_kluczy"
+		},
+		"ma_klucze": {
+			"speaker": "Sąsiad",
+			"text": "To wchodź, tylko zamknij za sobą.",
+			"emit": "otworz_piwnice",
+			"end": true
+		},
+		"nie_ma_kluczy": {
+			"speaker": "Sąsiad",
+			"text": "Bez kluczy ani rusz. Poszukaj ich w mieszkaniu.",
+			"next": "sprawdz_liczbe"
+		},
+		"sprawdz_liczbe": {
+			"type": "if",
+			"condition": "liczba_prob >= 3",
+			"next_true": "podpowiedz",
+			"next_false": "koniec_cichy"
+		},
+		"podpowiedz": {
+			"speaker": "Sąsiad",
+			"text": "Podpowiem ci: klucze leżą pod wycieraczką.",
+			"emit": "podpowiedz_klucze",
+			"end": true
+		},
+		"koniec_cichy": {
+			"text": "",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [40.0, 40.0],
+			"start": [340.0, 40.0],
+			"sprawdz_klucze": [700.0, 40.0],
+			"ma_klucze": [1040.0, -80.0],
+			"nie_ma_kluczy": [1040.0, 160.0],
+			"sprawdz_liczbe": [1380.0, 160.0],
+			"podpowiedz": [1720.0, 40.0],
+			"koniec_cichy": [1720.0, 260.0]
+		}
+	}
+}

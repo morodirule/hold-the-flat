@@ -93,6 +93,13 @@ func save_to_file(path: String) -> Error:
 
 
 static func _clean_line(raw: Dictionary) -> Dictionary:
+	if str(raw.get("type", "line")).to_lower() == "if":
+		return {
+			"type": "if",
+			"condition": str(raw.get("condition", "")),
+			"next_true": str(raw.get("next_true", raw.get("true", ""))),
+			"next_false": str(raw.get("next_false", raw.get("false", ""))),
+		}
 	var out := {
 		"speaker": str(raw.get("speaker", "")),
 		"text": str(raw.get("text", "")),
@@ -115,6 +122,15 @@ static func _clean_line(raw: Dictionary) -> Dictionary:
 
 
 static func _serialize_line(line: Dictionary) -> Dictionary:
+	if str(line.get("type", "line")).to_lower() == "if":
+		var if_out := {"type": "if", "condition": str(line.get("condition", ""))}
+		var next_true := str(line.get("next_true", ""))
+		if next_true != "":
+			if_out["next_true"] = next_true
+		var next_false := str(line.get("next_false", ""))
+		if next_false != "":
+			if_out["next_false"] = next_false
+		return if_out
 	var out := {}
 	var speaker := str(line.get("speaker", ""))
 	if speaker != "":

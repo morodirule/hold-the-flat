@@ -14,15 +14,18 @@ var _start_line_id: String = ""
 var _details: VBoxContainer
 var _details_hint: Label
 var _details_fields: VBoxContainer
+var _details_line: VBoxContainer
+var _details_if: VBoxContainer
 var _details_id: Label
 var _d_speaker: LineEdit
 var _d_text: TextEdit
 var _d_emit: LineEdit
 var _d_end: CheckBox
+var _d_condition: LineEdit
 var _d_connections: Label
 var _d_delete: Button
 var _details_guard := false
-var _current_node: DialogLineNode = null
+var _current_node: DialogGraphNode = null
 
 var _issues_list: ItemList
 var _status_label: Label
@@ -62,6 +65,7 @@ func _build_ui() -> void:
 	_add_toolbar_button(toolbar, "Zapisz jako…", _on_save_as_pressed)
 	toolbar.add_child(VSeparator.new())
 	_add_toolbar_button(toolbar, "Dodaj linię", _on_add_line_pressed)
+	_add_toolbar_button(toolbar, "Dodaj IF", _on_add_if_pressed)
 	_add_toolbar_button(toolbar, "Testuj ▶", _on_test_pressed)
 	_add_toolbar_button(toolbar, "Pomoc", _on_help_pressed)
 
@@ -155,20 +159,22 @@ func _build_ui() -> void:
 		+ "4. Każdy wybór gracza ma własną zieloną kropkę — połącz go z docelową linią.\n"
 		+ "5. Zaznacz \"Koniec dialogu\" na ostatniej linii.\n"
 		+ "6. Pole \"Sygnał\" pozwala programiście zareagować w grze (np. otworzyć drzwi).\n"
-		+ "7. \"Testuj ▶\" uruchamia podgląd bez startowania gry.\n"
-		+ "8. \"Zapisz\" tworzy plik JSON w res://assets/dialogs/ — użyj go w DialogTrigger."
+		+ "7. \"Dodaj IF\" tworzy węzeł warunku (np. ma_klucze) z wyjściami Prawda/Fałsz.\n"
+		+ "8. \"Testuj ▶\" uruchamia podgląd bez startowania gry.\n"
+		+ "9. \"Zapisz\" tworzy plik JSON w res://assets/dialogs/ — użyj go w DialogTrigger."
 	)
 	add_child(_help_dialog)
 
 	_popup = PopupMenu.new()
 	_popup.add_item("Nowa linia dialogowa", 0)
+	_popup.add_item("Nowy IF (warunek)", 1)
 	_popup.id_pressed.connect(_on_popup_id_pressed)
 	add_child(_popup)
 
 
 func _build_details() -> void:
 	var title := Label.new()
-	title.text = "Szczegóły linii"
+	title.text = "Szczegóły węzła"
 	title.add_theme_font_size_override("font_size", 14)
 	_details.add_child(title)
 
@@ -185,29 +191,53 @@ func _build_details() -> void:
 	_details_id = _make_small_label("")
 	_details_fields.add_child(_details_id)
 
-	_details_fields.add_child(_make_small_label("Mówca"))
+	# --- Pola linii dialogowej (duża część edytora) ---
+	_details_line = VBoxContainer.new()
+	_details_line.add_theme_constant_override("separation", 4)
+	_details_fields.add_child(_details_line)
+
+	_details_line.add_child(_make_small_label("Mówca"))
 	_d_speaker = LineEdit.new()
 	_d_speaker.text_changed.connect(_on_detail_changed)
-	_details_fields.add_child(_d_speaker)
+	_details_line.add_child(_d_speaker)
 
-	_details_fields.add_child(_make_small_label("Tekst"))
+	_details_line.add_child(_make_small_label("Tekst"))
 	_d_text = TextEdit.new()
 	_d_text.custom_minimum_size = Vector2(0, 120)
 	_d_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_d_text.text_changed.connect(_on_detail_changed)
-	_details_fields.add_child(_d_text)
+	_details_line.add_child(_d_text)
 
-	_details_fields.add_child(_make_small_label("Sygnał (emit)"))
+	_details_line.add_child(_make_small_label("Sygnał (emit)"))
 	_d_emit = LineEdit.new()
 	_d_emit.placeholder_text = "np. ostrzezenie_uslyszane"
 	_d_emit.text_changed.connect(_on_detail_changed)
-	_details_fields.add_child(_d_emit)
+	_details_line.add_child(_d_emit)
 
 	_d_end = CheckBox.new()
 	_d_end.text = "Koniec dialogu"
 	_d_end.toggled.connect(_on_detail_toggled)
-	_details_fields.add_child(_d_end)
+	_details_line.add_child(_d_end)
 
+	# --- Pola węzła IF ---
+	_details_if = VBoxContainer.new()
+	_details_if.add_theme_constant_override("separation", 4)
+	_details_if.visible = false
+	_details_fields.add_child(_details_if)
+
+	_details_if.add_child(_make_small_label("Warunek"))
+	_d_condition = LineEdit.new()
+	_d_condition.placeholder_text = "np. ma_klucze / liczba >= 3 / !zakonczone"
+	_d_condition.text_changed.connect(_on_condition_changed)
+	_details_if.add_child(_d_condition)
+	var cond_hint := Label.new()
+	cond_hint.text = "Puste = zawsze Prawda. Flagi ustawia gra: DialogManager.flags[\"ma_klucze\"] = true"
+	cond_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cond_hint.add_theme_font_size_override("font_size", 11)
+	cond_hint.add_theme_color_override("font_color", Color(0.65, 0.65, 0.7))
+	_details_if.add_child(cond_hint)
+
+	# --- Wspólne: połączenia + usuń ---
 	_details_fields.add_child(_make_small_label("Połączenia"))
 	_d_connections = Label.new()
 	_d_connections.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -216,7 +246,7 @@ func _build_details() -> void:
 	_details_fields.add_child(_d_connections)
 
 	_d_delete = Button.new()
-	_d_delete.text = "Usuń tę linię"
+	_d_delete.text = "Usuń ten węzeł"
 	_d_delete.pressed.connect(_on_delete_current_pressed)
 	_details_fields.add_child(_d_delete)
 
@@ -373,16 +403,21 @@ func _rebuild_graph(data: DialogData) -> void:
 	var auto_y := 40.0
 	for id in data.lines.keys():
 		var line_id := str(id)
+		var line_data: Dictionary = data.lines[id]
 		var pos: Vector2
 		var has_saved_pos := data.positions.has(line_id)
 		if has_saved_pos:
 			pos = data.positions[line_id]
 		else:
 			pos = Vector2(340.0, auto_y)
-		var node := _create_line_node(line_id, data.lines[id], pos)
+		var node: DialogGraphNode
+		if _line_kind(line_data) == DialogIfNode.KIND:
+			node = _create_if_node(line_id, line_data, pos)
+		else:
+			node = _create_line_node(line_id, line_data, pos)
 		if not has_saved_pos:
 			# Przybliżona wysokość wierszy, żeby nowe pliki nie nachodziły na siebie.
-			auto_y += 300.0 + float(node.get_choice_count()) * 34.0 + 40.0
+			auto_y += 300.0 + float(node.output_count()) * 34.0 + 40.0
 		index += 1
 
 	_sync_all_connections()
@@ -413,6 +448,21 @@ func _create_line_node(line_id: String, line_data: Dictionary, pos: Vector2) -> 
 	node.delete_requested.connect(_on_delete_line_requested)
 	_nodes[line_id] = node
 	return node
+
+
+func _create_if_node(line_id: String, line_data: Dictionary, pos: Vector2) -> DialogIfNode:
+	var node := DialogIfNode.new()
+	node.name = line_id
+	_graph.add_child(node)
+	node.setup(line_id, line_data, pos)
+	node.changed.connect(_on_node_changed.bind(node))
+	node.delete_requested.connect(_on_delete_line_requested)
+	_nodes[line_id] = node
+	return node
+
+
+func _line_kind(line_data: Dictionary) -> String:
+	return str(line_data.get("type", "line")).to_lower()
 
 
 func _unique_line_id(base: String) -> String:
@@ -457,13 +507,36 @@ func _on_add_line_pressed() -> void:
 	_add_line_at(_graph.scroll_offset + Vector2(240, 160))
 
 
+func _on_add_if_pressed() -> void:
+	_add_if_at(_graph.scroll_offset + Vector2(240, 160))
+
+
 func _on_graph_popup_request(position: Vector2) -> void:
 	_popup_pos = position
 	_popup.popup(Rect2i(Vector2i(_graph.get_screen_position() + position), Vector2i.ZERO))
 
 
-func _on_popup_id_pressed(_id: int) -> void:
-	_add_line_at(_graph.scroll_offset + _popup_pos)
+func _on_popup_id_pressed(id: int) -> void:
+	if id == 1:
+		_add_if_at(_graph.scroll_offset + _popup_pos)
+	else:
+		_add_line_at(_graph.scroll_offset + _popup_pos)
+
+
+func _add_if_at(pos: Vector2) -> void:
+	var if_id := _unique_line_id("if")
+	var data := {
+		"type": DialogIfNode.KIND,
+		"condition": "",
+		"next_true": "",
+		"next_false": "",
+	}
+	var node := _create_if_node(if_id, data, pos)
+	_sync_all_connections()
+	_mark_dirty()
+	_validate()
+	_set_details_visible(true)
+	_populate_details(node)
 
 
 func _add_line_at(pos: Vector2) -> void:
@@ -500,20 +573,15 @@ func _on_connection_request(from_node: StringName, from_port: int, to_node: Stri
 		_validate()
 		return
 
-	var source: DialogLineNode = _nodes.get(str(from_node))
+	var source: DialogGraphNode = _nodes.get(str(from_node))
 	if source == null:
 		return
 	if str(from_node) == target_id:
 		return
+	if from_port < 0 or from_port >= source.output_count():
+		return
 
-	if from_port == 0:
-		source.next_target = target_id
-	elif from_port >= 1:
-		var idx := from_port - 1
-		if idx < source.choice_targets.size():
-			source.choice_targets[idx] = target_id
-		else:
-			return
+	source.set_output_target(from_port, target_id)
 	_sync_all_connections()
 	_refresh_summaries()
 	_mark_dirty()
@@ -525,14 +593,9 @@ func _on_disconnection_request(from_node: StringName, from_port: int, to_node: S
 	if str(from_node) == START_NODE_NAME:
 		_start_line_id = ""
 	else:
-		var source: DialogLineNode = _nodes.get(str(from_node))
-		if source != null:
-			if from_port == 0:
-				source.next_target = ""
-			elif from_port >= 1:
-				var idx := from_port - 1
-				if idx < source.choice_targets.size():
-					source.choice_targets[idx] = ""
+		var source: DialogGraphNode = _nodes.get(str(from_node))
+		if source != null and from_port >= 0 and from_port < source.output_count():
+			source.set_output_target(from_port, "")
 	_refresh_summaries()
 	_mark_dirty()
 	_validate()
@@ -542,7 +605,7 @@ func _on_delete_nodes_request(nodes: Array[StringName]) -> void:
 	for node_name in nodes:
 		if str(node_name) == START_NODE_NAME:
 			continue
-		var node: DialogLineNode = _nodes.get(str(node_name))
+		var node: DialogGraphNode = _nodes.get(str(node_name))
 		if node != null:
 			_delete_line(node)
 
@@ -557,24 +620,22 @@ func _on_delete_current_pressed() -> void:
 
 
 func _on_delete_line_requested(line_id: String) -> void:
-	var node: DialogLineNode = _nodes.get(line_id)
+	var node: DialogGraphNode = _nodes.get(line_id)
 	if node != null:
 		_delete_line(node)
 
 
-func _delete_line(node: DialogLineNode) -> void:
+func _delete_line(node: DialogGraphNode) -> void:
 	var line_id := node.line_id
 	if _start_line_id == line_id:
 		_start_line_id = ""
 	for id in _nodes.keys():
-		var other: DialogLineNode = _nodes[id]
+		var other: DialogGraphNode = _nodes[id]
 		if other == node:
 			continue
-		if other.next_target == line_id:
-			other.next_target = ""
-		for i in other.choice_targets.size():
-			if str(other.choice_targets[i]) == line_id:
-				other.choice_targets[i] = ""
+		for p in other.output_count():
+			if other.get_output_target(p) == line_id:
+				other.set_output_target(p, "")
 	_nodes.erase(line_id)
 	if is_instance_valid(node):
 		_graph.remove_child(node)
@@ -592,25 +653,21 @@ func _sync_all_connections() -> void:
 	if _start_node != null and _nodes.has(_start_line_id):
 		_graph.connect_node(START_NODE_NAME, 0, _start_line_id, 0)
 	for id in _nodes.keys():
-		var node: DialogLineNode = _nodes[id]
-		if node.next_target != "" and _nodes.has(node.next_target):
-			_graph.connect_node(node.name, 0, node.next_target, 0)
-		for i in node.choice_targets.size():
-			var target := str(node.choice_targets[i])
+		var node: DialogGraphNode = _nodes[id]
+		for p in node.output_count():
+			var target := node.get_output_target(p)
 			if target != "" and _nodes.has(target):
-				_graph.connect_node(node.name, 1 + i, target, 0)
+				_graph.connect_node(node.name, p, target, 0)
 
 
 func _refresh_summaries() -> void:
 	for id in _nodes.keys():
-		var node: DialogLineNode = _nodes[id]
+		var node: DialogGraphNode = _nodes[id]
 		var parts: Array = []
-		if node.next_target != "":
-			parts.append("Dalej → " + node.next_target)
-		for i in node.choice_targets.size():
-			var target := str(node.choice_targets[i])
+		for p in node.output_count():
+			var target := node.get_output_target(p)
 			if target != "":
-				parts.append("Wybór %d → %s" % [i + 1, target])
+				parts.append("%s → %s" % [node.output_label(p), target])
 		if parts.is_empty():
 			node.set_summary("Brak połączeń — przeciągnij ze strzałki po prawej.")
 		else:
@@ -620,15 +677,13 @@ func _refresh_summaries() -> void:
 		_update_details_connections(_current_node)
 
 
-func _update_details_connections(node: DialogLineNode) -> void:
+func _update_details_connections(node: DialogGraphNode) -> void:
 	var parts: Array = []
-	if node.next_target != "":
-		parts.append("Dalej → " + node.next_target)
-	for i in node.choice_targets.size():
-		var target := str(node.choice_targets[i])
-		parts.append("Wybór %d → %s" % [i + 1, target if target != "" else "(brak)"])
+	for p in node.output_count():
+		var target := node.get_output_target(p)
+		parts.append("%s → %s" % [node.output_label(p), target if target != "" else "(brak)"])
 	if parts.is_empty():
-		_d_connections.text = "Brak — linia kończy dialog lub nie jest połączona."
+		_d_connections.text = "Brak portów."
 	else:
 		_d_connections.text = "\n".join(parts)
 
@@ -636,7 +691,7 @@ func _update_details_connections(node: DialogLineNode) -> void:
 # ---------------------------------------------------------------- Szczegóły
 
 func _on_node_selected(node: Node) -> void:
-	if node is DialogLineNode:
+	if node is DialogGraphNode:
 		_current_node = node
 		_set_details_visible(true)
 		_populate_details(node)
@@ -661,14 +716,20 @@ func _set_details_visible(visible_state: bool) -> void:
 		_details_hint.visible = not visible_state
 
 
-func _populate_details(node: DialogLineNode) -> void:
+func _populate_details(node: DialogGraphNode) -> void:
 	_details_guard = true
 	var data := node.get_data()
 	_details_id.text = "ID: " + node.line_id
-	_d_speaker.text = str(data.get("speaker", ""))
-	_d_text.text = str(data.get("text", ""))
-	_d_emit.text = str(data.get("emit", ""))
-	_d_end.button_pressed = bool(data.get("end", false))
+	var is_if := node is DialogIfNode
+	_details_line.visible = not is_if
+	_details_if.visible = is_if
+	if is_if:
+		_d_condition.text = str(data.get("condition", ""))
+	else:
+		_d_speaker.text = str(data.get("speaker", ""))
+		_d_text.text = str(data.get("text", ""))
+		_d_emit.text = str(data.get("emit", ""))
+		_d_end.button_pressed = bool(data.get("end", false))
 	_update_details_connections(node)
 	_details_guard = false
 
@@ -681,19 +742,26 @@ func _on_detail_toggled(_pressed: bool) -> void:
 	_apply_details_to_node()
 
 
+func _on_condition_changed(_new_text: String) -> void:
+	_apply_details_to_node()
+
+
 func _apply_details_to_node() -> void:
 	if _details_guard or _current_node == null or not is_instance_valid(_current_node):
 		return
 	var data := _current_node.get_data()
-	data["speaker"] = _d_speaker.text
-	data["text"] = _d_text.text
-	data["emit"] = _d_emit.text
-	data["end"] = _d_end.button_pressed
+	if _current_node is DialogIfNode:
+		data["condition"] = _d_condition.text
+	else:
+		data["speaker"] = _d_speaker.text
+		data["text"] = _d_text.text
+		data["emit"] = _d_emit.text
+		data["end"] = _d_end.button_pressed
 	_current_node.apply_data(data)
 	_on_node_changed(_current_node)
 
 
-func _on_node_changed(node: DialogLineNode) -> void:
+func _on_node_changed(node: DialogGraphNode) -> void:
 	_sync_all_connections()
 	_refresh_summaries()
 	if node == _current_node:
@@ -711,7 +779,7 @@ func _collect_data() -> DialogData:
 	if _start_node != null:
 		data.positions[DialogData.START_POSITION_KEY] = _start_node.position_offset
 	for id in _nodes.keys():
-		var node: DialogLineNode = _nodes[id]
+		var node: DialogGraphNode = _nodes[id]
 		data.lines[id] = node.get_data()
 		data.positions[id] = node.position_offset
 	return data

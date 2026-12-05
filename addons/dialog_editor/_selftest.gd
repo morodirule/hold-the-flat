@@ -50,6 +50,52 @@ func _initialize() -> void:
 	else:
 		print("Walidator wykrył %d błędów dla złego dialogu" % bad_errors)
 
+	# Węzeł IF: walidacja + round-trip JSON.
+	var if_data: DialogData = DialogData.load_from_file("res://assets/dialogs/if_demo.json")
+	if if_data == null:
+		failures.append("nie wczytano if_demo.json")
+	else:
+		var if_errors := 0
+		for issue in DialogValidator.validate(if_data):
+			if str(issue.get("severity", "")) == "error":
+				if_errors += 1
+		if if_errors != 0:
+			failures.append("if_demo ma %d błędów walidacji" % if_errors)
+		else:
+			print("if_demo OK: %d linii" % if_data.lines.size())
+		if str(if_data.lines.get("sprawdz_klucze", {}).get("type", "")) != "if":
+			failures.append("if_demo: brak węzła type=if po wczytaniu")
+		var if_tmp := "user://selftest_if.json"
+		if if_data.save_to_file(if_tmp) != OK:
+			failures.append("if_demo: zapis nie powiódł się")
+		else:
+			var if_reloaded := DialogData.load_from_file(if_tmp)
+			if if_reloaded == null or str(if_reloaded.lines.get("sprawdz_klucze", {}).get("type", "")) != "if":
+				failures.append("if_demo: round-trip zgubił węzeł IF")
+			else:
+				print("IF round-trip OK")
+
+	# Ewaluacja warunków (bez uruchamiania gry).
+	var manager_script := load("res://assets/scripts/dialog_manager.gd")
+	var mgr: Node = manager_script.new()
+	var cond_cases := [
+		["", {}, true],
+		["ma_klucze", {"ma_klucze": true}, true],
+		["ma_klucze", {"ma_klucze": false}, false],
+		["!ma_klucze", {"ma_klucze": false}, true],
+		["liczba >= 3", {"liczba": 5}, true],
+		["liczba >= 3", {"liczba": 2}, false],
+		["liczba < 3", {"liczba": 2}, true],
+		["imie == Ala", {"imie": "Ala"}, true],
+		["imie != Ala", {"imie": "Ala"}, false],
+	]
+	for case in cond_cases:
+		var got: bool = mgr.eval_condition(str(case[0]), case[1])
+		if got != bool(case[2]):
+			failures.append("warunek '%s' dał %s, oczekiwano %s" % [case[0], got, case[2]])
+	mgr.free()
+	print("Sprawdzono %d warunków" % cond_cases.size())
+
 	# Budowa panelu edytora (exercises _build_ui + _new_dialog).
 	var panel := DialogEditorPanel.new()
 	root.add_child(panel)
