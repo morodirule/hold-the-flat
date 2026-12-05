@@ -1,0 +1,193 @@
+[gd_scene format=3 uid="uid://1885bvc4r0qq"]
+
+[ext_resource type="Script" path="res://assets/ui/phone_screen.gd" id="1_screen"]
+[ext_resource type="Theme" path="res://assets/ui/phone_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battery"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.66, 0.45, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[node name="PhoneScreen" type="Control"]
+visible = false
+position = Vector2(97, -296)
+size = Vector2(224, 500)
+rotation = 0.022
+pivot_offset = Vector2(112, 250)
+mouse_filter = 0
+theme = ExtResource("2_theme")
+script = ExtResource("1_screen")
+
+[node name="ScreenPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="ScreenPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="ScreenPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="StatusBar" type="HBoxContainer" parent="ScreenPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Clock" type="Label" parent="ScreenPanel/Margin/VBox/StatusBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.76, 0.4, 1)
+theme_override_font_sizes/font_size = 10
+text = "00:00"
+
+[node name="Signal" type="HBoxContainer" parent="ScreenPanel/Margin/VBox/StatusBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+alignment = 2
+mouse_filter = 2
+
+[node name="Bar1" type="ColorRect" parent="ScreenPanel/Margin/VBox/StatusBar/Signal"]
+custom_minimum_size = Vector2(2, 3)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0.72, 0.66, 0.45, 1)
+
+[node name="Bar2" type="ColorRect" parent="ScreenPanel/Margin/VBox/StatusBar/Signal"]
+custom_minimum_size = Vector2(2, 5)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0.72, 0.66, 0.45, 1)
+
+[node name="Bar3" type="ColorRect" parent="ScreenPanel/Margin/VBox/StatusBar/Signal"]
+custom_minimum_size = Vector2(2, 7)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0.95, 0.76, 0.4, 1)
+
+[node name="BatteryIcon" type="PanelContainer" parent="ScreenPanel/Margin/VBox/StatusBar"]
+custom_minimum_size = Vector2(11, 7)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_battery")
+
+[node name="Fill" type="ColorRect" parent="ScreenPanel/Margin/VBox/StatusBar/BatteryIcon"]
+layout_mode = 2
+color = Color(0.72, 0.66, 0.45, 1)
+
+[node name="Battery" type="Label" parent="ScreenPanel/Margin/VBox/StatusBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.66, 0.45, 1)
+theme_override_font_sizes/font_size = 9
+text = "87%"
+
+[node name="Header" type="Label" parent="ScreenPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 17
+text = "2020 SIM"
+
+[node name="Separator" type="ColorRect" parent="ScreenPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.33, 0.3, 0.21, 1)
+
+[node name="HomePage" type="VBoxContainer" parent="ScreenPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="Subtitle" type="Label" parent="ScreenPanel/Margin/VBox/HomePage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
+theme_override_font_sizes/font_size = 8
+text = "TELEFON · 2020"
+
+[node name="AppGrid" type="GridContainer" parent="ScreenPanel/Margin/VBox/HomePage"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="Spacer" type="Control" parent="ScreenPanel/Margin/VBox/HomePage"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="ScreenPanel/Margin/VBox/HomePage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
+theme_override_font_sizes/font_size = 8
+text = "F SCHOWAJ   ENTER WYBIERZ"
+horizontal_alignment = 1
+
+[node name="AppPage" type="VBoxContainer" parent="ScreenPanel/Margin/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="AppHeader" type="HBoxContainer" parent="ScreenPanel/Margin/VBox/AppPage"]
+layout_mode = 2
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="ScreenPanel/Margin/VBox/AppPage/AppHeader"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "< WRÓĆ"
+
+[node name="AppTitle" type="Label" parent="ScreenPanel/Margin/VBox/AppPage/AppHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 10
+text = "APLIKACJA"
+horizontal_alignment = 2
+
+[node name="Separator" type="ColorRect" parent="ScreenPanel/Margin/VBox/AppPage"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.33, 0.3, 0.21, 1)
+
+[node name="AppBody" type="RichTextLabel" parent="ScreenPanel/Margin/VBox/AppPage"]
+layout_mode = 2
+size_flags_vertical = 3
+scroll_active = true
+theme_override_colors/default_color = Color(0.72, 0.69, 0.56, 1)
+theme_override_constants/line_separation = 3
+theme_override_font_sizes/normal_font_size = 10
+
+[node name="AppHint" type="Label" parent="ScreenPanel/Margin/VBox/AppPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
+theme_override_font_sizes/font_size = 8
+text = "F SCHOWAJ"
+horizontal_alignment = 1
+
+[node name="HomeBar" type="ColorRect" parent="ScreenPanel/Margin/VBox"]
+custom_minimum_size = Vector2(46, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(0.5, 0.47, 0.36, 0.7)
