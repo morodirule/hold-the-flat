@@ -60,6 +60,14 @@ func is_taken() -> bool:
 	return _taken
 
 
+## Oznacza przycisk jako zabrany bez dodawania do ekwipunku.
+## Używane przez wnętrza sklepów do pokazania łupu zgarniętego wcześniej
+## tego samego dnia (anti-farming: półka nie odrasta po wyjściu/wejściu).
+func mark_as_taken() -> void:
+	_taken = true
+	_mark_taken()
+
+
 func get_display_name() -> String:
 	return _resolved_title
 

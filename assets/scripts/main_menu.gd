@@ -55,6 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_graj_pressed() -> void:
+	_reset_run_state()
 	var fade = get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
 		await fade.fade_to_scene(first_scene_path)
@@ -158,6 +159,26 @@ func _on_continue_pressed() -> void:
 	if sv != null and sv.has_method("load_game"):
 		if not bool(sv.call("load_game")):
 			_graj_button.grab_focus()
+
+
+## Świeża gra = czyste statyki dzienne (sklepy), zadania, ekwipunek i kampania.
+## Bez tego static `visited_shop_today` / `claimed_items` przeżywa powrót do menu.
+func _reset_run_state() -> void:
+	const ShopScript := preload("res://assets/scripts/shop_manager.gd")
+	ShopScript.visited_shop_today = ""
+	ShopScript.visited_day = -1
+	ShopScript.claimed_items.clear()
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm != null and tm.has_method("reset"):
+		tm.call("reset")
+	elif tm != null and tm.has_method("reset_progress"):
+		tm.call("reset_progress")
+	var im := get_node_or_null("/root/InventoryManager")
+	if im != null and im.has_method("reset"):
+		im.call("reset")
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm != null and cm.has_method("reset_campaign"):
+		cm.call("reset_campaign")
 
 
 func _setup_hover_button(button: TextureButton) -> void:

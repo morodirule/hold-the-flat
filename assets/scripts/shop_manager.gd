@@ -47,6 +47,11 @@ const SHOPS: Dictionary = {
 ## odblokowuje sklepy. Bez CampaignManagera działa jak blokada na sesję.
 static var visited_shop_today: String = ""
 static var visited_day: int = -1
+## "shop_id:item_id" -> int dnia (CampaignManager.day), kiedy towar zabrano.
+## Zapobiega farmieniu przez wchodzenie/wychodzenie z tego samego sklepu:
+## półka po zabraniu nie odrasta aż do zmiany dnia. Dzień -1 = brak
+## CampaignManagera: wpis blokuje do ręcznego resetu.
+static var claimed_items: Dictionary = {}
 
 # TODO(DayManager): ten skrypt czyta dzień z CampaignManager (EndDay w dialogach
 # kończy dzień). current_day tylko odzwierciedla CampaignManager.day.
@@ -107,6 +112,7 @@ func enter_shop(shop_id: String) -> bool:
 func reset_day_stub() -> void:
 	visited_shop_today = ""
 	visited_day = -1
+	claimed_items.clear()
 
 
 ## Dzień wg CampaignManager.day (autoload). -1, gdy niedostępny.
@@ -127,6 +133,109 @@ func _sync_day() -> void:
 	if visited_shop_today != "" and today != -1 and visited_day != -1 and visited_day != today:
 		visited_shop_today = ""
 		visited_day = -1
+	_prune_claims(today)
+
+
+## Klucz wpisu łupu dziennego.
+static func claim_key(shop_id: String, item_id: String) -> String:
+	return "%s:%s" % [shop_id.strip_edges(), item_id.strip_edges()]
+
+
+## Dzień wg CampaignManagera (publiczne, żeby wnętrza sklepów mogły
+## pytać o stan łupu bez instancji ShopManagera na scenie).
+func today() -> int:
+	return _campaign_day()
+
+
+## Czy dany towar ze sklepu został już dziś zabrany.
+func is_claimed(shop_id: String, item_id: String) -> bool:
+	_sync_day()
+	var key := claim_key(shop_id, item_id)
+	if not claimed_items.has(key):
+		return false
+	var day: int = int(claimed_items[key])
+	var now := _campaign_day()
+	if now == -1:
+		return true
+	return day == now
+
+
+## Statyczny wariant dla scen wnętrz (bez węzła ShopManagera).
+static func is_claimed_static(shop_id: String, item_id: String, today: int) -> bool:
+	var key := claim_key(shop_id, item_id)
+	if not claimed_items.has(key):
+		return false
+	if today == -1:
+		return true
+	return int(claimed_items[key]) == today
+
+
+## Oznacza towar jako zabrany dziś. Zwraca false, gdy już był zabrany.
+func mark_claimed(shop_id: String, item_id: String) -> bool:
+	_sync_day()
+	var key := claim_key(shop_id, item_id)
+	var now := _campaign_day()
+	if claimed_items.has(key):
+		if now == -1:
+			return false
+		if int(claimed_items[key]) == now:
+			return false
+	claimed_items[key] = now
+	return true
+
+
+## Statyczny wariant dla scen wnętrz (bez węzła ShopManagera).
+static func mark_claimed_static(shop_id: String, item_id: String, today: int) -> bool:
+	var key := claim_key(shop_id, item_id)
+	if claimed_items.has(key):
+		if today == -1:
+			return false
+		if int(claimed_items[key]) == today:
+			return false
+	claimed_items[key] = today
+	return true
+
+
+## Czy cały asortyment sklepu jest dziś wyczerpany.
+func is_shop_emptied_today(shop_id: String, item_ids: Array) -> bool:
+	if item_ids.is_empty():
+		return false
+	for item_id in item_ids:
+		if not is_claimed(shop_id, str(item_id)):
+			return false
+	return true
+
+
+## Wpisy z poprzednich dni nie blokują już półki — czyścimy je leniwie.
+func _prune_claims(today: int) -> void:
+	if today == -1:
+		return
+	var stale: Array = []
+	for key in claimed_items.keys():
+		if int(claimed_items[key]) != today:
+			stale.append(key)
+	for key in stale:
+		claimed_items.erase(key)
+
+
+## Stan do SaveManagera (ulotny, ale zapisywany żeby wczytanie nie odrastało półki).
+func get_save_state() -> Dictionary:
+	return {
+		"visited_shop_today": visited_shop_today,
+		"visited_day": visited_day,
+		"claimed_items": claimed_items.duplicate(),
+	}
+
+
+func apply_save_state(state: Dictionary) -> void:
+	visited_shop_today = str(state.get("visited_shop_today", ""))
+	visited_day = int(state.get("visited_day", -1))
+	claimed_items.clear()
+	var saved: Variant = state.get("claimed_items", {})
+	if typeof(saved) == TYPE_DICTIONARY:
+		for key in (saved as Dictionary).keys():
+			claimed_items[str(key)] = int((saved as Dictionary)[key])
+	_sync_day()
 
 
 func _prompt(text: String) -> void:

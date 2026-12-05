@@ -21,6 +21,7 @@ const DEFAULT_FLAG := "intro_played"
 const DEFAULT_TASKS := ["d1_regulamin", "d1_spis", "d1_piwnica"]
 const DEFAULT_THOUGHTS_DIALOG := "res://assets/dialogs/IntroThoughts.json"
 const PROMPT_TEXT := "[E] Dalej"
+const REPLY_DELAY := 3.0
 
 var _data: Dictionary = {}
 var _active: bool = false
@@ -92,9 +93,10 @@ func _play_thread() -> void:
 		_phone_screen.call("clear_thread")
 	_set_prompt(PROMPT_TEXT)
 	var first := true
-	for message in messages:
+	for i in messages.size():
 		if not _alive():
 			return
+		var message: Variant = messages[i]
 		if typeof(message) != TYPE_DICTIONARY:
 			continue
 		if _phone_screen != null:
@@ -105,8 +107,46 @@ func _play_thread() -> void:
 		else:
 			_notify()
 		await _wait(0.25)
-		if not await _wait_for_advance():
+		# Własna wiadomość "wysyła" się sama — odpowiedź rozmówcy
+		# przychodzi po chwili automatycznie (E pomija czekanie).
+		if bool(message.get("outgoing", false)) and _has_incoming_reply(messages, i):
+			_set_prompt(_reply_prompt(messages, i))
+			if not await _wait_reply():
+				return
+			_set_prompt(PROMPT_TEXT)
+		elif not await _wait_for_advance():
 			return
+
+
+## Czy po wiadomości wychodzącej idzie jeszcze jakaś przychodząca.
+func _has_incoming_reply(messages: Array, index: int) -> bool:
+	for j in range(index + 1, messages.size()):
+		var later: Variant = messages[j]
+		if typeof(later) != TYPE_DICTIONARY:
+			continue
+		if not bool(later.get("outgoing", false)):
+			return true
+	return false
+
+
+## "Ktoś pisze…" z imieniem autora najbliższej przychodzącej odpowiedzi.
+func _reply_prompt(messages: Array, index: int) -> String:
+	for j in range(index + 1, messages.size()):
+		var later: Variant = messages[j]
+		if typeof(later) == TYPE_DICTIONARY and not bool(later.get("outgoing", false)):
+			return "[%s pisze…]  [E] Pomiń" % str(later.get("sender", "?"))
+	return "[E] Dalej"
+
+
+## Czeka REPLY_DELAY na odpowiedź; wciśnięcie E (context) pomija czekanie.
+func _wait_reply() -> bool:
+	_advance_pressed = false
+	var waited := 0.0
+	while _alive() and not _advance_pressed and waited < REPLY_DELAY:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	_advance_pressed = false
+	return _alive()
 
 
 func _wait_for_advance() -> bool:

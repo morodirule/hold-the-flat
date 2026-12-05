@@ -11,6 +11,9 @@ extends Control
 
 const BACK_SCENE := "res://assets/scenes/levels/dwor.tscn"
 const ITEM_PICKUP_SCENE := "res://assets/scenes/prefabs/item_pickup_2d.tscn"
+## ShopManager jest węzłem mapy dworu, więc stan dziennego łupu czytamy
+## przez klasę skryptu (static vars), tak samo jak robi to debug_overlay.
+const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
 
 const SHOP_DATA: Dictionary = {
 	"sklep": {
@@ -85,6 +88,8 @@ func _ready() -> void:
 	_build_ui()
 	if _is_shelf_locked() and is_instance_valid(_feedback):
 		_feedback.text = "Potrzebujesz łomu, żeby przeszukać gratownię."
+	elif _is_shop_emptied_today() and is_instance_valid(_feedback):
+		_feedback.text = "Półka pusta — dziś już tu byłeś. Wróć jutro."
 	_refresh_inventory()
 	_connect_inventory()
 	await get_tree().process_frame
@@ -304,6 +309,9 @@ func _fill_grid() -> void:
 		var item_id := str(row.get("id", "")).strip_edges()
 		if item_id == "":
 			continue
+		# Anti-farming: towar zabrany dziś nie odrasta po wyjściu/wejściu.
+		# Pokazujemy go jako "wzięto" zamiast aktywnego przycisku.
+		var already_taken := _is_claimed(item_id)
 		# Bez statycznej adnotacji typu: prefab ma własny skrypt (ItemPickup2D),
 		# a nazwa klasy może nie być jeszcze w cache przy pierwszym uruchomieniu.
 		var pickup: Node = pickup_scene.instantiate()
@@ -315,6 +323,8 @@ func _fill_grid() -> void:
 			(pickup as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pickup.connect("picked_up", _on_item_picked)
 		_grid.add_child(pickup)
+		if already_taken and pickup.has_method("mark_as_taken"):
+			pickup.call("mark_as_taken")
 
 
 ## Gratownia w Stonce jest pusta, dopóki gracz nie ma łomu
@@ -323,6 +333,42 @@ func _is_shelf_locked() -> bool:
 	if shop_id != "stonka":
 		return false
 	return not _player_has(CROWBAR_ITEM_ID)
+
+
+## Dzień wg CampaignManagera (-1, gdy niedostępny).
+func _today() -> int:
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null:
+		return -1
+	var day_value: Variant = cm.get("day")
+	if typeof(day_value) == TYPE_INT:
+		return int(day_value)
+	return -1
+
+
+## Czy towar został już dziś zabrany (anti-farming między wizytami).
+func _is_claimed(item_id: String) -> bool:
+	return bool(SHOP_SCRIPT.is_claimed_static(shop_id, item_id, _today()))
+
+
+## Próba oznaczenia towaru jako zabranego. False = już był zabrany dziś.
+func _try_claim(item_id: String) -> bool:
+	return bool(SHOP_SCRIPT.mark_claimed_static(shop_id, item_id, _today()))
+
+
+## Czy cały asortyment sklepu jest dziś wyczerpany.
+func _is_shop_emptied_today() -> bool:
+	var data: Dictionary = SHOP_DATA.get(shop_id, {})
+	var entries: Array = data.get("items", [])
+	if entries.is_empty():
+		return false
+	for entry in entries:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var item_id := str((entry as Dictionary).get("id", "")).strip_edges()
+		if item_id == "" or not _is_claimed(item_id):
+			return false
+	return true
 
 
 func _player_has(item_id: String) -> bool:
@@ -376,13 +422,26 @@ func _refresh_inventory() -> void:
 
 
 func _on_item_picked(item_id: String, count: int) -> void:
+	# Twardy bezpiecznik anti-farming: gdyby przycisk był mimo wszystko
+	# aktywny (np. podwójny sygnał), cofamy drugie dodanie do ekwipunku.
+	if not _try_claim(item_id):
+		var inventory_undo := get_node_or_null("/root/InventoryManager")
+		if inventory_undo != null and inventory_undo.has_method("remove"):
+			inventory_undo.call("remove", item_id, count)
+		if is_instance_valid(_feedback):
+			_feedback.text = "Już dziś zabrano ten towar. Wróć jutro."
+		_refresh_inventory()
+		return
 	var display_name := item_id
 	var inventory := get_node_or_null("/root/InventoryManager")
 	if inventory != null and inventory.has_method("get_definition"):
 		var definition: Dictionary = inventory.call("get_definition", item_id)
 		display_name = str(definition.get("name", item_id))
 	if is_instance_valid(_feedback):
-		_feedback.text = "Wzięto: %s +%d" % [display_name, count]
+		if _is_shop_emptied_today():
+			_feedback.text = "Wzięto: %s +%d (półka pusta na dziś)" % [display_name, count]
+		else:
+			_feedback.text = "Wzięto: %s +%d" % [display_name, count]
 	_refresh_inventory()
 	_try_complete_supply_tasks()
 

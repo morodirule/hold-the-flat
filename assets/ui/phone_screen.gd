@@ -99,25 +99,58 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	# Przewijanie czatu (strzałki/d-pad, PgUp/PgDn, Home/End). Kółko myszy
-	# obsługuje natywnie ScrollContainer.
-	if current_app() == "sms" and _chat_with != "":
+	# Przewijanie: strzałki/d-pad, PgUp/PgDn, Home/End oraz kółko myszy.
+	# Kółko obsługujemy jawnie, bo przy przechwyconym kursorze nie zawsze
+	# trafia w kontrolkę pod nim. Unhandled działa po nawigacji focusu GUI,
+	# więc strzałki na liście kontaktów najpierw przenoszą focus między
+	# wierszami (follow_focus), a dopiero potem przewijają.
+	var box := _active_scroll_box()
+	if box != null:
 		var scrolled := true
-		if event.is_action("ui_down"):
-			_sms_chat.scroll_vertical += 30
-		elif event.is_action("ui_up"):
-			_sms_chat.scroll_vertical -= 30
-		elif event.is_action("ui_pgdown"):
-			_sms_chat.scroll_vertical += int(_sms_chat.size.y)
-		elif event.is_action("ui_pgup"):
-			_sms_chat.scroll_vertical -= int(_sms_chat.size.y)
-		elif event.is_action("ui_home"):
-			_sms_chat.scroll_vertical = 0
-		elif event.is_action("ui_end"):
-			_sms_chat.scroll_vertical = int(_sms_chat.get_v_scroll_bar().max_value)
+		if _scroll_action(event, ["ui_down"]):
+			box.scroll_vertical += 30
+		elif _scroll_action(event, ["ui_up"]):
+			box.scroll_vertical -= 30
+		elif _scroll_action(event, ["ui_page_down", "ui_pgdown"]):
+			box.scroll_vertical += int(box.size.y)
+		elif _scroll_action(event, ["ui_page_up", "ui_pgup"]):
+			box.scroll_vertical -= int(box.size.y)
+		elif _scroll_action(event, ["ui_home"]):
+			box.scroll_vertical = 0
+		elif _scroll_action(event, ["ui_end"]):
+			box.scroll_vertical = int(box.get_v_scroll_bar().max_value)
+		elif _wheel(event, MOUSE_BUTTON_WHEEL_DOWN):
+			box.scroll_vertical += 60
+		elif _wheel(event, MOUSE_BUTTON_WHEEL_UP):
+			box.scroll_vertical -= 60
 		else:
 			scrolled = false
 		if scrolled:
+			get_viewport().set_input_as_handled()
+			return
+	elif current_app() == "flashlight" and _app_body.visible:
+		# Latarka nie ma ScrollContainera — długą listę zadań przewija
+		# RichTextLabel (kółko + klawisze).
+		var moved := true
+		if _scroll_action(event, ["ui_down"]):
+			_scroll_flashlight(3)
+		elif _scroll_action(event, ["ui_up"]):
+			_scroll_flashlight(-3)
+		elif _scroll_action(event, ["ui_page_down", "ui_pgdown"]):
+			_scroll_flashlight(_app_body.get_visible_line_count())
+		elif _scroll_action(event, ["ui_page_up", "ui_pgup"]):
+			_scroll_flashlight(-_app_body.get_visible_line_count())
+		elif _scroll_action(event, ["ui_home"]):
+			_scroll_flashlight(-1000000)
+		elif _scroll_action(event, ["ui_end"]):
+			_scroll_flashlight(1000000)
+		elif _wheel(event, MOUSE_BUTTON_WHEEL_DOWN):
+			_scroll_flashlight(3)
+		elif _wheel(event, MOUSE_BUTTON_WHEEL_UP):
+			_scroll_flashlight(-3)
+		else:
+			moved = false
+		if moved:
 			get_viewport().set_input_as_handled()
 			return
 	# ENTER na aplikacji LATARKA przełącza światło.
@@ -126,6 +159,42 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_toggle_flashlight()
 		get_viewport().set_input_as_handled()
+
+
+func _wheel(event: InputEvent, button: MouseButton) -> bool:
+	return event is InputEventMouseButton and event.pressed and event.button_index == button
+
+
+## Własny offset przewijania latarki (RichTextLabel nie wystawia gettera).
+var _flashlight_scroll: int = 0
+
+
+func _scroll_flashlight(delta_lines: int) -> void:
+	var total := _app_body.get_line_count()
+	var shown := maxi(1, _app_body.get_visible_line_count())
+	_flashlight_scroll = clampi(_flashlight_scroll + delta_lines, 0, maxi(0, total - shown))
+	_app_body.scroll_to_line(_flashlight_scroll)
+
+
+## ScrollContainer aktualnie widocznej listy (czat / kontakty / zadania).
+## Zwraca null na latarce (tam nie ma listy do przewijania).
+func _active_scroll_box() -> ScrollContainer:
+	if current_app() == "sms":
+		if _chat_with != "":
+			return _sms_chat if _sms_chat.visible else null
+		return _sms_list if _sms_list.visible else null
+	if current_app() == "tasks":
+		return _tasks_list if _tasks_list.visible else null
+	return null
+
+
+## Porównanie akcji z tolerancją na aliasy (projekt używa ui_page_*,
+## starsze mapy ui_pg*). Brak has_action = brak błędu InputMap w konsoli.
+func _scroll_action(event: InputEvent, names: Array[String]) -> bool:
+	for action_name in names:
+		if InputMap.has_action(action_name) and event.is_action(action_name):
+			return true
+	return false
 
 
 func show_screen(_instant: bool = false, reset: bool = true) -> void:
@@ -320,6 +389,8 @@ func _refresh() -> void:
 		"flashlight":
 			_set_bg(BG_IDLE)
 			_app_body.text = _flashlight_text()
+			_flashlight_scroll = 0
+			_app_body.scroll_to_line(0)
 		"sms":
 			if _chat_with == "":
 				_set_bg(BG_CONTACTS)
@@ -402,11 +473,50 @@ func _thread_with(partner: String) -> Array[Dictionary]:
 
 
 func _rebuild_contacts() -> void:
+	# Odbudowa wierszy usuwa (queue_free) przycisk, który miał focus —
+	# zapamiętaj nadawcę spod focusu i przywróć go po przebudowie, żeby
+	# strzałki/gamepad + Enter dalej otwierały czat.
+	var keep := _focused_contact_sender()
 	for child in _contacts_box.get_children():
 		child.queue_free()
 	for sender in _contacts():
 		_contacts_box.add_child(_contact_row(sender, _unread.has(sender)))
 	_snap_bottom(_sms_list)
+	_restore_contacts_focus.call_deferred(keep)
+
+
+## Nadawca wiersza, który ma teraz focus ("" gdy żaden).
+func _focused_contact_sender() -> String:
+	if not is_inside_tree():
+		return ""
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner == null or not is_instance_valid(focus_owner):
+		return ""
+	var btn := focus_owner as Button
+	if btn == null or not _contacts_box.is_ancestor_of(btn):
+		return ""
+	# Hit ma tooltip_text = sender (patrz _contact_row).
+	return str(btn.tooltip_text)
+
+
+## Po przebudowie listy kontaktów focus ląduje na wierszu `preferred`
+## (poprzednio wybrany nadawca), a gdy go nie ma — na pierwszym wierszu.
+func _restore_contacts_focus(preferred: String = "") -> void:
+	if not visible or current_app() != "sms" or _chat_with != "":
+		return
+	if not is_inside_tree():
+		return
+	var target: Button = null
+	if preferred != "":
+		for child in _contacts_box.get_children():
+			var hit := child.get_node_or_null("Hit") as Button
+			if hit != null and str(hit.tooltip_text) == preferred:
+				target = hit
+				break
+	if target == null:
+		target = _first_contact_button()
+	if target != null and is_instance_valid(target):
+		target.grab_focus()
 
 
 func _contact_row(sender: String, has_new: bool) -> Control:
@@ -449,9 +559,13 @@ func _rebuild_chat() -> void:
 		var who := "TY" if outgoing else _chat_with
 		var when := str(message.get("time", ""))
 		var head := who if when == "" else "%s · %s" % [who, when]
+		var body := str(message.get("text", ""))
+		if (head + "\n" + body).length() <= 80:
+			_chat_box.add_child(_bubble_card(body, head, outgoing))
+			continue
 		var first := true
-		for chunk in _chunk_text(str(message.get("text", "")), 200):
-			_chat_box.add_child(_bubble_card(chunk, head if first else ""))
+		for chunk in _chunk_text(body, 150):
+			_chat_box.add_child(_bubble_card(chunk, head if first else "", outgoing))
 			first = false
 	_snap_bottom(_sms_chat)
 
@@ -483,19 +597,46 @@ func _snap_bottom(box: ScrollContainer) -> void:
 	box.scroll_vertical = int(box.get_v_scroll_bar().max_value)
 
 
+## Lustrzane odbicie _snap_bottom: po przebudowie listy zadań pokazuje jej
+## górę (pierwsze zadanie). Ta sama logika stabilizacji + token, żeby nowy
+## snap unieważniał starszy.
+func _snap_top(box: ScrollContainer) -> void:
+	if not is_inside_tree():
+		return
+	_snap_token += 1
+	var token := _snap_token
+	var last := -1.0
+	var stable := 0
+	for i in 12:
+		await get_tree().process_frame
+		if token != _snap_token or not is_instance_valid(box) or not box.visible:
+			return
+		var m := box.get_v_scroll_bar().max_value
+		if is_equal_approx(m, last):
+			stable += 1
+		else:
+			stable = 0
+		last = m
+		if stable >= 2:
+			break
+	box.scroll_vertical = 0
+
+
 ## Dzieli długi tekst na kawałki po granicach słów — każdy dymek ma
 ## stałą wysokość, więc zamiast upychać, dokładamy kolejny dymek.
+## (Determinystyczne układanie słów; String.rfind ma tu mylącą semantykę.)
 func _chunk_text(text: String, limit: int) -> Array[String]:
 	var out: Array[String] = []
-	var rest := text.strip_edges()
-	while rest.length() > limit:
-		var cut := rest.rfind(" ", rest.length() - 1 if rest.length() <= limit else limit)
-		if cut < limit / 2:
-			cut = limit
-		out.append(rest.left(cut).strip_edges())
-		rest = rest.substr(cut).strip_edges()
-	if rest != "":
-		out.append(rest)
+	var cur := ""
+	for word in text.strip_edges().split(" ", false):
+		var add := word if cur == "" else " " + word
+		if cur.length() + add.length() > limit and cur != "":
+			out.append(cur)
+			cur = word
+		else:
+			cur += add
+	if cur != "":
+		out.append(cur)
 	if out.is_empty():
 		out.append("…")
 	return out
@@ -507,7 +648,7 @@ func _chunk_text(text: String, limit: int) -> Array[String]:
 const CARD_W := 200.0
 
 
-func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: float, pad_r: float, pad_b: float, center: bool = false) -> Control:
+func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: float, pad_r: float, pad_b: float, center: bool = false, flip_art: bool = false) -> Control:
 	var tex := load(tex_path) as Texture2D
 	var row := Control.new()
 	var h := CARD_W * float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
@@ -517,6 +658,7 @@ func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: flo
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_SCALE
+	art.flip_h = flip_art
 	art.texture = tex
 	row.add_child(art)
 	var label := Label.new()
@@ -538,10 +680,10 @@ func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: flo
 	return row
 
 
-func _bubble_card(body_text: String, head: String) -> Control:
+func _bubble_card(body_text: String, head: String, outgoing: bool = false) -> Control:
 	var full := body_text if head == "" else "%s\n%s" % [head, body_text]
-	var tex := BUBBLE_BIG if full.length() > 110 else BUBBLE_SMALL
-	return _art_card(tex, full, 13, 16.0, 10.0, 12.0, 18.0)
+	var tex := BUBBLE_BIG if full.length() > 85 else BUBBLE_SMALL
+	return _art_card(tex, full, 13, 16.0, 10.0, 12.0, 18.0, false, outgoing)
 
 
 # ------------------------------------------------------------------ zadania
@@ -553,13 +695,16 @@ func _rebuild_tasks() -> void:
 	var manager := get_node_or_null("/root/TaskManager")
 	if manager == null or not manager.has_method("get_tasks"):
 		_tasks_box.add_child(_plain_label("BRAK ZADAŃ"))
+		_snap_top(_tasks_list)
 		return
 	var tasks: Array = manager.call("get_tasks")
 	if tasks.is_empty():
 		_tasks_box.add_child(_plain_label("BRAK ZADAŃ\nPogdaj z sąsiadem.\n[J otwiera dziennik]"))
+		_snap_top(_tasks_list)
 		return
 	for task in tasks:
-		_tasks_box.add_child(_task_card(task))
+		for card in _task_cards(task):
+			_tasks_box.add_child(card)
 	var im := get_node_or_null("/root/InventoryManager")
 	if im != null and im.has_method("get_item_list"):
 		var items: Array = im.call("get_item_list")
@@ -567,35 +712,63 @@ func _rebuild_tasks() -> void:
 			var parts: Array[String] = []
 			for it in items:
 				parts.append("%sx%d" % [str(it.get("name", it.get("id", "?"))), int(it.get("count", 1))])
-			_tasks_box.add_child(_task_note("EKWIPUNEK: " + ", ".join(parts)))
+			for c in _note_cards("EKWIPUNEK: " + ", ".join(parts)):
+				_tasks_box.add_child(c)
 	if manager.has_method("get_completed_tasks"):
 		var done: Array = manager.call("get_completed_tasks")
 		if not done.is_empty():
-			_tasks_box.add_child(_task_note("UKOŃCZONE: %d" % done.size()))
+			for c in _note_cards("UKOŃCZONE: %d" % done.size()):
+				_tasks_box.add_child(c)
+	_snap_top(_tasks_list)
 
 
 func _tasks_header() -> Control:
 	return _art_card(TASK_SMALL, "Zadania", 20, 16.0, 8.0, 16.0, 8.0, true)
 
 
-func _task_card(task: Dictionary) -> Control:
+func _task_cards(task: Dictionary) -> Array[Control]:
 	var desc := str(task.get("description", "?"))
 	var lines: Array[String] = []
 	var is_ready := bool(task.get("ready", false))
-	lines.append("%s %s" % ["[X]" if is_ready else "[ ]", desc])
+	# Stan pokazuje wbudowany kwadrat karty (i przygaszenie całości),
+	# więc opis nie potrzebuje nawiasów — tylko ukończone dostaje "X ".
+	lines.append(("%s%s" % ["X " if is_ready else "", desc]).strip_edges())
 	for o in task.get("objectives", []):
 		var om := "[X]" if bool(o.get("done", false)) else "[ ]"
 		lines.append("%s %s %d/%d" % [om, str(o.get("text", "")), int(o.get("current", 0)), int(o.get("amount", 1))])
-	var joined := "\n".join(lines)
-	var tex_path := TASK_BIG if joined.length() > 120 else (TASK_MEDIUM if joined.length() > 50 else TASK_SMALL)
-	var card := _art_card(tex_path, joined, 12, 34.0, 8.0, 10.0, 10.0)
-	if is_ready:
-		card.modulate = Color(0.72, 0.72, 0.72, 1)
-	return card
+	var out: Array[Control] = []
+	for group in _group_lines(lines, 150):
+		var card := _art_card(TASK_BIG if group.length() > 70 else TASK_MEDIUM, group, 12, 30.0, 8.0, 10.0, 10.0)
+		if is_ready:
+			card.modulate = Color(0.72, 0.72, 0.72, 1)
+		out.append(card)
+	return out
 
 
-func _task_note(text: String) -> Control:
-	return _art_card(TASK_MEDIUM, text, 11, 14.0, 10.0, 12.0, 12.0)
+## Dzieli linie na grupy, żeby żadna karta nie dostała więcej, niż mieści.
+func _group_lines(lines: Array[String], limit: int) -> Array[String]:
+	var out: Array[String] = []
+	var cur := ""
+	for line in lines:
+		var add := line if cur == "" else "\n" + line
+		if cur.length() + add.length() > limit and cur != "":
+			out.append(cur)
+			cur = line
+		else:
+			cur += add
+	if cur != "":
+		out.append(cur)
+	return out
+
+
+func _note_cards(text: String) -> Array[Control]:
+	var out: Array[Control] = []
+	if text.length() <= 75:
+		out.append(_art_card(TASK_MEDIUM, text, 11, 14.0, 10.0, 12.0, 12.0))
+	else:
+		for chunk in _chunk_text(text, 140):
+			out.append(_art_card(TASK_BIG, chunk, 11, 14.0, 10.0, 12.0, 12.0))
+	return out
 
 
 func _plain_label(text: String) -> Label:

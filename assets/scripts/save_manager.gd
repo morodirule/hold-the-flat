@@ -9,6 +9,9 @@ signal game_loaded
 signal save_missing
 
 const PATH := "user://savegame.cfg"
+## ShopManager jest sceną-lokalną (nie autoloadem), więc jego statyczny stan
+## dzienny (visited + dzienny łup anti-farming) czytamy przez klasę skryptu.
+const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
 
 
 func has_save() -> bool:
@@ -39,6 +42,10 @@ func save_game() -> bool:
 		cfg.set_value("campaign", "finished", cm.get("_finished"))
 		cfg.set_value("campaign", "bad_ending", cm.get("bad_ending"))
 		cfg.set_value("campaign", "dead_residents", cm.get("dead_residents"))
+	# Stan dzienny sklepów (anti-farming: półka nie odrasta po wczytaniu).
+	cfg.set_value("shop", "visited_shop_today", SHOP_SCRIPT.visited_shop_today)
+	cfg.set_value("shop", "visited_day", SHOP_SCRIPT.visited_day)
+	cfg.set_value("shop", "claimed_items", SHOP_SCRIPT.claimed_items.duplicate())
 	var err := cfg.save(PATH)
 	if err == OK:
 		game_saved.emit()
@@ -126,6 +133,14 @@ func _apply_state(cfg: ConfigFile) -> void:
 				dead_list.append(str(npc))
 		if cm.has_method("_sync_flags"):
 			cm.call("_sync_flags")
+	if cfg.has_section("shop"):
+		SHOP_SCRIPT.visited_shop_today = str(cfg.get_value("shop", "visited_shop_today", ""))
+		SHOP_SCRIPT.visited_day = int(cfg.get_value("shop", "visited_day", -1))
+		SHOP_SCRIPT.claimed_items.clear()
+		var saved_claims: Variant = cfg.get_value("shop", "claimed_items", {})
+		if typeof(saved_claims) == TYPE_DICTIONARY:
+			for key in (saved_claims as Dictionary).keys():
+				SHOP_SCRIPT.claimed_items[str(key)] = int((saved_claims as Dictionary)[key])
 	var scene := str(cfg.get_value("meta", "scene", ""))
 	if scene != "" and ResourceLoader.exists(scene):
 		var cur := get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""

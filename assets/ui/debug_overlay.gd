@@ -881,6 +881,7 @@ func _shop_state(scene: Node) -> String:
 	var out := ""
 	out += _row("visited_shop_today", SHOP_SCRIPT.visited_shop_today)
 	out += _row("visited_day", SHOP_SCRIPT.visited_day)
+	out += _row("claimed_items", SHOP_SCRIPT.claimed_items)
 	var shop: Node = null
 	if scene != null:
 		shop = scene.find_child("ShopManager", true, false)
