@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bn6wbhitbtkn1"]
 
 [ext_resource type="Script" uid="uid://beabtfwsx2sa1" path="res://assets/ui/player_ui.gd" id="1_ui"]
-[ext_resource type="VideoStream" uid="uid://dc31k6bq014a8" path="res://assets/animations/phone/wyciaganie_telefonu.ogv" id="2_phone"]
 
 [node name="PlayerUi" type="Control" unique_id=946545089]
 layout_mode = 3
@@ -16,12 +15,5 @@ script = ExtResource("1_ui")
 [node name="PhoneLayer" type="CanvasLayer" parent="." unique_id=1029384756]
 layer = 5
 
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="PhoneLayer" unique_id=476497580]
+[node name="PhoneAnim" type="AnimatedSprite2D" parent="PhoneLayer" unique_id=476497581]
 visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-stream = ExtResource("2_phone")

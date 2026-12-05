@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bxffivbmuoo8a"]
 
-[ext_resource type="Script" path="res://assets/scripts/main_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://dw4ce4w2x1j05" path="res://assets/scripts/main_menu.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://l2cjxi6rleix" path="res://assets/ui/main menu.png" id="2_bg"]
 [ext_resource type="Texture2D" uid="uid://bkorj80em5iti" path="res://assets/ui/graj.png" id="3_graj"]
 [ext_resource type="Texture2D" uid="uid://b6sv5fy22kjp3" path="res://assets/ui/ustawienia.png" id="4_ust"]
@@ -73,15 +73,20 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 0
 
 [node name="GrajButton" type="TextureButton" parent="Background" unique_id=2136273305]
 layout_mode = 1
-offset_left = 62.4
-offset_top = 262.8
-offset_right = 539.4
-offset_bottom = 418.8
-scale = Vector2(0.6, 0.6)
+anchor_left = 0.05416667
+anchor_top = 0.40555556
+anchor_right = 0.3
+anchor_bottom = 0.54722222
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+ignore_texture_size = true
+stretch_mode = 0
 texture_normal = ExtResource("3_graj")
 texture_pressed = ExtResource("3_graj")
 texture_hover = ExtResource("3_graj")
@@ -89,11 +94,16 @@ texture_focused = ExtResource("3_graj")
 
 [node name="UstawieniaButton" type="TextureButton" parent="Background" unique_id=2060810605]
 layout_mode = 1
-offset_left = 62.4
-offset_top = 365.4
-offset_right = 840.4
-offset_bottom = 521.4
-scale = Vector2(0.6, 0.6)
+anchor_left = 0.0546875
+anchor_top = 0.56388889
+anchor_right = 0.45677083
+anchor_bottom = 0.70555556
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+ignore_texture_size = true
+stretch_mode = 0
 texture_normal = ExtResource("4_ust")
 texture_pressed = ExtResource("4_ust")
 texture_hover = ExtResource("4_ust")
@@ -101,11 +111,16 @@ texture_focused = ExtResource("4_ust")
 
 [node name="WyjscieButton" type="TextureButton" parent="Background" unique_id=433950262]
 layout_mode = 1
-offset_left = 62.4
-offset_top = 468.0
-offset_right = 632.4
-offset_bottom = 624.0
-scale = Vector2(0.6, 0.6)
+anchor_left = 0.05416667
+anchor_top = 0.72222222
+anchor_right = 0.3484375
+anchor_bottom = 0.86388889
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+ignore_texture_size = true
+stretch_mode = 0
 texture_normal = ExtResource("5_wyj")
 texture_pressed = ExtResource("5_wyj")
 texture_hover = ExtResource("5_wyj")
