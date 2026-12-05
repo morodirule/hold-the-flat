@@ -3,34 +3,6 @@
 [ext_resource type="Script" path="res://assets/ui/phone_screen.gd" id="1_screen"]
 [ext_resource type="Theme" path="res://assets/ui/phone_theme.tres" id="2_theme"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battery"]
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.72, 0.66, 0.45, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_widget"]
-content_margin_left = 6.0
-content_margin_top = 5.0
-content_margin_right = 6.0
-content_margin_bottom = 5.0
-bg_color = Color(0.075, 0.09, 0.055, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.22, 0.21, 0.15, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [node name="PhoneScreen" type="Control"]
 visible = false
 position = Vector2(97, -296)
@@ -103,7 +75,7 @@ color = Color(0.95, 0.76, 0.4, 1)
 custom_minimum_size = Vector2(11, 7)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_battery")
+mouse_filter = 2
 
 [node name="Fill" type="ColorRect" parent="ScreenPanel/Margin/VBox/StatusBar/BatteryIcon"]
 layout_mode = 2
@@ -126,97 +98,46 @@ custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 color = Color(0.33, 0.3, 0.21, 1)
 
-[node name="HomePage" type="VBoxContainer" parent="ScreenPanel/Margin/VBox"]
+[node name="Page" type="VBoxContainer" parent="ScreenPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 mouse_filter = 2
 
-[node name="Subtitle" type="Label" parent="ScreenPanel/Margin/VBox/HomePage"]
+[node name="Tabs" type="HBoxContainer" parent="ScreenPanel/Margin/VBox/Page"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
-theme_override_font_sizes/font_size = 8
-text = "TELEFON · 2020"
-
-[node name="AppGrid" type="GridContainer" parent="ScreenPanel/Margin/VBox/HomePage"]
-layout_mode = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
-columns = 2
-
-[node name="Widget" type="PanelContainer" parent="ScreenPanel/Margin/VBox/HomePage"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_widget")
+theme_override_constants/separation = 6
+alignment = 1
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="ScreenPanel/Margin/VBox/HomePage/Widget"]
+[node name="TabFlash" type="Label" parent="ScreenPanel/Margin/VBox/Page/Tabs"]
 layout_mode = 2
-theme_override_constants/separation = 2
-mouse_filter = 2
+theme_override_font_sizes/font_size = 9
+text = "LATARKA"
 
-[node name="Date" type="Label" parent="ScreenPanel/Margin/VBox/HomePage/Widget/VBox"]
+[node name="TabSep1" type="Label" parent="ScreenPanel/Margin/VBox/Page/Tabs"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
-theme_override_font_sizes/font_size = 8
-text = "SOBOTA, 5 GRUDNIA"
+theme_override_colors/font_color = Color(0.33, 0.3, 0.21, 1)
+theme_override_font_sizes/font_size = 9
+text = "|"
 
-[node name="Info" type="Label" parent="ScreenPanel/Margin/VBox/HomePage/Widget/VBox"]
+[node name="TabSms" type="Label" parent="ScreenPanel/Margin/VBox/Page/Tabs"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.45, 1)
-theme_override_font_sizes/font_size = 11
-text = "1 NOWA WIADOMOŚĆ"
+theme_override_font_sizes/font_size = 9
+text = "SMS"
 
-[node name="Preview" type="Label" parent="ScreenPanel/Margin/VBox/HomePage/Widget/VBox"]
+[node name="TabSep2" type="Label" parent="ScreenPanel/Margin/VBox/Page/Tabs"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
-theme_override_font_sizes/font_size = 8
-text = "SĄSIAD: Pamiętaj o kluczach."
-autowrap_mode = 3
+theme_override_colors/font_color = Color(0.33, 0.3, 0.21, 1)
+theme_override_font_sizes/font_size = 9
+text = "|"
 
-[node name="Spacer" type="Control" parent="ScreenPanel/Margin/VBox/HomePage"]
+[node name="TabTasks" type="Label" parent="ScreenPanel/Margin/VBox/Page/Tabs"]
 layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
+theme_override_font_sizes/font_size = 9
+text = "ZADANIA"
 
-[node name="Hint" type="Label" parent="ScreenPanel/Margin/VBox/HomePage"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
-theme_override_font_sizes/font_size = 8
-text = "F SCHOWAJ   ENTER WYBIERZ"
-horizontal_alignment = 1
-
-[node name="AppPage" type="VBoxContainer" parent="ScreenPanel/Margin/VBox"]
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 5
-mouse_filter = 2
-
-[node name="AppHeader" type="HBoxContainer" parent="ScreenPanel/Margin/VBox/AppPage"]
-layout_mode = 2
-theme_override_constants/separation = 4
-mouse_filter = 2
-
-[node name="BackButton" type="Button" parent="ScreenPanel/Margin/VBox/AppPage/AppHeader"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "< WRÓĆ"
-
-[node name="AppTitle" type="Label" parent="ScreenPanel/Margin/VBox/AppPage/AppHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.78, 0.45, 1)
-theme_override_font_sizes/font_size = 10
-text = "APLIKACJA"
-horizontal_alignment = 2
-
-[node name="Separator" type="ColorRect" parent="ScreenPanel/Margin/VBox/AppPage"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-color = Color(0.33, 0.3, 0.21, 1)
-
-[node name="AppBody" type="RichTextLabel" parent="ScreenPanel/Margin/VBox/AppPage"]
+[node name="AppBody" type="RichTextLabel" parent="ScreenPanel/Margin/VBox/Page"]
 layout_mode = 2
 size_flags_vertical = 3
 scroll_active = true
@@ -224,11 +145,17 @@ theme_override_colors/default_color = Color(0.72, 0.69, 0.56, 1)
 theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 10
 
-[node name="AppHint" type="Label" parent="ScreenPanel/Margin/VBox/AppPage"]
+[node name="ActionButton" type="Button" parent="ScreenPanel/Margin/VBox/Page"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "PRZEŁĄCZ LATARKĘ"
+
+[node name="Hint" type="Label" parent="ScreenPanel/Margin/VBox/Page"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.53, 0.42, 1)
 theme_override_font_sizes/font_size = 8
-text = "F SCHOWAJ"
+text = "G ZMIEŃ · F SCHOWAJ"
 horizontal_alignment = 1
 
 [node name="HomeBar" type="ColorRect" parent="ScreenPanel/Margin/VBox"]

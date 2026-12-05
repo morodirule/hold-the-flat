@@ -1,65 +1,30 @@
 extends Control
-## Warstwa UI nakładana na ekran telefonu (scena: assets/ui/player_ui.tscn).
-## Ekran "włącza się" po zakończeniu animacji wyciągania telefonu.
-## Obsługa: strzałki wybierają aplikację, ENTER ją otwiera, F chowa telefon.
+## Prosty ekran telefonu: 3 aplikacje — LATARKA, SMS, ZADANIA.
+## "phoneswitch" (G) przełącza na następną aplikację, F chowa telefon,
+## ENTER (gdy LATARKA) przełącza światło. Brak siatki ikon i podstron.
 
 signal screen_opened
 signal screen_closed
 
-const APPS := [
-	{
-		"id": "contacts",
-		"name": "KONTAKTY",
-		"title": "KONTAKTY",
-		"body": "SĄSIAD\n  +48 555 20 20\n\nMAMA\n  +48 600 10 02\n\nHYDRAULIK\n  +48 512 00 11",
-	},
-	{
-		"id": "messages",
-		"name": "WIADOMOŚCI",
-		"title": "WIADOMOŚCI",
-		"body": "SĄSIAD · 22:13\n\"Pamiętaj o kluczach.\"\n\nMAMA · 15:02\n\"Wróć na obiad.\"\n\nOPERATOR · 09:00\n\"Pakiet 2020 GB wygasa jutro.\"",
-	},
-	{
-		"id": "photos",
-		"name": "ZDJĘCIA",
-		"title": "ZDJĘCIA",
-		"body": "BRAK ZDJĘĆ\n\nAparat: 0.3 MP\nPamięć: 12 / 32 MB\n\nWłóż kartę pamięci,\naby zrobić pierwsze zdjęcie.",
-	},
-	{
-		"id": "notes",
-		"name": "NOTATKI",
-		"title": "NOTATKI",
-		"body": "1. Kupić mleko\n2. Naprawić klamkę\n3. Oddać klucze sąsiadowi\n4. Nie otwierać drzwi\n   po 22:00",
-	},
-	{
-		"id": "music",
-		"name": "MUZYKA",
-		"title": "MUZYKA",
-		"body": "TERAZ GRA\nKaseta — Strona B\n\n[<]   [PLAY]   [>]\n\n01:20 / 45:00",
-	},
-	{
-		"id": "settings",
-		"name": "USTAWIENIA",
-		"title": "USTAWIENIA",
-		"body": "DŹWIĘK      7\nJASNOŚĆ     80%\nJĘZYK       PL\nWERSJA      2020.1",
-	},
-]
+const APPS := ["flashlight", "sms", "tasks"]
+const APP_NAMES := {
+	"flashlight": "LATARKA",
+	"sms": "SMS",
+	"tasks": "ZADANIA",
+}
 
-const WEEKDAYS := ["NIEDZIELA", "PONIEDZIAŁEK", "WTOREK", "ŚRODA", "CZWARTEK", "PIĄTEK", "SOBOTA"]
-const MONTHS := ["STYCZNIA", "LUTEGO", "MARCA", "KWIETNIA", "MAJA", "CZERWCA", "LIPCA", "SIERPNIA", "WRZEŚNIA", "PAŹDZIERNIKA", "LISTOPADA", "GRUDNIA"]
+const TAB_ON := Color(0.95, 0.78, 0.45, 1)
+const TAB_OFF := Color(0.55, 0.53, 0.42, 1)
 
 @onready var _clock: Label = $ScreenPanel/Margin/VBox/StatusBar/Clock
 @onready var _battery: Label = $ScreenPanel/Margin/VBox/StatusBar/Battery
-@onready var _widget_date: Label = $ScreenPanel/Margin/VBox/HomePage/Widget/VBox/Date
-@onready var _home_page: VBoxContainer = $ScreenPanel/Margin/VBox/HomePage
-@onready var _app_page: VBoxContainer = $ScreenPanel/Margin/VBox/AppPage
-@onready var _app_grid: GridContainer = $ScreenPanel/Margin/VBox/HomePage/AppGrid
-@onready var _app_title: Label = $ScreenPanel/Margin/VBox/AppPage/AppHeader/AppTitle
-@onready var _app_body: RichTextLabel = $ScreenPanel/Margin/VBox/AppPage/AppBody
-@onready var _back_button: Button = $ScreenPanel/Margin/VBox/AppPage/AppHeader/BackButton
+@onready var _tab_flash: Label = $ScreenPanel/Margin/VBox/Page/Tabs/TabFlash
+@onready var _tab_sms: Label = $ScreenPanel/Margin/VBox/Page/Tabs/TabSms
+@onready var _tab_tasks: Label = $ScreenPanel/Margin/VBox/Page/Tabs/TabTasks
+@onready var _app_body: RichTextLabel = $ScreenPanel/Margin/VBox/Page/AppBody
+@onready var _action_button: Button = $ScreenPanel/Margin/VBox/Page/ActionButton
 
-var _first_app: Button = null
-var _opened_app: String = ""
+var _current_index: int = 0
 var _show_tween: Tween = null
 var _clock_timer: float = 0.0
 
@@ -68,10 +33,11 @@ func _ready() -> void:
 	visible = false
 	pivot_offset = size * 0.5
 	resized.connect(_update_pivot)
-	_back_button.pressed.connect(_open_home)
-	_build_app_grid()
+	_action_button.pressed.connect(_toggle_flashlight)
+	_connect_task_signals()
 	_update_clock()
 	_update_battery()
+	_refresh()
 
 
 func _process(delta: float) -> void:
@@ -84,35 +50,31 @@ func _process(delta: float) -> void:
 		_update_battery()
 
 
-func show_screen(instant: bool = false, reset: bool = true) -> void:
+func show_screen(_instant: bool = false, reset: bool = true) -> void:
 	if visible:
 		return
 	visible = true
 	if reset:
-		_open_home(false)
+		_current_index = 0
 	_update_clock()
 	_update_battery()
 	_update_pivot()
+	_refresh()
 	if _show_tween != null and _show_tween.is_valid():
 		_show_tween.kill()
-	if instant:
-		scale = Vector2.ONE
-		modulate = Color.WHITE
-	else:
-		# Krótki "power-on": ekran rozciąga się w pionie i rozjaśnia.
-		scale = Vector2(1.0, 0.03)
-		modulate = Color(1.5, 1.5, 1.4, 0.0)
-		_show_tween = create_tween()
-		_show_tween.set_parallel(true)
-		_show_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_show_tween.tween_property(self, "scale", Vector2.ONE, 0.22)
-		_show_tween.tween_property(self, "modulate", Color.WHITE, 0.18)
-	# Deferred: containers need one frame to lay the page out before focus works.
+	# Krótki "power-on": ekran rozciąga się w pionie i rozjaśnia.
+	scale = Vector2(1.0, 0.03)
+	modulate = Color(1.5, 1.5, 1.4, 0.0)
+	_show_tween = create_tween()
+	_show_tween.set_parallel(true)
+	_show_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_show_tween.tween_property(self, "scale", Vector2.ONE, 0.22)
+	_show_tween.tween_property(self, "modulate", Color.WHITE, 0.18)
 	_focus_active_control.call_deferred()
 	screen_opened.emit()
 
 
-func hide_screen(reset: bool = true) -> void:
+func hide_screen(_reset: bool = true) -> void:
 	if not visible:
 		return
 	if _show_tween != null and _show_tween.is_valid():
@@ -120,11 +82,21 @@ func hide_screen(reset: bool = true) -> void:
 	visible = false
 	scale = Vector2.ONE
 	modulate = Color.WHITE
-	if reset:
-		_open_home(false)
 	if is_inside_tree():
 		get_viewport().gui_release_focus()
 	screen_closed.emit()
+
+
+## Przełącza na następną aplikację (wywoływane przez PlayerUi przy "phoneswitch").
+func next_app() -> void:
+	_current_index = (_current_index + 1) % APPS.size()
+	_refresh()
+	if visible:
+		_focus_active_control()
+
+
+func current_app() -> String:
+	return APPS[_current_index]
 
 
 func _update_pivot() -> void:
@@ -132,62 +104,90 @@ func _update_pivot() -> void:
 
 
 func _focus_active_control() -> void:
-	# The screen may have been hidden again before this deferred call runs.
 	if not visible:
 		return
-	var target: Control = _back_button if _opened_app != "" else _first_app
-	if target != null:
-		target.grab_focus()
+	# Tylko LATARKA ma przycisk; na innych stronach focus jest zbędny
+	# (G i tak dochodzi przez _unhandled_input w PlayerUi).
+	if current_app() == "flashlight" and _action_button.visible:
+		_action_button.grab_focus()
 
 
-func _build_app_grid() -> void:
-	for app in APPS:
-		var button := Button.new()
-		button.text = app["name"]
-		button.custom_minimum_size = Vector2(0, 40)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.focus_mode = Control.FOCUS_ALL
-		button.pressed.connect(_open_app.bind(app["id"]))
-		_app_grid.add_child(button)
-		if _first_app == null:
-			_first_app = button
+func _refresh() -> void:
+	var app := current_app()
+	_tab_flash.modulate = TAB_ON if app == "flashlight" else TAB_OFF
+	_tab_sms.modulate = TAB_ON if app == "sms" else TAB_OFF
+	_tab_tasks.modulate = TAB_ON if app == "tasks" else TAB_OFF
+	_action_button.visible = app == "flashlight"
+	match app:
+		"flashlight":
+			_app_body.text = _flashlight_text()
+		"sms":
+			_app_body.text = _sms_text()
+		"tasks":
+			_app_body.text = _tasks_text()
 
 
-func _open_app(app_id: String) -> void:
-	var app := _find_app(app_id)
-	if app.is_empty():
-		return
-	_opened_app = app_id
-	_app_title.text = app["title"]
-	_app_body.text = app["body"]
-	_home_page.visible = false
-	_app_page.visible = true
-	_back_button.grab_focus()
+func _flashlight_text() -> String:
+	if _is_flashlight_on():
+		return "LATARKA: WŁĄCZONA\n\nENTER albo Q — zgaś."
+	return "LATARKA: WYŁĄCZONA\n\nENTER albo Q — zapal."
 
 
-func _open_home(grab_focus: bool = true) -> void:
-	_opened_app = ""
-	_app_page.visible = false
-	_home_page.visible = true
-	if grab_focus and _first_app != null and visible:
-		_first_app.grab_focus()
+func _sms_text() -> String:
+	return "SĄSIAD · 22:13\n\"Pamiętaj o kluczach.\"\n\nMAMA · 15:02\n\"Wróć na obiad.\""
 
 
-func _find_app(app_id: String) -> Dictionary:
-	for app in APPS:
-		if app["id"] == app_id:
-			return app
-	return {}
+func _tasks_text() -> String:
+	var manager := get_node_or_null("/root/TaskManager")
+	if manager == null or not manager.has_method("get_tasks"):
+		return "BRAK ZADAŃ"
+	var tasks: Array = manager.call("get_tasks")
+	if tasks.is_empty():
+		return "BRAK ZADAŃ\n\nPogdaj z sąsiadem."
+	var lines: Array[String] = []
+	for task in tasks:
+		var desc := str(task.get("description", "?"))
+		lines.append("• %s" % desc)
+	if manager.has_method("get_completed_tasks"):
+		var done: Array = manager.call("get_completed_tasks")
+		if not done.is_empty():
+			lines.append("\nUKOŃCZONE: %d" % done.size())
+	return "\n".join(lines)
+
+
+func _toggle_flashlight() -> void:
+	for player in get_tree().get_nodes_in_group("player"):
+		var light := player.get_node_or_null("SpotLight3D") as SpotLight3D
+		if light != null:
+			light.visible = not light.visible
+	_refresh()
+	_focus_active_control()
+
+
+func _is_flashlight_on() -> bool:
+	for player in get_tree().get_nodes_in_group("player"):
+		var light := player.get_node_or_null("SpotLight3D") as SpotLight3D
+		if light != null:
+			return light.visible
+	return false
+
+
+func _connect_task_signals() -> void:
+	var manager := get_node_or_null("/root/TaskManager")
+	if manager != null and manager.has_signal("tasks_changed"):
+		if not manager.tasks_changed.is_connected(_on_tasks_changed):
+			manager.tasks_changed.connect(_on_tasks_changed)
+
+
+func _on_tasks_changed() -> void:
+	if visible and current_app() == "tasks":
+		_refresh()
 
 
 func _update_clock() -> void:
 	var now := Time.get_time_dict_from_system()
 	_clock.text = "%02d:%02d" % [now.get("hour", 0), now.get("minute", 0)]
 	_clock.modulate = Color.WHITE
-	var date := Time.get_date_dict_from_system()
-	var weekday: int = clampi(int(date.get("weekday", 0)), 0, 6)
-	var month: int = clampi(int(date.get("month", 1)), 1, 12)
-	_widget_date.text = "%s, %d %s" % [WEEKDAYS[weekday], int(date.get("day", 1)), MONTHS[month - 1]]
 
 
 func _update_battery() -> void:
