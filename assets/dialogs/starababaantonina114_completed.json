@@ -1,0 +1,51 @@
+{
+	"id": "starababaantonina114",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Antonina",
+			"text": "O, to pan! Chyba czuję zapach jedzenia.",
+			"emit": "DoorOpen",
+			"next": "dziekuje"
+		},
+		"dziekuje": {
+			"speaker": "Adam",
+			"text": "Przyniosłem, co mogłem. Mam nadzieję, że wystarczy.",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Antonina",
+			"text": "Bóg zapłać. Niech panu Bóg wynagrodzi. Już nie muszę się martwić o kolację.",
+			"next": "zamknij"
+		},
+		"zamknij": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-142.11947631835938,
+				-95.81790924072266
+			],
+			"start": [
+				98.08238220214844,
+				-83.98593139648438
+			],
+			"dziekuje": [
+				700.0,
+				-120.0
+			],
+			"koniec": [
+				1100.0,
+				20.0
+			],
+			"zamknij": [
+				1450.0,
+				20.0
+			]
+		}
+	}
+}

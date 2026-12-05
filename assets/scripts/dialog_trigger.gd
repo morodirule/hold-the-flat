@@ -2,10 +2,21 @@ class_name DialogTrigger
 extends Area3D
 ## Strefa proximity: wejdź + naciśnij E, aby zacząć dialog z pliku JSON.
 ## Podłącz sygnał `triggered_signal(name, dialog_id, line_id)` do drzwi / questów.
+##
+## Trzy etapy dialogu:
+##   <base>_before.json     — przed dostaniem zadania,
+##   <base>_active.json     — gdy gracz ma zadanie,
+##   <base>_completed.json  — po ukończeniu zadania.
+## Etap wybiera TaskManager.get_dialog_stage(dialog_id). Jeśli plik etapu nie
+## istnieje, używany jest dialog_json_path.
 
 signal triggered_signal(signal_name: String, dialog_id: String, line_id: String)
 
+const STAGE_SUFFIXES := ["_before", "_active", "_completed"]
+
 @export_file("*.json") var dialog_json_path: String = "res://assets/dialogs/sasiad_demo.json"
+## Id dialogu (pole "id" w JSON). Puste = nazwa pliku bez sufiksu etapu.
+@export var dialog_id: String = ""
 @export var prompt_text: String = "[E] Rozmawiaj"
 @export var one_shot: bool = false
 ## Akcja z InputMap otwierająca dialog (domyślnie "context", czyli E).
@@ -35,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(action_name):
 		if _manager != null and _manager.has_method("start_dialog"):
-			var ok: bool = bool(_manager.call("start_dialog", dialog_json_path))
+			var ok: bool = bool(_manager.call("start_dialog", _resolve_dialog_path()))
 			if ok and one_shot:
 				_used = true
 
@@ -63,8 +74,8 @@ func _on_body_exited(body: Node3D) -> void:
 
 
 func _on_manager_signal(signal_name: String, dialog_id: String, line_id: String) -> void:
-	# Przekazuj tylko sygnały z własnego pliku dialogu (porównanie po id).
-	if dialog_json_path.get_file().get_basename() == dialog_id:
+	# Przekazuj tylko sygnały z własnego dialogu (porównanie po id).
+	if _effective_dialog_id() == dialog_id:
 		triggered_signal.emit(signal_name, dialog_id, line_id)
 
 
@@ -73,6 +84,35 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 	if _player_in_range and not (_used and one_shot):
 		if _manager != null and _manager.has_method("set_prompt"):
 			_manager.call("set_prompt", prompt_text)
+
+
+func _effective_dialog_id() -> String:
+	var explicit_id := dialog_id.strip_edges()
+	if explicit_id != "":
+		return explicit_id
+	return _strip_stage_suffix(dialog_json_path.get_file().get_basename())
+
+
+func _strip_stage_suffix(base_name: String) -> String:
+	for suffix in STAGE_SUFFIXES:
+		if base_name.ends_with(suffix):
+			return base_name.substr(0, base_name.length() - suffix.length())
+	return base_name
+
+
+## Wybiera plik etapu na podstawie stanu zadania; fallback to dialog_json_path.
+func _resolve_dialog_path() -> String:
+	var stage := "before"
+	if is_inside_tree():
+		var task_manager := get_node_or_null("/root/TaskManager")
+		if task_manager != null and task_manager.has_method("get_dialog_stage"):
+			stage = str(task_manager.call("get_dialog_stage", _effective_dialog_id()))
+
+	var base := _strip_stage_suffix(dialog_json_path.get_file().get_basename())
+	var candidate := dialog_json_path.get_base_dir().path_join("%s_%s.json" % [base, stage])
+	if FileAccess.file_exists(candidate):
+		return candidate
+	return dialog_json_path
 
 
 func _is_player(body: Node) -> bool:

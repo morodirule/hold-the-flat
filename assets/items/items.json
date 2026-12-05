@@ -1,0 +1,84 @@
+{
+	"items": [
+		{
+			"id": "food",
+			"name": "Jedzenie",
+			"description": "Podstawowe zapasy: konserwy, pieczywo, makaron."
+		},
+		{
+			"id": "water",
+			"name": "Woda",
+			"description": "Butelka wody pitnej."
+		},
+		{
+			"id": "heart_meds",
+			"name": "Leki na serce",
+			"description": "Leki, które Antonina musi brać regularnie."
+		},
+		{
+			"id": "hearing_batteries",
+			"name": "Baterie do aparatu słuchowego",
+			"description": "Baterie do aparatu słuchowego Antoniny."
+		},
+		{
+			"id": "insulin",
+			"name": "Insulina",
+			"description": "Insulina dla Marka, chłopca z cukrzycą."
+		},
+		{
+			"id": "sugar_food",
+			"name": "Coś słodkiego",
+			"description": "Szybki cukier: batonik, sok, ciasteczka."
+		},
+		{
+			"id": "toilet_paper",
+			"name": "Papier toaletowy",
+			"description": "Podstawowy artykuł higieniczny."
+		},
+		{
+			"id": "pads",
+			"name": "Podpaski",
+			"description": "Artykuły higieniczne dla Julii."
+		},
+		{
+			"id": "fuel",
+			"name": "Paliwo do agregatu",
+			"description": "Paliwo potrzebne do uruchomienia agregatu w piwnicy."
+		},
+		{
+			"id": "mask",
+			"name": "Maska z filtrem",
+			"description": "Maska ochronna z filtrem węglowym."
+		},
+		{
+			"id": "crowbar",
+			"name": "Łom",
+			"description": "Przydatny do otwierania drzwi i skrzyń."
+		},
+		{
+			"id": "radio",
+			"name": "Krótkofalówka",
+			"description": "Pozwala kontaktować się z Mateuszem."
+		},
+		{
+			"id": "cukierek",
+			"name": "Cukierek",
+			"description": "Słodycz dla sąsiada z klatki."
+		},
+		{
+			"id": "jedzenie",
+			"name": "Jedzenie (zapasy)",
+			"description": "Podstawowe zapasy ze sklepu."
+		},
+		{
+			"id": "leki",
+			"name": "Leki",
+			"description": "Leki z apteki."
+		},
+		{
+			"id": "baterie",
+			"name": "Baterie",
+			"description": "Baterie do aparatu słuchowego."
+		}
+	]
+}

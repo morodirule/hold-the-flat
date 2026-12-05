@@ -65,7 +65,8 @@ DialougeID = "NeighbourTest"
 
 [node name="DialogTrigger" parent="drzwi" unique_id=839609902 instance=ExtResource("3_17i3m")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.64870167, 0.7847276, 0.20769632)
-dialog_json_path = "res://assets/dialogs/NeighbourTest.json"
+dialog_json_path = "res://assets/dialogs/NeighbourTest_before.json"
+dialog_id = "NeighbourTest"
 
 [node name="drzwi2" parent="." unique_id=1572878965 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 2.312735, 2.107554, -9.113136)
@@ -73,6 +74,7 @@ DialougeID = "starababaantonina114"
 
 [node name="DialogTrigger2" parent="drzwi2" unique_id=169956478 instance=ExtResource("3_17i3m")]
 transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
-dialog_json_path = "res://assets/dialogs/starababaantonina114.json"
+dialog_json_path = "res://assets/dialogs/starababaantonina114_before.json"
+dialog_id = "starababaantonina114"
 
 [node name="Dialogi" parent="." unique_id=1396088814 instance=ExtResource("6_evpq6")]

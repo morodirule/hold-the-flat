@@ -1,0 +1,34 @@
+{
+	"id": "NeighbourTest",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "Cukierka przyniosłeś? No dobra, szacun. Możesz spadać.",
+			"emit": "DoorOpen",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "I tak cię nie lubię.",
+			"emit": "DoorClose",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-106.15386962890625,
+				-3.8461616039276123
+			],
+			"start": [
+				201.18881225585938,
+				-47.90591812133789
+			],
+			"koniec": [
+				700.0,
+				-47.90591812133789
+			]
+		}
+	}
+}

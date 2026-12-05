@@ -1,0 +1,137 @@
+{
+	"id": "starababaantonina114",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "has_jedzenie",
+			"next_true": "check_leki",
+			"next_false": "start_intro"
+		},
+		"start_intro": {
+			"speaker": "Antonina",
+			"text": "Tak? To znowu pan? Przyniósł pan to jedzenie?",
+			"emit": "DoorOpen",
+			"choices": [
+				{
+					"text": "Jeszcze nie, ale już idę.",
+					"next": "idzie"
+				},
+				{
+					"text": "Szukam odpowiedniego jedzenia.",
+					"next": "szuka"
+				}
+			]
+		},
+		"check_leki": {
+			"type": "if",
+			"condition": "has_leki",
+			"next_true": "oddaj",
+			"next_false": "brak_lekow"
+		},
+		"brak_lekow": {
+			"speaker": "Antonina",
+			"text": "Jedzenie to jedno, ale gdzie moje leki? Bez nich serce mi nie wybaczy.",
+			"emit": "DoorOpen",
+			"next": "zamknij"
+		},
+		"oddaj": {
+			"speaker": "Antonina",
+			"text": "Przyniósł pan! Daj, daj, moje drogie dziecko...",
+			"emit": "DoorOpen",
+			"next": "oddaj_jedzenie"
+		},
+		"oddaj_jedzenie": {
+			"text": "",
+			"emit": "TakeItem:jedzenie",
+			"next": "oddaj_leki"
+		},
+		"oddaj_leki": {
+			"text": "",
+			"emit": "TakeItem:leki",
+			"next": "podzieka"
+		},
+		"podzieka": {
+			"speaker": "Antonina",
+			"text": "Dziękuję! Nie wiem, co bym bez pana zrobiła.",
+			"emit": "CompleteTask:pomoc_dla_antoniny",
+			"next": "zamknij"
+		},
+		"idzie": {
+			"speaker": "Antonina",
+			"text": "Dobrze, dobrze. Człowiek z głodu nie umrze w pięć minut.",
+			"next": "koniec"
+		},
+		"szuka": {
+			"speaker": "Antonina",
+			"text": "Niech się pan pospieszy, bo sama już nie dam rady zejść po schodach.",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam",
+			"text": "Wrócę z jedzeniem, obiecuję.",
+			"next": "zamknij"
+		},
+		"zamknij": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-142.11947631835938,
+				-95.81790924072266
+			],
+			"start": [
+				-142.11947631835938,
+				-95.81790924072266
+			],
+			"start_intro": [
+				98.08238220214844,
+				-83.98593139648438
+			],
+			"check_leki": [
+				380.0,
+				-83.98593139648438
+			],
+			"brak_lekow": [
+				660.0,
+				120.0
+			],
+			"oddaj": [
+				660.0,
+				-320.0
+			],
+			"oddaj_jedzenie": [
+				940.0,
+				-320.0
+			],
+			"oddaj_leki": [
+				1220.0,
+				-320.0
+			],
+			"podzieka": [
+				1500.0,
+				-320.0
+			],
+			"idzie": [
+				700.0,
+				-120.0
+			],
+			"szuka": [
+				700.0,
+				160.0
+			],
+			"koniec": [
+				1100.0,
+				20.0
+			],
+			"zamknij": [
+				1780.0,
+				-320.0
+			]
+		}
+	}
+}

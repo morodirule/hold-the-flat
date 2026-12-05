@@ -1,0 +1,104 @@
+{
+	"id": "NeighbourTest",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Chcesz zapukać do sąsiada?",
+			"choices": [
+				{
+					"text": "Yeap",
+					"next": "linia_5"
+				},
+				{
+					"text": "awh hell nawh yo ass tweaking jigsaw",
+					"next": "linia_6"
+				}
+			]
+		},
+		"linia": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "ja ci zaraz dam bajo jajo kurwa",
+			"next": "linia_3"
+		},
+		"linia_2": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "oj a dasz mi cukierka?",
+			"choices": [
+				{
+					"text": "tak",
+					"next": "linia_4"
+				},
+				{
+					"text": "nie",
+					"next": "linia_3"
+				}
+			]
+		},
+		"linia_3": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		},
+		"linia_4": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "oj to super. masz taska i spierdalaj",
+			"emit": "GiveQuest",
+			"next": "linia_3"
+		},
+		"linia_5": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "Po chuja pukasz",
+			"emit": "DoorOpen",
+			"choices": [
+				{
+					"text": "bajo jajo",
+					"next": "linia"
+				},
+				{
+					"text": "bo chce",
+					"next": "linia_2"
+				}
+			]
+		},
+		"linia_6": {
+			"text": "",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-106.15386962890625,
+				-3.8461616039276123
+			],
+			"start": [
+				201.18881225585938,
+				-47.90591812133789
+			],
+			"linia": [
+				1169.844482421875,
+				-938.9807739257813
+			],
+			"linia_2": [
+				1148.843017578125,
+				435.8625183105469
+			],
+			"linia_3": [
+				2898.8388671875,
+				-150.50917053222656
+			],
+			"linia_4": [
+				1626.001220703125,
+				-658.9344482421875
+			],
+			"linia_5": [
+				647.0162963867188,
+				-958.1784057617188
+			],
+			"linia_6": [
+				643.989013671875,
+				396.609619140625
+			]
+		}
+	}
+}

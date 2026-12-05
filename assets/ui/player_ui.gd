@@ -20,6 +20,10 @@ extends Control
 ##
 ## Both nodes are optional: missing nodes are tolerated (get_node_or_null),
 ## so editing the scene can never crash _ready() again.
+##
+## VIEWMODEL BOBBING — the hand+phone overlay sways while the player walks.
+## The bob follows the player's horizontal velocity, fades in/out smoothly,
+## and resets when the phone is put away.
 
 const FRAMES_DIR := "res://assets/animations/phone/frames"
 const FRAMES_SWITCH_DIR := "res://assets/animations/phone/frames.01"
@@ -29,6 +33,25 @@ const BASE_W := 1280.0
 const BASE_H := 720.0
 const FPS := 24.0
 
+@export_group("Viewmodel Bobbing")
+## Włącza/wyłącza kołysanie telefonu (viewmodelu) podczas chodzenia.
+@export var bob_enabled: bool = true
+## Częstotliwość kołysania przy pełnej prędkości (cykle na sekundę).
+@export var bob_frequency: float = 1.1
+## Amplituda pozioma w pikselach (przy skali 720p).
+@export var bob_horizontal: float = 4.5
+## Amplituda pionowa w pikselach (przy skali 720p).
+@export var bob_vertical: float = 3.5
+## Kołysanie na boki w radianach.
+@export var bob_roll: float = 0.01
+## Jak szybko kołysanie się rozpędza/wygasa.
+@export var bob_smooth: float = 8.0
+## Prędkość gracza traktowana jako pełne kołysanie.
+@export var bob_reference_speed: float = 5.0
+## Margines od prawej krawędzi (px przy 720p), żeby kołysanie nie ucinało
+## telefonu, który w klatkach dotyka krawędzi sprite'a.
+@export var bob_margin: float = 12.0
+
 var anim: AnimatedSprite2D = null
 var video: VideoStreamPlayer = null
 
@@ -36,6 +59,15 @@ var _phone_visible: bool = false
 var _use_frames: bool = false
 var _has_switch: bool = false
 var _putting_away: bool = false
+
+var _player: Node = null
+var _anim_base_position := Vector2.ZERO
+var _anim_base_rotation: float = 0.0
+var _anim_scale: float = 1.0
+var _bob_time: float = 0.0
+var _bob_weight: float = 0.0
+var _bob_offset := Vector2.ZERO
+var _bob_roll: float = 0.0
 
 @onready var screen: Control = get_node_or_null("PhoneLayer/PhoneAnim/PhoneScreen")
 
@@ -59,9 +91,14 @@ func _ready() -> void:
 	if not _has_switch and _use_frames:
 		push_warning("PlayerUi: brak klatek w %s — 'phoneswitch' tylko przełącza aplikację." % FRAMES_SWITCH_DIR)
 	if anim != null:
+		_anim_base_rotation = anim.rotation
 		if not get_viewport().size_changed.is_connected(_fit_anim):
 			get_viewport().size_changed.connect(_fit_anim)
 		_fit_anim()
+
+
+func _process(delta: float) -> void:
+	_update_bob(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -257,12 +294,65 @@ func _build_frames_animation(folder: String, anim_name: String) -> bool:
 
 
 ## Fullscreen aspect-fill for the overlay: covers the screen, keeps 16:9.
+## The raw centre is stored separately so bobbing can be added on top.
 func _fit_anim() -> void:
 	if anim == null:
 		return
 	var vp_size := get_viewport().get_visible_rect().size
 	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
 		return
-	anim.position = vp_size * 0.5
 	var s := maxf(vp_size.x / BASE_W, vp_size.y / BASE_H)
+	# Kotwica do prawej krawędzi: telefon w klatkach dotyka prawej strony
+	# sprite'a, więc przy wąskim oknie nie może zostać ucięty.
+	_anim_base_position = Vector2(
+		vp_size.x - BASE_W * 0.5 * s - bob_margin * s,
+		vp_size.y * 0.5
+	)
+	_anim_scale = s
 	anim.scale = Vector2(s, s)
+	_apply_anim_transform()
+
+
+## Walk bob: horizontal sway at 1x, vertical step dip at 2x, with a small roll.
+## Weight follows the player's horizontal speed, so it ramps up/down smoothly.
+func _update_bob(delta: float) -> void:
+	if anim == null or not bob_enabled:
+		return
+
+	var speed_ratio := 0.0
+	if _phone_visible and anim.visible:
+		var body := _get_player() as CharacterBody3D
+		if body != null and body.is_on_floor():
+			var velocity: Vector3 = body.velocity
+			var horizontal := Vector2(velocity.x, velocity.z).length()
+			speed_ratio = clampf(horizontal / maxf(bob_reference_speed, 0.001), 0.0, 1.0)
+
+	_bob_weight = move_toward(_bob_weight, speed_ratio, delta * bob_smooth)
+	if _bob_weight <= 0.0 and speed_ratio <= 0.0:
+		_bob_time = 0.0
+		_bob_offset = Vector2.ZERO
+		_bob_roll = 0.0
+	else:
+		_bob_time += delta * TAU * bob_frequency * speed_ratio
+		var sway := sin(_bob_time)
+		var step := -absf(sin(_bob_time * 2.0))
+		_bob_offset = Vector2(sway * bob_horizontal, step * bob_vertical) * _bob_weight * _anim_scale
+		_bob_roll = sway * bob_roll * _bob_weight
+
+	_apply_anim_transform()
+
+
+func _get_player() -> Node:
+	if is_instance_valid(_player):
+		return _player
+	if not is_inside_tree():
+		return null
+	_player = get_tree().get_first_node_in_group("player")
+	return _player
+
+
+func _apply_anim_transform() -> void:
+	if anim == null:
+		return
+	anim.position = _anim_base_position + _bob_offset
+	anim.rotation = _anim_base_rotation + _bob_roll

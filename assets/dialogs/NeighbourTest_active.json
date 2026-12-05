@@ -1,0 +1,101 @@
+{
+	"id": "NeighbourTest",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "has_cukierek",
+			"next_true": "oddaj_cukierek",
+			"next_false": "start_intro"
+		},
+		"start_intro": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "No i co? Przyniosłeś cukierka?",
+			"emit": "DoorOpen",
+			"choices": [
+				{
+					"text": "Jeszcze nie, dopiero szukam.",
+					"next": "szuka"
+				},
+				{
+					"text": "Już idę po niego.",
+					"next": "idzie"
+				}
+			]
+		},
+		"oddaj_cukierek": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "O, masz cukierka! Dawaj go.",
+			"emit": "DoorOpen",
+			"next": "zabierz"
+		},
+		"zabierz": {
+			"text": "",
+			"emit": "TakeItem:cukierek",
+			"next": "podzieka_cukierek"
+		},
+		"podzieka_cukierek": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "No dobra, dzięki. Spadaj.",
+			"emit": "CompleteTask:cukierek_dla_sasiada",
+			"next": "zamknij"
+		},
+		"szuka": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "To po co pukasz? Wracaj, jak będziesz miał cukierka.",
+			"emit": "DoorClose",
+			"end": true
+		},
+		"idzie": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "No to rusz się. Czekam.",
+			"emit": "DoorClose",
+			"end": true
+		},
+		"zamknij": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				-106.15386962890625,
+				-3.8461616039276123
+			],
+			"start": [
+				-106.15386962890625,
+				-3.8461616039276123
+			],
+			"start_intro": [
+				201.18881225585938,
+				120.0
+			],
+			"oddaj_cukierek": [
+				480.0,
+				-200.0
+			],
+			"zabierz": [
+				780.0,
+				-200.0
+			],
+			"podzieka_cukierek": [
+				1080.0,
+				-200.0
+			],
+			"szuka": [
+				700.0,
+				-120.0
+			],
+			"idzie": [
+				700.0,
+				160.0
+			],
+			"zamknij": [
+				1380.0,
+				-200.0
+			]
+		}
+	}
+}
