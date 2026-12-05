@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://fbm27c2cuhnt"]
+
+[ext_resource type="PackedScene" uid="uid://b7v68thopcvi5" path="res://assets/models/piwnica.glb" id="1_uhk6e"]
+
+[node name="Piwnica" type="Node3D" unique_id=2107571602]
+
+[node name="piwnica" parent="." unique_id=545955775 instance=ExtResource("1_uhk6e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1729641, 0, -1.0840025)

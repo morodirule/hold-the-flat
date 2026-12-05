@@ -1,0 +1,53 @@
+# AGENTS.md
+
+## Project Overview
+
+Godot 4.7 project (`Forward Plus`, `Jolt Physics` 3D). Polish-language narrative/exploration game (`main_menu.tscn` → `mieszkanie.tscn` ↔ `klatka_schodowa.tscn` ↔ `dwor.tscn`).
+
+## Commands & Verification
+
+- **Run dialog & condition self-test (headless):**
+  ```bash
+  godot --headless -s res://addons/dialog_editor/_selftest.gd
+  ```
+- **Check project load & GDScript parse errors (headless):**
+  ```bash
+  godot --headless --quit
+  ```
+
+## Architecture & Autoloads
+
+Autoload order in `project.godot` matters because `TaskManager` and `InventoryManager` connect to `/root/DialogManager` in `_ready()`:
+
+1. `DialogManager` (`res://assets/scripts/dialog_manager.gd`) — loads dialog JSONs, resolves `if` nodes and silent lines, locks player input (`player.input_locked`), and emits `signal_requested(signal_name, dialog_id, line_id)`.
+2. `TaskManager` (`res://assets/scripts/task_manager.gd`) — loads static quest definitions from `res://assets/tasks/tasks.json`. Quest progress is in-memory only (resets on game restart). Enforces at most 1 quest per `dialog_id` and 1 grant per dialog run.
+3. `InventoryManager` (`res://assets/scripts/inventory_manager.gd`) — in-memory item counter (`item_id -> count`, resets on restart).
+
+- **`ShopManager` (`res://assets/scripts/shop_manager.gd`) is NOT an autoload:** it is a scene-local child node (`$ShopManager`) in `res://assets/scenes/dwor.tscn` enforcing the 1-shop-per-day limit. `current_day = -1` is an intentional stub for a future `DayManager`; do not implement time progression inside `ShopManager`.
+
+## Dialog JSON & Signal Conventions
+
+Dialog files live in `res://assets/dialogs/*.json` and are edited/validated with the `res://addons/dialog_editor/` plugin (`DialogData`, `DialogValidator`, docs in `addons/dialog_editor/README.md`).
+
+- **Dialog ID matching:** `DialogTrigger` (`res://assets/scripts/dialog_trigger.gd`) filters signals by comparing `dialog_json_path.get_file().get_basename() == dialog_id`. Always keep the JSON `"id"` identical to the filename stem (e.g. `NeighbourTest.json` → `"id": "NeighbourTest"`).
+- **Silent lines:** A line with empty `speaker`, empty `text`, and no `choices` does not open the dialog box; it immediately fires `emit` and follows `next` (or ends).
+- **Condition (`if`) nodes:** `{"type": "if", "condition": "<expr>", "next_true": "<id>", "next_false": "<id>"}` evaluates against `DialogManager.flags` (`flag`, `!flag`, or `==`, `!=`, `>=`, `<=`, `>`, `<`).
+- **Reserved `emit` signals:**
+  - `GiveQuest` or `GiveQuest:<1..3>` — `TaskManager` grants the task mapped to `dialog_id` in `res://assets/tasks/tasks.json` (optional priority override `1`–`3`).
+  - `CompleteTask:<task_id>` — `InventoryManager` forwards completion to `TaskManager.complete_task()`.
+  - `GiveItem:<item_id>[:<count>]` / `TakeItem:<item_id>[:<count>]` — `InventoryManager` adds or removes items.
+  - Door/scene signals: `EnterHouse` (`drzwi_enter.gd`), `ExitToStair` (`drzwi_exit.gd`), `DoorOpen` / `DoorClose` (`hello_neighbour.gd`).
+- **Auto-synced `DialogManager.flags`:**
+  - `TaskManager` maintains `dialog_gave_quest_<dialog_id>`, `task_granted_<task_id>`, and `task_completed_<task_id>`.
+  - `InventoryManager` maintains `has_<item_id>` (`bool`) and `count_<item_id>` (`int`).
+
+## Scene & Input Gotchas
+
+- **Required scene nodes:** Any scene that displays dialogs or interaction prompts (`DialogManager.set_prompt()`) must instance `res://assets/ui/dialogi.tscn` (which calls `DialogManager.register_ui(self)`). Scene transitions use `res://assets/modules/fadein.tscn` (group `"fade_overlay"`, `fade_to_scene(path)`) when present.
+- **Mouse capture discipline:** 3D scenes (`character_body_3d.gd`, group `"player"`) force `Input.MOUSE_MODE_CAPTURED` whenever `input_locked == false`. 2D/UI scenes like `dwor.tscn` (`dwor_map.gd`) set `MOUSE_MODE_VISIBLE` in `_ready()` and must restore `MOUSE_MODE_CAPTURED` in `_exit_tree()`.
+- **InputMap actions (`project.godot`):**
+  - Movement: `forwards` (W), `backwards` (S), `left` (A), `right` (D)
+  - Interaction / advance dialog: `context` (E); dialog choices also bind `KEY_1`–`KEY_4` (validator warns if >4 choices).
+  - Phone & flashlight: `phoneout` (F) toggles phone overlay (`res://assets/ui/player_ui.gd`), `phoneswitch` (G) cycles apps (`flashlight` → `sms` → `tasks` in `res://assets/ui/phone_screen.gd`), `flashlight` (Q) toggles `SpotLight3D` only while `player.phone_open == true`.
+  - Post-processing: `F2` toggles the `RetroNTSC` shader overlay (`res://assets/scripts/retro_ntsc.gd`).
+- **Legacy root files:** Root-level `door.gd` (empty), `drzwi.gd`, `node_3d.gd`, and `assets/models/DONTUSE.glb` are leftover prototypes. Use the modular scenes/scripts in `res://assets/modules/` and `res://assets/scripts/`.

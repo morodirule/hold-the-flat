@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://lfi46gb6ca3i"
-path="res://.godot/imported/piwnica_sciana_beton_diffuse_.png-5929663ec95b73f21cabb8d574949f04.ctex"
+path.s3tc="res://.godot/imported/piwnica_sciana_beton_diffuse_.png-5929663ec95b73f21cabb8d574949f04.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "81540f106098792e665859c692b50917"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/piwnica_sciana_beton_diffuse_.png"
-dest_files=["res://.godot/imported/piwnica_sciana_beton_diffuse_.png-5929663ec95b73f21cabb8d574949f04.ctex"]
+dest_files=["res://.godot/imported/piwnica_sciana_beton_diffuse_.png-5929663ec95b73f21cabb8d574949f04.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
