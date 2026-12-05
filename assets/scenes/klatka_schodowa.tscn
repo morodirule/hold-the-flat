@@ -54,12 +54,25 @@ transform = Transform3D(-8.4446825e-08, -1.6300216, 2.9178468e-08, 0, 1.9437811e
 mesh = SubResource("PrismMesh_evpq6")
 surface_material_override/0 = SubResource("StandardMaterial3D_q07kr")
 
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="korytarz_colliders" unique_id=1308071571]
+transform = Transform3D(-0.06701356, 1.6290406, -2.91609e-08, -8.333762e-23, 1.943781e-08, 2.4468563, 1.9307557, 0.056541506, -1.0121304e-09, -4.987022, 6.4618144, -7.5033293)
+mesh = SubResource("PrismMesh_evpq6")
+surface_material_override/0 = SubResource("StandardMaterial3D_q07kr")
+
 [node name="drzwi" parent="." unique_id=598019271 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2400961, 2.159931, -8.091755)
 DialougeID = "NeighbourTest"
 
-[node name="DialogTrigger" parent="." unique_id=839609902 instance=ExtResource("3_17i3m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0323998, 2.9446585, -8.740457)
+[node name="DialogTrigger" parent="drzwi" unique_id=839609902 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.64870167, 0.7847276, 0.20769632)
 dialog_json_path = "res://assets/dialogs/NeighbourTest.json"
+
+[node name="drzwi2" parent="." unique_id=1572878965 instance=ExtResource("4_4x8w0")]
+transform = Transform3D(-0.03468758, 0, -0.99939823, 0, 1, 0, 0.99939823, 0, -0.03468758, 2.312735, 2.107554, -9.113136)
+DialougeID = "starababaantonina114"
+
+[node name="DialogTrigger2" parent="drzwi2" unique_id=169956478 instance=ExtResource("3_17i3m")]
+transform = Transform3D(-4.4703484e-08, 0, -1, 0, 1, 0, 1, 0, -4.4703484e-08, 0.64870167, 0.7847276, 0.20769656)
+dialog_json_path = "res://assets/dialogs/starababaantonina114.json"
 
 [node name="Dialogi" parent="." unique_id=1396088814 instance=ExtResource("6_evpq6")]

@@ -1,6 +1,6 @@
 extends Node
 ## Autoload: TaskManager
-## Katalog zadań (questów) + osobny stan gracza, oba w JSON.
+## Katalog zadań (questów) z JSON + stan gracza trzymany tylko w pamięci.
 ##
 ## KATALOG — res://assets/tasks/tasks.json (autorski, tylko do odczytu):
 ## {
@@ -18,15 +18,14 @@ extends Node
 ## - description — opis widoczny dla gracza,
 ## - priority    — 1 = najważniejsze, 2 = normalne, 3 = najmniej ważne.
 ##
-## STAN GRACZA — user://task_progress.json (osobno od katalogu):
+## STAN GRACZA — tylko w pamięci (nie jest zapisywany między sesjami):
 ## {
-##   "progress": {
-##     "cukierek_dla_sasiada": { "active": 1, "completed": 0, "priority": 2 }
-##   }
+##   "cukierek_dla_sasiada": { "active": 1, "completed": 0, "priority": 2 }
 ## }
 ## - active    — ile kopii gracz aktualnie ma,
 ## - completed — ile kopii ukończył,
 ## - priority  — priorytet nadany przy przyznaniu (może nadpisać katalog).
+## Po restarcie gry lista zadań startuje pusta.
 ##
 ## PRZYZNAWANIE ZADAŃ:
 ## Gdy dialog wyśle sygnał "GiveQuest", TaskManager szuka zadania po dialog_id
@@ -54,14 +53,12 @@ signal task_completed(task_id: String)
 signal progress_changed
 
 const CATALOG_PATH := "res://assets/tasks/tasks.json"
-const PROGRESS_PATH := "user://task_progress.json"
 const GIVE_QUEST_SIGNAL := "GiveQuest"
 const MIN_PRIORITY := 1
 const MAX_PRIORITY := 3
 const DEFAULT_PRIORITY := 2
 
 var catalog_path: String = CATALOG_PATH
-var progress_path: String = PROGRESS_PATH
 
 var _definitions: Array[Dictionary] = []
 ## id zadania -> {"active": int, "completed": int, "priority": int}
@@ -73,7 +70,6 @@ var _granted_this_dialog: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_catalog()
-	load_progress()
 	_connect_dialog_signals()
 
 
@@ -104,7 +100,6 @@ func give_task_for_dialog(dialog_id: String, priority_override: int = -1) -> boo
 	_progress[id] = entry
 
 	_sync_flags()
-	save_progress()
 	task_added.emit(_build_task_view(definition, entry))
 	tasks_changed.emit()
 	progress_changed.emit()
@@ -127,7 +122,6 @@ func complete_task(id: String) -> bool:
 	_progress[clean_id] = entry
 
 	_sync_flags()
-	save_progress()
 	task_completed.emit(clean_id)
 	tasks_changed.emit()
 	progress_changed.emit()
@@ -216,15 +210,14 @@ func get_definition_by_dialog(dialog_id: String) -> Dictionary:
 func reset_progress() -> void:
 	_progress.clear()
 	_sync_flags()
-	save_progress()
 	tasks_changed.emit()
 	progress_changed.emit()
 
 
-## Przeładowuje katalog i stan z plików (np. po ręcznej edycji JSON-a).
+## Przeładowuje katalog z pliku (np. po ręcznej edycji JSON-a).
+## Stan gracza zostaje bez zmian.
 func reload() -> void:
 	load_catalog()
-	load_progress()
 	tasks_changed.emit()
 
 
@@ -274,63 +267,6 @@ func load_catalog(path: String = "") -> bool:
 		seen_dialogs[dialog_id] = true
 		_definitions.append(definition)
 
-	return true
-
-
-# ------------------------------------------------------------------ JSON: stan
-
-func load_progress(path: String = "") -> bool:
-	var file_path := path if path != "" else progress_path
-	_progress.clear()
-
-	if not FileAccess.file_exists(file_path):
-		_sync_flags()
-		progress_changed.emit()
-		return false
-
-	var file := FileAccess.open(file_path, FileAccess.READ)
-	if file == null:
-		push_error("[TaskManager] Nie można otworzyć: %s" % file_path)
-		return false
-
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("[TaskManager] Zły format JSON: %s" % file_path)
-		return false
-
-	var data: Dictionary = parsed
-	var raw: Variant = data.get("progress", {})
-	if typeof(raw) != TYPE_DICTIONARY:
-		push_error("[TaskManager] Pole 'progress' musi być obiektem: %s" % file_path)
-		return false
-
-	for key in raw.keys():
-		var id := _clean_id(str(key))
-		if id == "" or _find_definition_index(id) < 0:
-			push_warning("[TaskManager] Pomijam postęp nieznanego zadania '%s'." % id)
-			continue
-		var entry := _sanitize_progress_entry(raw[key])
-		if entry.is_empty():
-			continue
-		_progress[id] = entry
-
-	_sync_flags()
-	progress_changed.emit()
-	return true
-
-
-func save_progress(path: String = "") -> bool:
-	var file_path := path if path != "" else progress_path
-	var dir := file_path.get_base_dir()
-	if dir != "" and not DirAccess.dir_exists_absolute(dir):
-		DirAccess.make_dir_recursive_absolute(dir)
-
-	var file := FileAccess.open(file_path, FileAccess.WRITE)
-	if file == null:
-		push_error("[TaskManager] Nie można zapisać: %s" % file_path)
-		return false
-
-	file.store_string(JSON.stringify({"progress": _progress}, "\t"))
 	return true
 
 
@@ -461,20 +397,3 @@ func _sanitize_definition(item: Variant) -> Dictionary:
 		"description": description,
 		"priority": clampi(int(raw.get("priority", DEFAULT_PRIORITY)), MIN_PRIORITY, MAX_PRIORITY),
 	}
-
-
-func _sanitize_progress_entry(item: Variant) -> Dictionary:
-	if typeof(item) != TYPE_DICTIONARY:
-		push_warning("[TaskManager] Pomijam postęp zadania: to nie jest obiekt.")
-		return {}
-
-	var raw: Dictionary = item
-	var active := maxi(int(raw.get("active", 0)), 0)
-	var completed := maxi(int(raw.get("completed", 0)), 0)
-	if active == 0 and completed == 0:
-		return {}
-
-	var entry := {"active": active, "completed": completed}
-	if raw.has("priority"):
-		entry["priority"] = clampi(int(raw.get("priority", DEFAULT_PRIORITY)), MIN_PRIORITY, MAX_PRIORITY)
-	return entry
