@@ -9,7 +9,8 @@ static func build_into(vbox: VBoxContainer) -> void:
 	if sm == null or not is_instance_valid(vbox):
 		return
 	# Wszystko w zwijanych sekcjach w ScrollContainer: panel zostaje zwarty
-	# (tytuł + głośność + fullscreen + nagłówki + WRÓĆ), reszta na życzenie.
+	# (tytuł + fullscreen + nagłówki + WRÓĆ), reszta na życzenie.
+	# Głośność (Master) mieszka w sekcji Dźwięk razem z SFX.
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 360)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -21,8 +22,9 @@ static func build_into(vbox: VBoxContainer) -> void:
 	sections.add_theme_constant_override("separation", 6)
 	scroll.add_child(sections)
 
-	var snd := _add_section(sections, _label("Dźwięk", "Audio"))
-	_add_slider(snd, "SFX", "sfx_volume", 0.0, 1.0, 0.01)
+	var snd := _add_section(sections, _label("Dźwięk", "Audio"), true)
+	_add_slider(snd, "Głośność", "volume", 0.0, 1.0, 0.01)
+	_add_slider(snd, _label("Głośność efektów (SFX)", "Effects volume (SFX)"), "sfx_volume", 0.0, 1.0, 0.01)
 
 	var img := _add_section(sections, _label("Obraz", "Video"))
 	_add_slider(img, _label("Skala UI", "UI scale"), "ui_scale", 1.0, 1.5, 0.05)
@@ -45,11 +47,12 @@ static func build_into(vbox: VBoxContainer) -> void:
 
 
 ## Zwijana sekcja: nagłówek-przycisk + chowane ciało. Zwraca ciało.
-static func _add_section(parent: VBoxContainer, title: String) -> VBoxContainer:
+## expanded=true zostawia sekcję domyślnie otwartą (np. Dźwięk z głośnością).
+static func _add_section(parent: VBoxContainer, title: String, expanded: bool = false) -> VBoxContainer:
 	var header := Button.new()
 	header.toggle_mode = true
-	header.button_pressed = false
-	header.text = ">  " + title
+	header.button_pressed = expanded
+	header.text = ("v  " if expanded else ">  ") + title
 	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	header.add_theme_font_size_override("font_size", 22)
 	header.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
@@ -59,7 +62,7 @@ static func _add_section(parent: VBoxContainer, title: String) -> VBoxContainer:
 	_apply_menu_button_style(header)
 	parent.add_child(header)
 	var body := VBoxContainer.new()
-	body.visible = false
+	body.visible = expanded
 	body.add_theme_constant_override("separation", 8)
 	parent.add_child(body)
 	header.toggled.connect(func(on: bool) -> void:
@@ -127,15 +130,89 @@ static func _add_slider(vbox: VBoxContainer, title: String, key: String, mn: flo
 	lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(lab)
 	var slider := HSlider.new()
-	slider.custom_minimum_size = Vector2(220, 0)
+	slider.custom_minimum_size = Vector2(220, 30)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.min_value = mn
 	slider.max_value = mx
 	slider.step = step
 	slider.value = float(sm.get(key))
-	slider.value_changed.connect(func(v: float) -> void: sm.call("set_value", key, v))
+	_style_slider(slider)
+	# Procentowa wartość obok suwaka — czytelna i kontrastowa.
+	var val := Label.new()
+	val.custom_minimum_size = Vector2(64, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	val.add_theme_font_size_override("font_size", 20)
+	val.text = _slider_text(slider.value, step)
+	slider.value_changed.connect(func(v: float) -> void:
+		sm.call("set_value", key, v)
+		val.text = _slider_text(v, step)
+	)
 	row.add_child(slider)
+	row.add_child(val)
 	vbox.add_child(row)
+
+
+## Wysokokontrastowy wygląd suwaków: ciemny tor na beżowym panelu,
+## jasne wypełnienie + duży, jasny uchwyt z ciemną obwódką.
+static func _style_slider(slider: HSlider) -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.16, 0.13, 0.10, 1.0)
+	track.set_corner_radius_all(6)
+	track.content_margin_top = 7.0
+	track.content_margin_bottom = 7.0
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(1.0, 0.84, 0.28, 1.0)
+	fill.set_corner_radius_all(6)
+	fill.content_margin_top = 7.0
+	fill.content_margin_bottom = 7.0
+	fill.border_color = Color(0.16, 0.13, 0.10, 1.0)
+	fill.set_border_width_all(1)
+	var area := StyleBoxEmpty.new()
+	slider.add_theme_stylebox_override("background", track)
+	slider.add_theme_stylebox_override("fill", fill)
+	slider.add_theme_stylebox_override("grabber_area", area)
+	slider.add_theme_stylebox_override("grabber_area_highlight", area)
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0, 0, 0, 0)
+	focus.draw_center = false
+	focus.border_color = Color(0.05, 0.04, 0.02, 1.0)
+	focus.set_border_width_all(2)
+	focus.set_corner_radius_all(8)
+	slider.add_theme_stylebox_override("focus", focus)
+	slider.add_theme_icon_override("grabber", _make_grabber_texture(Color(1.0, 0.98, 0.94, 1.0), Color(0.10, 0.08, 0.05, 1.0), false))
+	slider.add_theme_icon_override("grabber_highlight", _make_grabber_texture(Color(1.0, 0.84, 0.28, 1.0), Color(0.10, 0.08, 0.05, 1.0), true))
+	slider.add_theme_icon_override("grabber_disabled", _make_grabber_texture(Color(0.55, 0.52, 0.47, 1.0), Color(0.10, 0.08, 0.05, 1.0), false))
+
+
+static func _make_grabber_texture(base: Color, outline: Color, highlight: bool) -> ImageTexture:
+	var size := 26
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var center := Vector2(size, size) * 0.5
+	var radius := float(size) * 0.5 - 1.0
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(center)
+			if d <= radius:
+				img.set_pixel(x, y, base)
+			if d > radius - 2.5:
+				img.set_pixel(x, y, outline)
+			if highlight and d <= radius - 6.0:
+				img.set_pixel(x, y, Color(0.16, 0.13, 0.10, 1.0))
+	return ImageTexture.create_from_image(img)
+
+
+static func _slider_text(v: float, step: float) -> String:
+	if step >= 0.005 and step < 0.02:
+		return "%d%%" % int(round(v * 100.0))
+	if step >= 1.0:
+		return "%d" % int(round(v))
+	if step >= 0.1:
+		return "%.1f" % v
+	if step >= 0.01:
+		return "%.2f" % v
+	return "%.4f" % v
 
 
 static func _add_check(vbox: VBoxContainer, title: String, key: String) -> void:

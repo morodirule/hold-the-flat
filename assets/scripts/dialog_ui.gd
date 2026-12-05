@@ -16,6 +16,7 @@ extends Control
 
 var _manager: Node = null
 var _settings: Node = null
+var _current_speaker: String = ""
 var _full_text: String = ""
 var _typing: bool = false
 var _visible_chars: float = 0.0
@@ -111,6 +112,7 @@ func show_line(speaker: String, text: String, choices: Array) -> void:
 	else:
 		_speaker.visible = true
 		_speaker.text = speaker
+	_current_speaker = speaker
 
 	_apply_text_settings()
 	_full_text = text
@@ -275,14 +277,31 @@ func _apply_text_settings() -> void:
 	_prompt.add_theme_font_size_override("font_size", int(22 * ts))
 	if hc:
 		_text.add_theme_color_override("default_color", Color(0, 0, 0))
-		_speaker.add_theme_color_override("font_color", Color(0.45, 0.05, 0.0))
 		_hint.add_theme_color_override("font_color", Color(0, 0, 0))
 		_box.modulate = Color(1.15, 1.15, 1.1)
 	else:
 		_text.remove_theme_color_override("default_color")
-		_speaker.remove_theme_color_override("font_color")
 		_hint.remove_theme_color_override("font_color")
 		_box.modulate = Color.WHITE
+	_apply_speaker_color(hc)
+
+
+## Kolor etykiety mówcy wg palety SpeakerColors. W trybie wysokiego kontrastu
+## kolor jest przyciemniany, a etykieta dostaje czarny obrys dla czytelności.
+func _apply_speaker_color(high_contrast: bool = false) -> void:
+	var hc := high_contrast
+	if _settings != null:
+		hc = hc or bool(_settings.get("high_contrast"))
+	var col := SpeakerColors.for_dialog(_current_speaker)
+	if hc:
+		col = col.darkened(0.25)
+	_speaker.add_theme_color_override("font_color", col)
+	if hc:
+		_speaker.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+		_speaker.add_theme_constant_override("outline_size", 4)
+	else:
+		_speaker.remove_theme_color_override("font_outline_color")
+		_speaker.add_theme_constant_override("outline_size", 0)
 
 
 func _continue_hint() -> String:

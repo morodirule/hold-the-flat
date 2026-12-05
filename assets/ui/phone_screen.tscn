@@ -100,6 +100,48 @@ theme_override_font_sizes/normal_font_size = 13
 bbcode_enabled = true
 text = "sms"
 
+[node name="SmsList" type="ScrollContainer" parent="Margin/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="ContactsBox" type="VBoxContainer" parent="Margin/VBox/SmsList"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="SmsChat" type="ScrollContainer" parent="Margin/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="ChatBox" type="VBoxContainer" parent="Margin/VBox/SmsChat"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="TasksList" type="ScrollContainer" parent="Margin/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="TasksBox" type="VBoxContainer" parent="Margin/VBox/TasksList"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
 [node name="Notify" type="TextureRect" parent="Margin/VBox"]
 modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(0, 40)

@@ -1,7 +1,8 @@
 extends Control
 ## Main menu logic for res://assets/scenes/menus/main_menu.tscn
 ## Wires up Graj / Ustawienia / Wyjscie buttons and the settings overlay
-## (volume slider, fullscreen toggle, back button).
+## (fullscreen toggle, back button + Accessibility rows from SettingsBuilder,
+## w tym Głośność i SFX w sekcji Dźwięk).
 
 @export var first_scene_path: String = "res://assets/scenes/levels/mieszkanie.tscn"
 @export var hover_scale: float = 1.06
@@ -13,7 +14,6 @@ extends Control
 @onready var _ustawienia_button: TextureButton = $MenuLayer/Background/UstawieniaButton
 @onready var _wyjscie_button: TextureButton = $MenuLayer/Background/WyjscieButton
 @onready var _settings_overlay: Control = $MenuLayer/SettingsOverlay
-@onready var _volume_slider: HSlider = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/VolumeRow/VolumeSlider
 @onready var _fullscreen_check: CheckButton = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/FullscreenCheck
 @onready var _back_button: Button = $MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox/BackButton
 
@@ -30,7 +30,6 @@ func _ready() -> void:
 	_ustawienia_button.pressed.connect(_on_ustawienia_pressed)
 	_wyjscie_button.pressed.connect(_on_wyjscie_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
-	_volume_slider.value_changed.connect(_on_volume_changed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_apply_accessible_names()
 
@@ -79,10 +78,6 @@ func _on_back_pressed() -> void:
 	_ustawienia_button.grab_focus()
 
 
-func _on_volume_changed(value: float) -> void:
-	_settings_set("volume", value)
-
-
 func _on_fullscreen_toggled(enabled: bool) -> void:
 	_settings_set("fullscreen", enabled)
 
@@ -90,10 +85,8 @@ func _on_fullscreen_toggled(enabled: bool) -> void:
 func _sync_settings_ui() -> void:
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm == null:
-		_volume_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
 		_fullscreen_check.set_pressed_no_signal(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
-	_volume_slider.value = clampf(float(sm.get("volume")), 0.0, 1.0)
 	_fullscreen_check.set_pressed_no_signal(bool(sm.get("fullscreen")))
 
 
