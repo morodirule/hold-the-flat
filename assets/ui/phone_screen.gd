@@ -5,8 +5,9 @@ extends Control
 ##   LATARKA — ekran startowy (tło "telefon bez przyciskow.png").
 ##   SMS — lista kontaktów (tło "lista kontaktow bez kontaktow.png",
 ##     wiersze "kontakt pusty.png" / "kontakt z nowa wiadomoscia.png");
-##     kontakt otwiera czat (tło "czat.png", dymki "chmurka mniejsza.png" /
-##     "chmurka wieksza.png"). G / ikona SMS w czacie wraca do listy.
+##     kontakt otwiera czat (tło "czat.png", dymki składane z 3 pasów
+##     "chmurka wieksza.png": góra + rozciągany środek + dół z ogonem).
+##     G / ikona SMS w czacie wraca do listy.
 ##   ZADANIA — tło "zadania tlo.png", karty "zadania chmurka mala/srednia/duza".
 ##
 ## API (używa tego IntroSequence i PlayerUi — bez zmian):
@@ -641,49 +642,95 @@ func _rebuild_chat() -> void:
 		_snap_bottom(_sms_chat)
 
 
-## StyleBoxTexture z "chmurka wieksza.png" jako 9-slice: środek się
-## rozciąga, ramka 17 px i ogon na dole zostają ostre.
-## Pomiary ze źródła 1136x892: ramka ~17 px, dół korpusu ~780 px,
-## ogon ~771-891 px, więc bottom=150 łapie cały ogon w dolny pas.
-var _bubble_style: StyleBoxTexture = null
+## 3-slice z "chmurka wieksza.png" (1136x892):
+## - góra (y=0..40, 7 px na ekranie): górna czarna ramka + narożniki
+## - środek (y=40..760): identyczne wiersze (lewa/prawa ramka 18 px + biały środek),
+##   więc rozciąganie w pionie do dowolnej wysokości tekstu działa jak tilemapa
+## - dół (y=760..892, 23 px na ekranie): dolna ramka z otworem w ogon + sam ogon
+const BUBBLE_SRC_W := 1136.0
+const BUBBLE_TOP_SRC_H := 40.0
+const BUBBLE_MID_SRC_H := 720.0
+const BUBBLE_BOT_SRC_H := 132.0
+const BUBBLE_TOP_H := 7.0
+const BUBBLE_BOT_H := 23.0
+
+var _bubble_top_tex: AtlasTexture = null
+var _bubble_mid_tex: AtlasTexture = null
+var _bubble_bot_tex: AtlasTexture = null
 
 
-func _get_bubble_style() -> StyleBoxTexture:
-	if _bubble_style != null:
-		return _bubble_style
+func _ensure_bubble_slices() -> void:
+	if _bubble_top_tex != null:
+		return
 	var tex := load(BUBBLE_BIG) as Texture2D
-	var sb := StyleBoxTexture.new()
-	sb.texture = tex
-	sb.texture_margin_left = 24.0
-	sb.texture_margin_right = 24.0
-	sb.texture_margin_top = 24.0
-	sb.texture_margin_bottom = 135.0
-	sb.content_margin_left = 26.0
-	sb.content_margin_right = 26.0
-	sb.content_margin_top = 20.0
-	sb.content_margin_bottom = 44.0
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	sb.draw_center = true
-	_bubble_style = sb
-	return sb
+	_bubble_top_tex = AtlasTexture.new()
+	_bubble_top_tex.atlas = tex
+	_bubble_top_tex.region = Rect2(0.0, 0.0, BUBBLE_SRC_W, BUBBLE_TOP_SRC_H)
+	_bubble_mid_tex = AtlasTexture.new()
+	_bubble_mid_tex.atlas = tex
+	_bubble_mid_tex.region = Rect2(0.0, BUBBLE_TOP_SRC_H, BUBBLE_SRC_W, BUBBLE_MID_SRC_H)
+	_bubble_bot_tex = AtlasTexture.new()
+	_bubble_bot_tex.atlas = tex
+	_bubble_bot_tex.region = Rect2(0.0, BUBBLE_TOP_SRC_H + BUBBLE_MID_SRC_H, BUBBLE_SRC_W, BUBBLE_BOT_SRC_H)
 
 
-## Jeden dymek SMS o dowolnej wysokości (cała wiadomość w jednym
-## bąblu, Label sam zawija — żadnych stałych wysokości i clipów).
-func _sms_bubble(text: String, _outgoing: bool = false) -> Control:
-	var bubble := PanelContainer.new()
-	bubble.size_flags_horizontal = Control.SIZE_FILL
+func _slice_rect(slice_tex: Texture2D, min_h: float, expand_v: bool, flip_art: bool) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = slice_tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.flip_h = flip_art
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if expand_v:
+		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	else:
+		tr.custom_minimum_size = Vector2(0.0, min_h)
+	return tr
+
+
+## Jeden dymek SMS o dowolnej wysokości: MarginContainer dopasowuje się
+## do wysokości wieloliniowego Labela (clip_text = false!), a pod spodem
+## 3 pasy z "chmurka wieksza.png" rysują ramkę i ogon w skali 1:1 z szerokością.
+func _sms_bubble(text: String, outgoing: bool = false) -> Control:
+	_ensure_bubble_slices()
+	var bubble := MarginContainer.new()
+	bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble.add_theme_stylebox_override("panel", _get_bubble_style())
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		bubble.add_theme_constant_override(side, 0)
+
+	var bg_box := VBoxContainer.new()
+	bg_box.name = "BgBox"
+	bg_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bg_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bg_box.add_theme_constant_override("separation", 0)
+	bg_box.add_child(_slice_rect(_bubble_top_tex, BUBBLE_TOP_H, false, outgoing))
+	bg_box.add_child(_slice_rect(_bubble_mid_tex, 0.0, true, outgoing))
+	bg_box.add_child(_slice_rect(_bubble_bot_tex, BUBBLE_BOT_H, false, outgoing))
+	bubble.add_child(bg_box)
+
+	var text_margin := MarginContainer.new()
+	text_margin.name = "TextMargin"
+	text_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_margin.add_theme_constant_override("margin_left", 12)
+	text_margin.add_theme_constant_override("margin_right", 12)
+	text_margin.add_theme_constant_override("margin_top", int(BUBBLE_TOP_H) + 2)
+	text_margin.add_theme_constant_override("margin_bottom", int(BUBBLE_BOT_H) + 1)
+
 	var label := Label.new()
+	label.name = "Text"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.clip_text = false
-	label.add_theme_font_size_override("font_size", _scaled(13))
+	label.add_theme_font_size_override("font_size", _scaled(12))
 	label.add_theme_color_override("font_color", INK)
 	label.text = text if text != "" else "…"
-	bubble.add_child(label)
+	text_margin.add_child(label)
+	bubble.add_child(text_margin)
 	return bubble
 
 
@@ -692,10 +739,7 @@ func _typing_card(sender: String) -> Control:
 	var card := _sms_bubble("%s pisze" % sender, false)
 	card.name = "TypingCard"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in card.get_children():
-		if child is Label:
-			_typing_label = child
-			break
+	_typing_label = card.get_node_or_null("TextMargin/Text") as Label
 	_typing_dots = 0
 	_typing_timer = 0.0
 	return card
