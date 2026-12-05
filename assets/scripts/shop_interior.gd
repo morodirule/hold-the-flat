@@ -125,7 +125,7 @@ func _build_ui() -> void:
 	var data: Dictionary = SHOP_DATA.get(shop_id, SHOP_DATA["sklep"])
 	_accent = data.get("accent", _accent)
 
-	# Tło: grafika wnętrza (assets/shops) + przyciemnienie pod tekst.
+	# Tło: wspólna ilustracja wnętrza z szyldem, półkami i ladą.
 	# Gdy grafiki brak (np. nowy sklep bez assetu), zostaje stary, płaski kolor.
 	var background := ColorRect.new()
 	background.color = Color(0.07, 0.065, 0.055, 1.0)
@@ -162,7 +162,8 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 56)
-	margin.add_theme_constant_override("margin_top", 32)
+	# Pozostawiamy górny pas wolny, żeby szyld z ilustracji był czytelny.
+	margin.add_theme_constant_override("margin_top", 290)
 	margin.add_theme_constant_override("margin_right", 56)
 	margin.add_theme_constant_override("margin_bottom", 28)
 	add_child(margin)
@@ -171,7 +172,6 @@ func _build_ui() -> void:
 	root_box.add_theme_constant_override("separation", 16)
 	margin.add_child(root_box)
 
-	_build_header(root_box, data)
 	_build_body(root_box)
 	_build_footer(root_box)
 
@@ -238,7 +238,7 @@ func _build_body(parent: VBoxContainer) -> void:
 	shelf_margin.add_child(shelf_box)
 
 	var shelf_title := Label.new()
-	shelf_title.text = "PÓŁKA — kliknij przedmiot"
+	shelf_title.text = "WEŹ Z PÓŁKI"
 	shelf_title.add_theme_font_size_override("font_size", 20)
 	shelf_title.add_theme_color_override("font_color", _accent)
 	shelf_box.add_child(shelf_title)
@@ -271,7 +271,7 @@ func _build_body(parent: VBoxContainer) -> void:
 	inventory_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inventory_panel.size_flags_stretch_ratio = 1.0
 	inventory_panel.custom_minimum_size = Vector2(400, 0)
-	inventory_panel.add_theme_stylebox_override("panel", _panel_style())
+	inventory_panel.add_theme_stylebox_override("panel", _checkout_style())
 	body.add_child(inventory_panel)
 
 	var inventory_margin := MarginContainer.new()
@@ -286,9 +286,9 @@ func _build_body(parent: VBoxContainer) -> void:
 	inventory_margin.add_child(inventory_box)
 
 	var inventory_title := Label.new()
-	inventory_title.text = "TWOJE PRZEDMIOTY"
+	inventory_title.text = "KASA — TWOJE PRZEDMIOTY"
 	inventory_title.add_theme_font_size_override("font_size", 20)
-	inventory_title.add_theme_color_override("font_color", _accent)
+	inventory_title.add_theme_color_override("font_color", Color(0.08, 0.10, 0.08))
 	inventory_box.add_child(inventory_title)
 
 	_inventory_body = RichTextLabel.new()
@@ -296,14 +296,14 @@ func _build_body(parent: VBoxContainer) -> void:
 	_inventory_body.scroll_active = true
 	_inventory_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_inventory_body.add_theme_font_size_override("normal_font_size", 22)
-	_inventory_body.add_theme_color_override("default_color", Color(0.90, 0.87, 0.80))
+	_inventory_body.add_theme_color_override("default_color", Color(0.10, 0.12, 0.10))
 	inventory_box.add_child(_inventory_body)
 
 	var inventory_hint := Label.new()
 	inventory_hint.text = "Podniesione rzeczy trafiają do ekwipunku."
 	inventory_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inventory_hint.add_theme_font_size_override("font_size", 16)
-	inventory_hint.add_theme_color_override("font_color", Color(0.62, 0.59, 0.52))
+	inventory_hint.add_theme_color_override("font_color", Color(0.22, 0.25, 0.21))
 	inventory_box.add_child(inventory_hint)
 
 
@@ -436,10 +436,19 @@ func _item_icon_path(item_id: String) -> String:
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.10, 0.09, 0.075, 0.92)
-	style.border_color = Color(_accent.r, _accent.g, _accent.b, 0.55)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
+	style.bg_color = Color(0.07, 0.08, 0.07, 0.70)
+	style.border_color = Color(_accent.r, _accent.g, _accent.b, 0.85)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(2)
+	return style
+
+
+func _checkout_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.64, 0.70, 0.64, 0.96)
+	style.border_color = Color(0.04, 0.05, 0.04, 1.0)
+	style.set_border_width_all(5)
+	style.set_corner_radius_all(2)
 	return style
 
 

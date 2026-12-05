@@ -21,7 +21,7 @@ import math
 import os
 import random
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOPS_DIR = os.path.join(ROOT, "assets", "shops")
@@ -176,151 +176,170 @@ def draw_wall(draw, w: int, h: int, palette) -> None:
         draw.line([(x, 0), (x, horizon)], fill=scale_palette(palette["wall_dark"], 0.82), width=4)
 
 
+def draw_reference_shop(draw, img, w: int, h: int, palette, shop_id: str) -> Image.Image:
+    """Wspólny układ wnętrza: szyld, półki po lewej i lada po prawej."""
+    # Matowa, lekko nierówna ściana i ciemniejsza wnęka przy kasie.
+    for y in range(h):
+        t = y / h
+        shade = 0.92 + 0.12 * t
+        color = scale_palette(palette["wall"], shade)
+        draw.line([(0, y), (w, y)], fill=color)
+    split = int(w * 0.70)
+    draw.rectangle([split, 0, w, h], fill=palette["wall_dark"])
+    for x in (int(w * 0.70), int(w * 0.76), int(w * 0.98)):
+        draw.line([(x, 0), (x, int(h * 0.62))],
+                  fill=scale_palette(palette["wall"], 0.70), width=max(5, w // 320))
+
+    # Szyld nad główną półką — wielkie, proste litery jak w przykładzie.
+    sign = [int(w * 0.08), int(h * 0.055), int(w * 0.68), int(h * 0.265)]
+    draw.rounded_rectangle(sign, radius=18, fill=scale_palette(palette["wall"], 1.10),
+                           outline=INK, width=max(8, w // 220))
+    draw.rounded_rectangle([sign[0] + 10, sign[1] + 10, sign[2] - 10, sign[3] - 10],
+                           radius=12, outline=scale_palette(palette["wall_dark"], 0.9),
+                           width=max(3, w // 480))
+    labels = {"sklep": "SKLEP", "apteka": "APTEKA", "stonka": "STONKA", "galeria": "GALERIA"}
+    label = labels[shop_id]
+    font_path = os.path.join(ROOT, "assets", "fonts", "Video.otf")
+    try:
+        font = ImageFont.truetype(font_path, int(h * 0.145))
+    except OSError:
+        font = ImageFont.load_default()
+    bbox = draw.textbbox((0, 0), label, font=font, stroke_width=3)
+    text_w, text_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    text_x = sign[0] + (sign[2] - sign[0] - text_w) // 2
+    text_y = sign[1] + (sign[3] - sign[1] - text_h) // 2 - bbox[1]
+    draw.text((text_x + 5, text_y + 6), label, font=font, fill=palette["wall_dark"],
+              stroke_width=5, stroke_fill=INK)
+    draw.text((text_x, text_y), label, font=font, fill=scale_palette(palette["accent"], 0.85),
+              stroke_width=3, stroke_fill=INK)
+
+    # Regał na pierwszym planie, z grubymi deskami i metalowymi wspornikami.
+    left, right = int(w * 0.10), int(w * 0.66)
+    top, shelf_y1, shelf_y2 = int(h * 0.30), int(h * 0.625), int(h * 0.91)
+    draw.rectangle([left, top, right, int(h * 0.93)],
+                   fill=scale_palette(palette["wall"], 0.82),
+                   outline=INK, width=max(8, w // 240))
+    # Delikatne pęknięcia / zabrudzenia na ścianie.
+    draw.line([(right - 180, top + 8), (right - 150, top + 45),
+               (right - 168, top + 82), (right - 120, top + 112)],
+              fill=scale_palette(palette["wall_dark"], 0.8), width=5)
+    draw.arc([right - 280, top - 8, right + 5, top + 175], 195, 335,
+             fill=INK, width=4)
+    for dx in (0, 16, 34, 55):
+        draw.arc([right - 205 + dx, top + 4, right + dx, top + 150],
+                 205, 330, fill=INK, width=3)
+
+    rng = random.Random({"sklep": 11, "apteka": 17, "stonka": 23, "galeria": 29}[shop_id])
+    accent = palette["accent"]
+    product_colors = [
+        scale_palette(accent, 0.72), scale_palette(accent, 0.94),
+        (194, 184, 155), (112, 137, 130), scale_palette(palette["shelf"], 1.2),
+    ]
+    for row, shelf_y in enumerate((shelf_y1, shelf_y2)):
+        x = left + 24
+        while x < right - 28:
+            pw = rng.randint(48, 94)
+            ph = rng.randint(70, 145) if row == 0 else rng.randint(82, 156)
+            base = product_colors[rng.randrange(len(product_colors))]
+            bottom = shelf_y - 10
+            kind = rng.random()
+            if kind < 0.48:
+                # Pudełko / opakowanie
+                draw.rectangle([x, bottom - ph, x + pw, bottom], fill=base,
+                               outline=INK, width=5)
+                draw.line([(x + 9, bottom - ph + 20), (x + pw - 9, bottom - ph + 20)],
+                          fill=INK, width=4)
+                draw.line([(x + 10, bottom - 25), (x + pw - 10, bottom - 25)],
+                          fill=scale_palette(base, 0.68), width=4)
+            elif kind < 0.82:
+                # Butelka
+                neck = max(16, pw // 3)
+                draw.rounded_rectangle([x + 5, bottom - ph + 24, x + pw - 5, bottom],
+                                       radius=12, fill=base, outline=INK, width=5)
+                draw.rectangle([x + (pw - neck) // 2, bottom - ph, x + (pw + neck) // 2,
+                                bottom - ph + 34], fill=base, outline=INK, width=5)
+                draw.rectangle([x + (pw - neck) // 2 - 3, bottom - ph - 8,
+                                x + (pw + neck) // 2 + 3, bottom - ph + 8],
+                               fill=palette["shelf"], outline=INK, width=4)
+            else:
+                # Worek / nieregularny towar
+                draw.ellipse([x, bottom - ph, x + pw, bottom], fill=base,
+                             outline=INK, width=5)
+                draw.line([(x + pw // 2, bottom - ph + 14),
+                           (x + pw // 2 + 8, bottom - ph + 48)], fill=INK, width=4)
+            x += pw + rng.randint(22, 42)
+
+        # Deska półki, podwójny kontur i widoczne wsporniki.
+        board_h = max(26, h // 34)
+        draw.rectangle([left - 10, shelf_y - board_h // 2, right + 10, shelf_y + board_h // 2],
+                       fill=palette["shelf"], outline=INK, width=7)
+        draw.line([(left, shelf_y - 5), (right, shelf_y - 5)],
+                  fill=scale_palette(palette["shelf"], 1.18), width=5)
+        for support_x in (left + 20, right - 28):
+            draw.line([(support_x, shelf_y + board_h // 2),
+                       (support_x, min(h - 12, shelf_y + int(h * 0.15)))],
+                      fill=scale_palette(palette["wall_dark"], 0.82), width=13)
+
+    # Dodatkowy regał w tle po prawej, tak jak w referencji.
+    back_left, back_right = int(w * 0.80), int(w * 0.99)
+    for y in (int(h * 0.20), int(h * 0.36), int(h * 0.52)):
+        draw.rectangle([back_left, y, back_right, y + 15],
+                       fill=palette["shelf"], outline=INK, width=5)
+    draw.line([(back_left, int(h * 0.10)), (back_left, int(h * 0.58))],
+              fill=INK, width=10)
+
+    # Lada ukośnie wchodząca z prawej strony; front jasny, mocno obrysowany.
+    counter_y = int(h * 0.69)
+    draw.polygon([(int(w * 0.66), counter_y), (w, int(h * 0.61)),
+                  (w, h), (int(w * 0.64), h)],
+                 fill=scale_palette(palette["wall"], 1.22), outline=INK)
+    draw.line([(int(w * 0.66), counter_y), (w, int(h * 0.61))],
+              fill=INK, width=12)
+    draw.polygon([(int(w * 0.66), counter_y - 22), (w, int(h * 0.61) - 22),
+                  (w, int(h * 0.64)), (int(w * 0.66), counter_y + 4)],
+                 fill=palette["shelf"], outline=INK)
+
+    # Prosty terminal płatniczy na blacie.
+    tx, ty = int(w * 0.80), int(h * 0.60)
+    draw.polygon([(tx, ty + 48), (tx + 125, ty + 18), (tx + 155, ty + 92),
+                  (tx + 22, ty + 126)], fill=palette["wall_dark"], outline=INK)
+    draw.rectangle([tx + 36, ty + 42, tx + 112, ty + 65],
+                   fill=scale_palette(palette["wall"], 0.7), outline=INK, width=4)
+    for i in range(3):
+        for j in range(3):
+            cx, cy = tx + 48 + j * 20, ty + 78 + i * 14
+            draw.ellipse([cx, cy, cx + 7, cy + 7], fill=INK)
+
+    # Sklepowa sygnatura, bez zmieniania wspólnej kompozycji.
+    if shop_id == "apteka":
+        cx, cy, arm = int(w * 0.89), int(h * 0.12), int(h * 0.035)
+        draw.rectangle([cx - arm // 3, cy - arm, cx + arm // 3, cy + arm],
+                       fill=(120, 196, 150), outline=INK, width=5)
+        draw.rectangle([cx - arm, cy - arm // 3, cx + arm, cy + arm // 3],
+                       fill=(120, 196, 150), outline=INK, width=5)
+    elif shop_id == "stonka":
+        # Mała wisząca żarówka i ślady zaniedbania.
+        draw.line([(int(w * 0.75), 0), (int(w * 0.75), int(h * 0.12))], fill=INK, width=5)
+        draw.ellipse([int(w * 0.75) - 22, int(h * 0.11),
+                      int(w * 0.75) + 22, int(h * 0.15)],
+                     fill=(229, 205, 153), outline=INK, width=5)
+    return img
+
+
 def draw_sklep(draw, img, w: int, h: int, palette) -> Image.Image:
-    draw_wall(draw, w, h, palette)
-    draw_floor(draw, w, h, palette)
-    draw_back_shelves(draw, w, h, palette, rows=3)
-    # lada przy dolnej krawędzi
-    counter_top = int(h * 0.80)
-    outline_poly(draw, [(int(w * 0.02), counter_top), (int(w * 0.58), counter_top),
-                        (int(w * 0.66), h), (0, h)], (96, 74, 52), width=8)
-    outline_rect(draw, [int(w * 0.02), counter_top - 22, int(w * 0.58), counter_top + 8],
-                 (140, 112, 76), width=8)
-    # kasa
-    outline_rect(draw, [int(w * 0.40), counter_top - 90, int(w * 0.52), counter_top - 22],
-                 (166, 170, 172), width=6, radius=8)
-    outline_rect(draw, [int(w * 0.43), counter_top - 132, int(w * 0.49), counter_top - 92],
-                 (120, 128, 132), width=6, radius=8)
-    # gazety / koszyk
-    outline_rect(draw, [int(w * 0.08), counter_top - 58, int(w * 0.26), counter_top - 24],
-                 (198, 186, 160), width=6)
-    draw.line([(int(w * 0.17), counter_top - 58), (int(w * 0.17), counter_top - 24)], fill=INK, width=4)
-    # plakat (bez liter)
-    outline_rect(draw, [int(w * 0.66), int(h * 0.20), int(w * 0.78), int(h * 0.36)],
-                 palette["accent"], width=7)
-    draw.line([(int(w * 0.68), int(h * 0.30)), (int(w * 0.76), int(h * 0.30))], fill=INK, width=5)
-    draw.line([(int(w * 0.68), int(h * 0.32)), (int(w * 0.74), int(h * 0.32))], fill=INK, width=5)
-    return draw_ceiling_light(draw, img, w, h, palette)
+    return draw_reference_shop(draw, img, w, h, palette, "sklep")
 
 
 def draw_apteka(draw, img, w: int, h: int, palette) -> Image.Image:
-    draw_wall(draw, w, h, palette)
-    draw_floor(draw, w, h, palette)
-    draw_back_shelves(draw, w, h, palette, rows=3)
-    # zielony krzyż na ścianie
-    cx, cy, arm = int(w * 0.82), int(h * 0.24), int(h * 0.055)
-    outline_rect(draw, [cx - arm // 3, cy - arm, cx + arm // 3, cy + arm], (120, 196, 150), width=6)
-    outline_rect(draw, [cx - arm, cy - arm // 3, cx + arm, cy + arm // 3], (120, 196, 150), width=6)
-    img = add_glow(img, (cx, cy), arm * 2.4, (120, 210, 150), 60)
-    # lada z szybą
-    counter_top = int(h * 0.80)
-    outline_poly(draw, [(int(w * 0.04), counter_top), (int(w * 0.62), counter_top),
-                        (int(w * 0.68), h), (0, h)], (176, 186, 188), width=8)
-    outline_rect(draw, [int(w * 0.04), counter_top - 16, int(w * 0.62), counter_top + 10],
-                 (216, 222, 222), width=8)
-    for i in range(4):
-        x = int(w * (0.09 + i * 0.13))
-        outline_rect(draw, [x, counter_top - 70, x + int(w * 0.07), counter_top - 20],
-                     (222, 224, 214), width=5, radius=6)
-        draw.line([(x + 10, counter_top - 48), (x + int(w * 0.07) - 10, counter_top - 48)], fill=INK, width=4)
-    return draw_ceiling_light(draw, img, w, h, palette)
+    return draw_reference_shop(draw, img, w, h, palette, "apteka")
 
 
 def draw_stonka(draw, img, w: int, h: int, palette) -> Image.Image:
-    draw_wall(draw, w, h, palette)
-    draw_floor(draw, w, h, palette)
-    draw_back_shelves(draw, w, h, palette, rows=3)
-    rng = random.Random(21)
-    # sterty gratów na podłodze
-    horizon = int(h * 0.74)
-    for pile in range(3):
-        bx = int(w * (0.06 + pile * 0.30))
-        by = horizon + int(h * 0.03)
-        outline_poly(draw, [(bx, by), (bx + int(w * 0.22), by - 30),
-                            (bx + int(w * 0.26), h), (bx + int(w * 0.02), h)],
-                     scale_palette(palette["wall"], 0.9), width=8)
-        for _ in range(7):
-            ox = bx + rng.randint(10, int(w * 0.20))
-            oy = by + rng.randint(-20, int(h * 0.12))
-            size = rng.randint(30, 80)
-            color = scale_palette(palette["accent"], rng.uniform(0.55, 1.0))
-            if rng.random() < 0.5:
-                outline_rect(draw, [ox, oy, ox + size, oy + size * 0.7], color, width=5)
-            else:
-                outline_ellipse(draw, [ox, oy, ox + size, oy + size * 0.7], color, width=5)
-    # rower w tle
-    bx, by = int(w * 0.58), int(h * 0.55)
-    outline_ellipse(draw, [bx, by, bx + 90, by + 90], (60, 58, 55), width=7)
-    outline_ellipse(draw, [bx + 150, by, bx + 240, by + 90], (60, 58, 55), width=7)
-    draw.line([(bx + 45, by + 45), (bx + 120, by - 30), (bx + 195, by + 45)], fill=INK, width=8)
-    draw.line([(bx + 120, by - 30), (bx + 120, by + 45)], fill=INK, width=8)
-    # goła żarówka
-    draw.line([(w * 0.50, 0), (w * 0.50, h * 0.16)], fill=INK, width=5)
-    img = add_glow(img, (w * 0.50, h * 0.19), w * 0.13, (236, 214, 160), 90)
-    outline_ellipse(draw, [w * 0.50 - 22, h * 0.17, w * 0.50 + 22, h * 0.21], (246, 230, 186), width=5)
-    return img
+    return draw_reference_shop(draw, img, w, h, palette, "stonka")
 
 
 def draw_galeria(draw, img, w: int, h: int, palette) -> Image.Image:
-    draw_wall(draw, w, h, palette)
-    draw_floor(draw, w, h, palette)
-    # pasaż: trzy zamknięte lokale w głębi, rozdzielone filarami
-    units = [(0.06, 0.30), (0.34, 0.62), (0.66, 0.90)]
-    top, bottom = int(h * 0.27), int(h * 0.58)
-    for (u0, u1) in units:
-        left, right = int(w * u0), int(w * u1)
-        # szyld lokalu
-        outline_rect(draw, [left + 8, top - int(h * 0.055), right - 8, top - 6],
-                     scale_palette(palette["accent"], 0.85), width=6)
-        # roleta
-        outline_rect(draw, [left + 8, top, right - 8, bottom],
-                     scale_palette(palette["wall_dark"], 1.2), width=7)
-        for i in range(1, 9):
-            y = top + int((bottom - top) * i / 9)
-            draw.line([(left + 16, y), (right - 16, y)],
-                      fill=scale_palette(palette["wall_dark"], 0.82), width=4)
-    # filary między lokalami
-    for x in (0.31, 0.63, 0.92):
-        outline_rect(draw, [int(w * x), int(h * 0.20), int(w * x) + 26, int(h * 0.62)],
-                     scale_palette(palette["wall"], 0.9), width=6)
-    # ruchome schody po prawej (ukośna wstęga ze stopniami) — za straganami
-    sx, sy = int(w * 0.72), int(h * 0.92)
-    for i in range(9):
-        px = sx + i * 26
-        py = sy - i * 34
-        outline_poly(draw, [(px, py), (px + 46, py - 6), (px + 46, py - 34), (px, py - 28)],
-                     scale_palette(palette["shelf"], 0.6 + i * 0.02), width=5)
-    # kałuże — stonowane, bez mocnego kontrastu
-    puddle = scale_palette(palette["floor"], 1.35)
-    for (px, py, rx, ry) in ((0.16, 0.90, 0.10, 0.018), (0.46, 0.96, 0.13, 0.022), (0.82, 0.91, 0.08, 0.016)):
-        box = [int(w * (px - rx)), int(h * (py - ry)), int(w * (px + rx)), int(h * (py + ry))]
-        draw.ellipse(box, fill=puddle, outline=scale_palette(palette["floor"], 0.8), width=4)
-    # otwarte stragany na pierwszym planie
-    for (kx, kw) in ((0.05, 0.24), (0.36, 0.22)):
-        x0, x1 = int(w * kx), int(w * (kx + kw))
-        ct = int(h * 0.84)
-        # markiza nad straganem
-        outline_poly(draw, [(x0 - 12, int(h * 0.58)), (x1 + 12, int(h * 0.58)),
-                            (x1 - 2, int(h * 0.625)), (x0 + 2, int(h * 0.625))],
-                     scale_palette(palette["accent"], 0.8), width=6)
-        # korpus lady
-        outline_rect(draw, [x0, ct, x1, h], scale_palette(palette["wall_dark"], 0.8), width=8)
-        for i in range(1, 4):
-            bx = x0 + int((x1 - x0) * i / 4)
-            draw.line([(bx, ct + 30), (bx, h)], fill=INK, width=5)
-        # blat
-        outline_rect(draw, [x0 - 12, ct - 22, x1 + 12, ct + 10], palette["shelf"], width=7)
-        # towar na blacie
-        rng = random.Random(int(kx * 100))
-        x = x0 + 18
-        while x < x1 - 46:
-            bw = rng.randint(34, 58)
-            bh = rng.randint(30, 56)
-            outline_rect(draw, [x, ct - 22 - bh, x + bw, ct - 18],
-                         scale_palette(palette["accent"], rng.uniform(0.55, 1.0)), width=4)
-            x += bw + 12
-    img = add_glow(img, (w * 0.5, h * 0.08), w * 0.36, (196, 202, 226), 55)
-    return img
+    return draw_reference_shop(draw, img, w, h, palette, "galeria")
 
 
 INTERIOR_BUILDERS = {
@@ -337,7 +356,7 @@ def build_interior(shop_id: str) -> None:
     img = Image.new("RGBA", (w, h), (12, 10, 8, 255))
     draw = ImageDraw.Draw(img)
     img = INTERIOR_BUILDERS[shop_id](draw, img, w, h, palette)
-    img = vignette(img, strength=0.9)
+    img = vignette(img, strength=0.45)
     os.makedirs(SHOPS_DIR, exist_ok=True)
     out = os.path.join(SHOPS_DIR, f"wnetrze_{shop_id}.png")
     img.convert("RGB").save(out, optimize=True)
