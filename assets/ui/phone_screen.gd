@@ -945,12 +945,35 @@ func _on_tasks_changed() -> void:
 
 
 func _update_clock() -> void:
-	var now := Time.get_time_dict_from_system()
-	var text := "%02d:%02d" % [now.get("hour", 0), now.get("minute", 0)]
+	var text := _format_game_time()
 	_clock.text = text
 	_clock_big.text = text
 	_clock.modulate = Color.WHITE
 	_clock_big.modulate = Color.WHITE
+
+
+## Czas w grze: pobudka o 07:30 + czas zużyty na zadania (CampaignManager).
+## Minuty są losowane losowo, ale stabilnie dla aktualnego "slotu" czasu,
+## żeby zegar nie skakał co kilka sekund przy odświeżeniu.
+func _format_game_time() -> String:
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null or not cm.has_method("day_elapsed"):
+		var now := Time.get_time_dict_from_system()
+		return "%02d:%02d" % [now.get("hour", 0), now.get("minute", 0)]
+	var start_minutes := 7 * 60 + 30
+	var elapsed: float = float(cm.call("day_elapsed"))
+	var day_num := int(cm.get("day"))
+	# Slot zmienia się co ~15 min czasu gry; seed zależy od dnia i slotu.
+	var slot := int(floor(elapsed * 4.0)) + day_num * 1000
+	var rng := RandomNumberGenerator.new()
+	rng.seed = slot
+	var minute_jitter := rng.randi_range(0, 14)
+	var total := start_minutes + int(floor(elapsed * 60.0)) + minute_jitter
+	total = clampi(total, start_minutes, 23 * 60 + 45)
+	@warning_ignore("integer_division")
+	var hour := total / 60
+	var minute := total % 60
+	return "%02d:%02d" % [hour, minute]
 
 
 func _update_battery() -> void:
