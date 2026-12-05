@@ -16,13 +16,13 @@
 			]
 		},
 		"tak": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Dobra. Jeden sklep, biorę co się da i wracam rozdać.",
 			"emit": "TaskObjective:d1_ekspedycja:sklep:1",
 			"end": true
 		},
 		"nie": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Jeszcze chwila... sprawdzę listę i wrócę.",
 			"end": true
 		}

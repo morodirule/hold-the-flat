@@ -3,12 +3,12 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Zanim zacznę obchód, powinienem sprawdzić czym dysponujemy w piwnicy.",
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Maska, łom, krótkofalówka... i agregat. Bez prądu długo nie pociągniemy.",
 			"end": true
 		}

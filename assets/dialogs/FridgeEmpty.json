@@ -3,13 +3,13 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "No pięknie, wygląda na to, że nic tutaj nie zostało. Trzeba uzupełnić zapasy.",
 			"emit": "TaskObjective:d1_zapasy:lodowka:1",
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Sklep albo apteka — muszę iść po jedzenie i wodę. Najpierw regulamin i obchód.",
 			"emit": "CompleteTask:d1_zapasy",
 			"end": true

@@ -8,7 +8,7 @@
 			"next": "lista"
 		},
 		"lista": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Sprawdzam listę... wszyscy odhaczeni. Jutro ewakuacja coraz bliżej.",
 			"emit": "TaskObjective:d1_wieczor:sen:1",
 			"next": "sms"
@@ -25,7 +25,7 @@
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "DZIEŃ 1 UKOŃCZONY. Dzień 2 — w przygotowaniu.",
 			"emit": "CompleteTask:d1_wieczor",
 			"next": "zakoncz_dzien"

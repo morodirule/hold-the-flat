@@ -3,7 +3,7 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Dobra, spisuję zasady. Siedem punktów, krótko i na temat.",
 			"next": "regulamin"
 		},
@@ -14,7 +14,7 @@
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Gotowe. Teraz wywiesić to przy recepcji na parterze.",
 			"emit": "SetFlag:regulamin_written:true",
 			"end": true

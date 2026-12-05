@@ -9,7 +9,7 @@
 			"next_false": "brak_regulamin"
 		},
 		"brak_regulamin": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Najpierw muszę spisać regulamin w mieszkaniu. Bez kartki nie mam co wieszać.",
 			"end": true
 		},
@@ -37,7 +37,7 @@
 			"next_false": "brak_spis"
 		},
 		"brak_spis": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Najpierw muszę obejść wszystkie mieszkania: 113, 114, 115, 116 i 118.",
 			"end": true
 		},
@@ -59,12 +59,12 @@
 			"next": "zakonczone"
 		},
 		"zakonczone": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Spis zgłoszony. Mogę iść na ekspedycję po zapasy.",
 			"end": true
 		},
 		"wszystko": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Regulamin wisi, spis zgłoszony. Recepcja załatwiona.",
 			"end": true
 		}

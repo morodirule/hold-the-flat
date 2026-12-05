@@ -7,7 +7,6 @@ extends RefCounted
 const DIALOG_COLORS := {
 	"Adam": Color(0.10, 0.28, 0.62),
 	"Adam (SMS)": Color(0.00, 0.42, 0.47),
-	"Adam (myśli)": Color(0.32, 0.37, 0.48),
 	"Antonina": Color(0.48, 0.14, 0.38),
 	"Farmaceuta": Color(0.06, 0.42, 0.30),
 	"Jakiś staruch xDDDD": Color(0.40, 0.27, 0.08),

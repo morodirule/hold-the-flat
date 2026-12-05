@@ -97,9 +97,30 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# ENTER na aplikacji LATARKA przełącza światło.
 	if not visible:
 		return
+	# Przewijanie czatu (strzałki/d-pad, PgUp/PgDn, Home/End). Kółko myszy
+	# obsługuje natywnie ScrollContainer.
+	if current_app() == "sms" and _chat_with != "":
+		var scrolled := true
+		if event.is_action("ui_down"):
+			_sms_chat.scroll_vertical += 30
+		elif event.is_action("ui_up"):
+			_sms_chat.scroll_vertical -= 30
+		elif event.is_action("ui_pgdown"):
+			_sms_chat.scroll_vertical += int(_sms_chat.size.y)
+		elif event.is_action("ui_pgup"):
+			_sms_chat.scroll_vertical -= int(_sms_chat.size.y)
+		elif event.is_action("ui_home"):
+			_sms_chat.scroll_vertical = 0
+		elif event.is_action("ui_end"):
+			_sms_chat.scroll_vertical = int(_sms_chat.get_v_scroll_bar().max_value)
+		else:
+			scrolled = false
+		if scrolled:
+			get_viewport().set_input_as_handled()
+			return
+	# ENTER na aplikacji LATARKA przełącza światło.
 	if current_app() != "flashlight":
 		return
 	if event.is_action_pressed("ui_accept"):
@@ -385,6 +406,7 @@ func _rebuild_contacts() -> void:
 		child.queue_free()
 	for sender in _contacts():
 		_contacts_box.add_child(_contact_row(sender, _unread.has(sender)))
+	_snap_bottom(_sms_list)
 
 
 func _contact_row(sender: String, has_new: bool) -> Control:
@@ -424,11 +446,41 @@ func _rebuild_chat() -> void:
 		child.queue_free()
 	for message in _thread_with(_chat_with):
 		var outgoing := bool(message.get("outgoing", false))
-		var head := "do: %s" % _chat_with if outgoing else "od: %s" % _chat_with
+		var who := "TY" if outgoing else _chat_with
+		var when := str(message.get("time", ""))
+		var head := who if when == "" else "%s · %s" % [who, when]
 		var first := true
 		for chunk in _chunk_text(str(message.get("text", "")), 200):
 			_chat_box.add_child(_bubble_card(chunk, head if first else ""))
 			first = false
+	_snap_bottom(_sms_chat)
+
+
+## Po przebudowie listy pokazuje najnowszy dół (jak prawdziwy czat).
+## Czeka aż layout się ustabilizuje (zawijanie tekstu rośnie klatkami).
+var _snap_token: int = 0
+
+
+func _snap_bottom(box: ScrollContainer) -> void:
+	if not is_inside_tree():
+		return
+	_snap_token += 1
+	var token := _snap_token
+	var last := -1.0
+	var stable := 0
+	for i in 12:
+		await get_tree().process_frame
+		if token != _snap_token or not is_instance_valid(box) or not box.visible:
+			return
+		var m := box.get_v_scroll_bar().max_value
+		if is_equal_approx(m, last):
+			stable += 1
+		else:
+			stable = 0
+		last = m
+		if stable >= 2:
+			break
+	box.scroll_vertical = int(box.get_v_scroll_bar().max_value)
 
 
 ## Dzieli długi tekst na kawałki po granicach słów — każdy dymek ma

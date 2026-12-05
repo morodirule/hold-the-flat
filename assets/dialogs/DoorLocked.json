@@ -3,12 +3,12 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Zamknięte. Szarpię za klamkę, ale drzwi ani drgną.",
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "To pewnie komórki lokatorskie mieszkańców. Bez właściciela nic tu nie zdziałam.",
 			"end": true
 		}

@@ -3,7 +3,7 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Agregat... bak prawie pusty. Bez paliwa nie ruszy.",
 			"next": "sprawdz"
 		},
@@ -35,7 +35,7 @@
 			"next": "koniec_z"
 		},
 		"brak": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Muszę zdobyć paliwo. Galeria powinna je mieć. Zanotuję do dziennika.",
 			"emit": "TaskObjective:d1_agregat:obchod:1",
 			"next": "brak2"
@@ -46,7 +46,7 @@
 			"end": true
 		},
 		"koniec_z": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Agregat zalany. Powinien ruszyć, gdy będzie potrzebny.",
 			"end": true
 		}

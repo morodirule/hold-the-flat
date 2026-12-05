@@ -9,7 +9,7 @@
 			"next_false": "brak"
 		},
 		"brak": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Najpierw muszę obejść wszystkie mieszkania: 113, 114, 115, 116 i 118.",
 			"end": true
 		},
@@ -20,7 +20,7 @@
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Spis zgłoszony. Mogę iść na ekspedycję po zapasy.",
 			"emit": "CompleteTask:d1_spis",
 			"end": true

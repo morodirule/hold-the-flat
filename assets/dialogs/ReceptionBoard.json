@@ -9,7 +9,7 @@
 			"next_false": "brak"
 		},
 		"brak": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Najpierw muszę spisać regulamin w mieszkaniu. Bez kartki nie mam co wieszać.",
 			"end": true
 		},
@@ -20,7 +20,7 @@
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Regulamin wisi. Teraz obchód po mieszkańcach.",
 			"emit": "CompleteTask:d1_regulamin",
 			"end": true
