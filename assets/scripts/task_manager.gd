@@ -567,9 +567,19 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 		if _granted_this_dialog:
 			return
 		var priority_override := -1
-		if parts.size() > 1 and parts[1].strip_edges().is_valid_int():
-			priority_override = int(parts[1].strip_edges())
-		if give_task_for_dialog(dialog_id, priority_override):
+		var task_id_override := ""
+		if parts.size() > 1:
+			var arg := parts[1].strip_edges()
+			if arg.is_valid_int():
+				priority_override = int(arg)
+			else:
+				task_id_override = arg
+		var granted := false
+		if task_id_override != "":
+			granted = grant_task(task_id_override, priority_override)
+		else:
+			granted = give_task_for_dialog(dialog_id, priority_override)
+		if granted:
 			_granted_this_dialog = true
 	elif base == COMPLETE_QUEST_SIGNAL:
 		var task_id := ""

@@ -4,25 +4,19 @@
 	"lines": {
 		"start": {
 			"type": "if",
-			"condition": "has_food",
-			"next_true": "check_woda",
-			"next_false": "brak"
-		},
-		"check_woda": {
-			"type": "if",
 			"condition": "has_water",
-			"next_true": "check_pads",
+			"next_true": "check_food",
 			"next_false": "brak"
 		},
-		"check_pads": {
+		"check_food": {
 			"type": "if",
-			"condition": "has_pads",
+			"condition": "has_food",
 			"next_true": "oddaj",
 			"next_false": "brak"
 		},
 		"brak": {
 			"speaker": "Julia",
-			"text": "To znowu pan? Bez jedzenia, wody i podpasek daleko nie zajdę...",
+			"text": "To znowu pan? Bez jedzenia i wody będzie ciężko...",
 			"emit": "DoorOpen",
 			"choices": [
 				{"text": "Już idę po rzeczy.", "next": "koniec"}
@@ -35,11 +29,10 @@
 			"next": "take_food"
 		},
 		"take_food": {"text": "", "emit": "TakeItem:food", "next": "take_water"},
-		"take_water": {"text": "", "emit": "TakeItem:water", "next": "take_pads"},
-		"take_pads": {"text": "", "emit": "TakeItem:pads", "next": "dzieki"},
+		"take_water": {"text": "", "emit": "TakeItem:water", "next": "dzieki"},
 		"dzieki": {
 			"speaker": "Julia",
-			"text": "Dziękuję! Teraz jakoś dotrwam do ewakuacji.",
+			"text": "Dziękuję! To mi bardzo pomoże. O podpaski zapytam innym razem...",
 			"emit": "CompleteTask:d1_julia",
 			"next": "dostawa"
 		},

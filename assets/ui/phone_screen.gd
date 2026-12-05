@@ -365,6 +365,8 @@ func set_thread(messages: Array) -> void:
 ## w innych aplikacjach zapala się tylko baner.
 func add_message(message: Dictionary) -> void:
 	var copy := message.duplicate(true)
+	# Czas odbioru = bieżący czas w grze (SMS-y przychodzą "teraz").
+	copy["time"] = _format_game_time()
 	_messages.append(copy)
 	var partner := _partner_for(copy)
 	if partner != "" and current_app() == "sms":
@@ -723,10 +725,10 @@ func _chunk_text(text: String, limit: int) -> Array[String]:
 const CARD_W := 200.0
 
 
-func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: float, pad_r: float, pad_b: float, center: bool = false, flip_art: bool = false) -> Control:
+func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: float, pad_r: float, pad_b: float, center: bool = false, flip_art: bool = false, clip: bool = true, extra_h: float = 0.0) -> Control:
 	var tex := load(tex_path) as Texture2D
 	var row := Control.new()
-	var h := CARD_W * float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
+	var h := CARD_W * float(tex.get_height()) / maxf(1.0, float(tex.get_width())) + extra_h
 	row.custom_minimum_size = Vector2(0, h)
 	var art := TextureRect.new()
 	art.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -744,7 +746,7 @@ func _art_card(tex_path: String, text: String, px: int, pad_l: float, pad_t: flo
 	label.offset_bottom = -pad_b
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.clip_text = true
+	label.clip_text = clip
 	if center:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -789,11 +791,17 @@ func _rebuild_tasks() -> void:
 				parts.append("%sx%d" % [str(it.get("name", it.get("id", "?"))), int(it.get("count", 1))])
 			for c in _note_cards("EKWIPUNEK: " + ", ".join(parts)):
 				_tasks_box.add_child(c)
+	# Nieudane i ukończone na dole (ukończone z wypełnionym X, nie znikają).
+	if manager.has_method("get_failed_tasks"):
+		var failed: Array = manager.call("get_failed_tasks")
+		for task in failed:
+			for card in _task_cards(task, "failed"):
+				_tasks_box.add_child(card)
 	if manager.has_method("get_completed_tasks"):
 		var done: Array = manager.call("get_completed_tasks")
-		if not done.is_empty():
-			for c in _note_cards("UKOŃCZONE: %d" % done.size()):
-				_tasks_box.add_child(c)
+		for task in done:
+			for card in _task_cards(task, "completed"):
+				_tasks_box.add_child(card)
 	_snap_top(_tasks_list)
 
 
@@ -801,20 +809,30 @@ func _tasks_header() -> Control:
 	return _art_card(TASK_SMALL, "Zadania", 20, 16.0, 8.0, 16.0, 8.0, true)
 
 
-func _task_cards(task: Dictionary) -> Array[Control]:
+func _task_cards(task: Dictionary, state: String = "active") -> Array[Control]:
 	var desc := str(task.get("description", "?"))
 	var lines: Array[String] = []
 	var is_ready := bool(task.get("ready", false))
+	var is_done := state == "completed"
+	var is_failed := state == "failed"
 	# Stan pokazuje wbudowany kwadrat karty (i przygaszenie całości),
-	# więc opis nie potrzebuje nawiasów — tylko ukończone dostaje "X ".
-	lines.append(("%s%s" % ["X " if is_ready else "", desc]).strip_edges())
+	# więc opis nie potrzebuje nawiasów — ukończone/gotowe dostaje "X ".
+	var mark := "X " if (is_ready or is_done or is_failed) else ""
+	lines.append(("%s%s" % [mark, desc]).strip_edges())
 	for o in task.get("objectives", []):
-		var om := "[X]" if bool(o.get("done", false)) else "[ ]"
+		var done := bool(o.get("done", false)) or is_done
+		var om := "[X]" if done else "[ ]"
 		lines.append("%s %s %d/%d" % [om, str(o.get("text", "")), int(o.get("current", 0)), int(o.get("amount", 1))])
+	if is_failed:
+		lines.append("(nieudane)")
 	var out: Array[Control] = []
-	for group in _group_lines(lines, 150):
-		var card := _art_card(TASK_BIG if group.length() > 70 else TASK_MEDIUM, group, 12, 30.0, 8.0, 10.0, 10.0)
-		if is_ready:
+	# Mniejsze porcje, żeby tekst nie był ucinany w stałej karcie.
+	for group in _group_task_lines(lines):
+		var line_count := group.count("\n") + 1
+		var use_big := group.length() > 35 or line_count >= 2
+		var extra := 18.0 * max(0, line_count - 2)
+		var card := _art_card(TASK_BIG if use_big else TASK_MEDIUM, group, 12, 30.0, 8.0, 10.0, 10.0, false, false, false, extra)
+		if is_ready or is_done or is_failed:
 			card.modulate = Color(0.72, 0.72, 0.72, 1)
 		out.append(card)
 	return out
@@ -831,6 +849,26 @@ func _group_lines(lines: Array[String], limit: int) -> Array[String]:
 			cur = line
 		else:
 			cur += add
+	if cur != "":
+		out.append(cur)
+	return out
+
+
+func _group_task_lines(lines: Array[String]) -> Array[String]:
+	# Max 2 linie / ~90 znaków na kartę, żeby nic się nie ucinało.
+	var out: Array[String] = []
+	var cur := ""
+	var count := 0
+	for line in lines:
+		var add := line if cur == "" else "\n" + line
+		var would := count + 1
+		if cur != "" and (would > 2 or cur.length() + add.length() > 90):
+			out.append(cur)
+			cur = line
+			count = 1
+		else:
+			cur += add
+			count = would
 	if cur != "":
 		out.append(cur)
 	return out

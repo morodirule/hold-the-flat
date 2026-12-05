@@ -3,9 +3,85 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "day2_check",
+			"next_false": "day1_done"
+		},
+		"day1_done": {
 			"speaker": "Karolina",
 			"text": "Dziękujemy jeszcze raz. Marek już spokojniejszy.",
 			"emit": "DoorOpen",
+			"next": "door_close"
+		},
+		"day2_check": {
+			"type": "if",
+			"condition": "marek_insulin_delivered",
+			"next_true": "day2_ok",
+			"next_false": "day2_need_insulin"
+		},
+		"day2_ok": {
+			"speaker": "Karolina",
+			"text": "Dzień dobry. Dzięki temu, że przyniósł pan insulinę, Marek ma się stabilnie. Nie potrzebujemy już niczego pilnego.",
+			"emit": "DoorOpen",
+			"next": "door_close"
+		},
+		"day2_need_insulin": {
+			"type": "if",
+			"condition": "task_completed_d2_marek_insulina",
+			"next_true": "day2_ok",
+			"next_false": "day2_insulin_active"
+		},
+		"day2_insulin_active": {
+			"type": "if",
+			"condition": "task_granted_d2_marek_insulina",
+			"next_true": "day2_waiting",
+			"next_false": "day2_urgent"
+		},
+		"day2_urgent": {
+			"speaker": "Karolina",
+			"text": "Adam! Dobrze, że pan jest. Markowi kończy się insulina... Jeśli dziś jej nie dostanie, będzie bardzo źle.",
+			"emit": "DoorOpen",
+			"next": "day2_urgent2"
+		},
+		"day2_urgent2": {
+			"speaker": "Adam",
+			"text": "Spokojnie. Zdobędę insulinę. Wytrzymajcie.",
+			"emit": "GiveQuest:d2_marek_insulina",
+			"next": "door_close"
+		},
+		"day2_waiting": {
+			"type": "if",
+			"condition": "has_insulin",
+			"next_true": "day2_deliver",
+			"next_false": "day2_no_insulin"
+		},
+		"day2_no_insulin": {
+			"speaker": "Karolina",
+			"text": "Marek słabnie. Proszę, przynieś insulinę, to pilne.",
+			"emit": "DoorOpen",
+			"next": "door_close"
+		},
+		"day2_deliver": {
+			"speaker": "Karolina",
+			"text": "Jest! Dziękuję! Szybko, Marku...",
+			"emit": "DoorOpen",
+			"next": "day2_take"
+		},
+		"day2_take": {
+			"text": "",
+			"emit": "TakeItem:insulin",
+			"next": "day2_flag"
+		},
+		"day2_flag": {
+			"text": "",
+			"emit": "SetFlag:marek_insulin_delivered:true",
+			"next": "day2_complete"
+		},
+		"day2_complete": {
+			"speaker": "Karolina",
+			"text": "Uratował go pan. Naprawdę.",
+			"emit": "CompleteTask:d2_marek_insulina",
 			"next": "door_close"
 		},
 		"door_close": {

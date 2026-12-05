@@ -5,7 +5,7 @@
 		"start": {
 			"type": "if",
 			"condition": "has_food",
-			"next_true": "check_leki",
+			"next_true": "oddaj",
 			"next_false": "start_intro"
 		},
 		"start_intro": {
@@ -23,18 +23,6 @@
 				}
 			]
 		},
-		"check_leki": {
-			"type": "if",
-			"condition": "has_heart_meds",
-			"next_true": "oddaj",
-			"next_false": "brak_lekow"
-		},
-		"brak_lekow": {
-			"speaker": "Antonina",
-			"text": "Jedzenie to jedno, ale gdzie moje leki? Bez nich serce mi nie wybaczy.",
-			"emit": "DoorOpen",
-			"next": "zamknij"
-		},
 		"oddaj": {
 			"speaker": "Antonina",
 			"text": "Przyniósł pan! Daj, daj, moje drogie dziecko...",
@@ -44,16 +32,11 @@
 		"oddaj_jedzenie": {
 			"text": "",
 			"emit": "TakeItem:food",
-			"next": "oddaj_leki"
-		},
-		"oddaj_leki": {
-			"text": "",
-			"emit": "TakeItem:heart_meds",
 			"next": "podzieka"
 		},
 		"podzieka": {
 			"speaker": "Antonina",
-			"text": "Dziękuję! Nie wiem, co bym bez pana zrobiła.",
+			"text": "Dziękuję! Nie wiem, co bym bez pana zrobiła. Choć leki też by się przydały...",
 			"emit": "CompleteTask:d1_antonina",
 			"next": "dostawa"
 		},
@@ -86,62 +69,6 @@
 			"text": "",
 			"emit": "DoorClose",
 			"end": true
-		}
-	},
-	"_editor": {
-		"positions": {
-			"__start__": [
-				-142.11947631835938,
-				-95.81790924072266
-			],
-			"start": [
-				-142.11947631835938,
-				-95.81790924072266
-			],
-			"start_intro": [
-				98.08238220214844,
-				-83.98593139648438
-			],
-			"check_leki": [
-				380.0,
-				-83.98593139648438
-			],
-			"brak_lekow": [
-				660.0,
-				120.0
-			],
-			"oddaj": [
-				660.0,
-				-320.0
-			],
-			"oddaj_jedzenie": [
-				940.0,
-				-320.0
-			],
-			"oddaj_leki": [
-				1220.0,
-				-320.0
-			],
-			"podzieka": [
-				1500.0,
-				-320.0
-			],
-			"idzie": [
-				700.0,
-				-120.0
-			],
-			"szuka": [
-				700.0,
-				160.0
-			],
-			"koniec": [
-				1100.0,
-				20.0
-			],
-			"zamknij": [
-				1780.0,
-				-320.0
-			]
 		}
 	}
 }

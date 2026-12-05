@@ -1,0 +1,40 @@
+{
+	"id": "DialogJulia115_pads",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "has_pads",
+			"next_true": "oddaj",
+			"next_false": "brak"
+		},
+		"brak": {
+			"speaker": "Julia",
+			"text": "Przyniósł pan podpaski?",
+			"emit": "DoorOpen",
+			"choices": [
+				{"text": "Jeszcze nie.", "next": "koniec"}
+			]
+		},
+		"oddaj": {
+			"speaker": "Julia",
+			"text": "Dziękuję, naprawdę mi ulżyło.",
+			"emit": "DoorOpen",
+			"next": "take"
+		},
+		"take": {"text": "", "emit": "TakeItem:pads", "next": "done"},
+		"done": {
+			"speaker": "Julia",
+			"text": "Dziękuję jeszcze raz.",
+			"emit": "CompleteTask:d1_julia_pads",
+			"next": "zamknij"
+		},
+		"koniec": {
+			"speaker": "Adam",
+			"text": "Wrócę z nimi.",
+			"emit": "DoorClose",
+			"end": true
+		},
+		"zamknij": {"text": "", "emit": "DoorClose", "end": true}
+	}
+}

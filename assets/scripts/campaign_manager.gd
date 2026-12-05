@@ -58,7 +58,6 @@ func advance_hours(hours: float) -> void:
 		return
 	hours_left = maxf(0.0, hours_left - hours)
 	hours_changed.emit(int(ceil(hours_left)))
-	_update_phase_from_time()
 	_sync_flags()
 
 
@@ -70,21 +69,6 @@ func day_elapsed() -> float:
 ## Ile godzin zostało do końca bieżącego dnia (0–24).
 func day_hours_left() -> float:
 	return clampf(hours_left - float(TOTAL_DAYS - day) * HOURS_PER_DAY, 0.0, HOURS_PER_DAY)
-
-
-## Faza dnia zależna od zegara: rano → recepcja → wyprawa → wieczór → noc.
-func _update_phase_from_time() -> void:
-	var elapsed := day_elapsed()
-	var new_phase := "morning"
-	if elapsed >= 16.0:
-		new_phase = "night"
-	elif elapsed >= 12.0:
-		new_phase = "evening"
-	elif elapsed >= 8.0:
-		new_phase = "expedition"
-	elif elapsed >= 4.0:
-		new_phase = "reception"
-	set_phase(new_phase)
 
 
 ## Czy starczy czasu dnia na rzecz o podanym koszcie.
@@ -146,9 +130,37 @@ func end_day() -> void:
 
 	day += 1
 	phase = "morning"
+	_clear_day_flags()
 	_sync_flags()
+	_apply_day_story_hooks()
 	day_started.emit(day)
 	phase_changed.emit(phase)
+	hours_changed.emit(int(ceil(hours_left)))
+
+
+func _apply_day_story_hooks() -> void:
+	# Dzień 2: Marek potrzebuje insuliny, jeśli nie dostał zapasu w dniu 1.
+	if day != 2:
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	var flags: Dictionary = dm.get("flags") if dm != null else {}
+	if bool(flags.get("marek_insulin_delivered", false)):
+		return
+	if not bool(flags.get("task_completed_d1_karolina", false)):
+		return
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm != null and tm.has_method("is_granted") and tm.has_method("grant_task"):
+		if not bool(tm.call("is_granted", "d2_marek_insulina")):
+			tm.call("grant_task", "d2_marek_insulina")
+
+
+func _clear_day_flags() -> void:
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	flags.erase("left_flat_today")
+	flags.erase("expedition_left_today")
 
 
 func change_panic(delta: float) -> void:
@@ -321,6 +333,7 @@ func _sync_flags() -> void:
 	flags["campaign_day"] = day
 	flags["campaign_phase"] = phase
 	flags["campaign_hours_left"] = int(ceil(hours_left))
+	flags["day_is_late"] = day_elapsed() >= 14.0
 	flags["campaign_panic"] = panic
 	flags["campaign_trust"] = trust
 	flags["campaign_infection"] = infection_risk

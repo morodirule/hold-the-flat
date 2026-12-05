@@ -9,9 +9,17 @@
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
-				{"id": "lodowka", "text": "Zajrzyj do lodówki", "type": "interact", "target": "fridge", "amount": 1}
+				{
+					"id": "lodowka",
+					"text": "Zajrzyj do lodówki",
+					"type": "interact",
+					"target": "fridge",
+					"amount": 1
+				}
 			],
-			"unlocks": ["d1_uzupelnij"]
+			"unlocks": [
+				"d1_uzupelnij"
+			]
 		},
 		{
 			"id": "d1_uzupelnij",
@@ -21,10 +29,24 @@
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
-			"requires": ["d1_zapasy"],
+			"requires": [
+				"d1_zapasy"
+			],
 			"objectives": [
-				{"id": "food", "text": "Zdobądź jedzenie", "type": "item", "target": "food", "amount": 1},
-				{"id": "water", "text": "Zdobądź wodę", "type": "item", "target": "water", "amount": 1}
+				{
+					"id": "food",
+					"text": "Zdobądź jedzenie",
+					"type": "item",
+					"target": "food",
+					"amount": 1
+				},
+				{
+					"id": "water",
+					"text": "Zdobądź wodę",
+					"type": "item",
+					"target": "water",
+					"amount": 1
+				}
 			]
 		},
 		{
@@ -37,8 +59,20 @@
 			"order": 1,
 			"stars_max": 2,
 			"objectives": [
-				{"id": "spisanie", "text": "Spisz zasady bloku", "type": "interact", "target": "paper", "amount": 1},
-				{"id": "wywieszenie", "text": "Wywieś regulamin przy recepcji", "type": "interact", "target": "reception_board", "amount": 1}
+				{
+					"id": "spisanie",
+					"text": "Spisz zasady bloku",
+					"type": "interact",
+					"target": "paper",
+					"amount": 1
+				},
+				{
+					"id": "wywieszenie",
+					"text": "Wywieś regulamin przy recepcji",
+					"type": "interact",
+					"target": "reception_board",
+					"amount": 1
+				}
 			]
 		},
 		{
@@ -49,7 +83,16 @@
 			"priority": 1,
 			"day": 1,
 			"order": 3,
-			"stars_max": 2
+			"stars_max": 1,
+			"objectives": [
+				{
+					"id": "wejdz",
+					"text": "Zejdź do piwnicy",
+					"type": "interact",
+					"target": "basement",
+					"amount": 1
+				}
+			]
 		},
 		{
 			"id": "d1_lom",
@@ -60,7 +103,13 @@
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
-				{"id": "lom", "text": "Zabierz łom", "type": "item", "target": "crowbar", "amount": 1}
+				{
+					"id": "lom",
+					"text": "Zabierz łom",
+					"type": "item",
+					"target": "crowbar",
+					"amount": 1
+				}
 			]
 		},
 		{
@@ -72,11 +121,33 @@
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
-				{"id": "obchod", "text": "Sprawdź agregat w piwnicy", "type": "interact", "target": "piwnica", "amount": 1},
-				{"id": "maska", "text": "Zabierz maskę (opcjonalnie)", "type": "item", "target": "mask", "amount": 1, "optional": true},
-				{"id": "radio", "text": "Zabierz krótkofalówkę (opcjonalnie)", "type": "item", "target": "radio", "amount": 1, "optional": true}
+				{
+					"id": "obchod",
+					"text": "Sprawdź agregat w piwnicy",
+					"type": "interact",
+					"target": "piwnica",
+					"amount": 1
+				},
+				{
+					"id": "maska",
+					"text": "Zabierz maskę (opcjonalnie)",
+					"type": "item",
+					"target": "mask",
+					"amount": 1,
+					"optional": true
+				},
+				{
+					"id": "radio",
+					"text": "Zabierz krótkofalówkę (opcjonalnie)",
+					"type": "item",
+					"target": "radio",
+					"amount": 1,
+					"optional": true
+				}
 			],
-			"unlocks": ["d1_paliwo"]
+			"unlocks": [
+				"d1_paliwo"
+			]
 		},
 		{
 			"id": "d1_paliwo",
@@ -86,9 +157,17 @@
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
-			"requires": ["d1_agregat"],
+			"requires": [
+				"d1_agregat"
+			],
 			"objectives": [
-				{"id": "paliwo", "text": "Przynieś paliwo", "type": "item", "target": "fuel", "amount": 1}
+				{
+					"id": "paliwo",
+					"text": "Przynieś paliwo",
+					"type": "item",
+					"target": "fuel",
+					"amount": 1
+				}
 			]
 		},
 		{
@@ -101,10 +180,24 @@
 			"order": 2,
 			"stars_max": 3,
 			"objectives": [
-				{"id": "mieszkancy", "text": "Porozmawiaj z mieszkańcami (113, 114, 115, 116, 118)", "type": "talk", "target": "mieszkancy", "amount": 5},
-				{"id": "raport", "text": "Zgłoś listę na recepcji", "type": "interact", "target": "reception_report", "amount": 1}
+				{
+					"id": "mieszkancy",
+					"text": "Porozmawiaj z mieszkańcami (113, 114, 115, 116, 118)",
+					"type": "talk",
+					"target": "mieszkancy",
+					"amount": 5
+				},
+				{
+					"id": "raport",
+					"text": "Zgłoś listę na recepcji",
+					"type": "interact",
+					"target": "reception_report",
+					"amount": 1
+				}
 			],
-			"unlocks": ["d1_ekspedycja"]
+			"unlocks": [
+				"d1_ekspedycja"
+			]
 		},
 		{
 			"id": "d1_ekspedycja",
@@ -114,11 +207,22 @@
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
-			"requires": ["d1_spis", "d1_regulamin"],
-			"objectives": [
-				{"id": "sklep", "text": "Wejdź do jednego sklepu", "type": "interact", "target": "dwor", "amount": 1}
+			"requires": [
+				"d1_spis",
+				"d1_regulamin"
 			],
-			"unlocks": ["d1_dostawa"]
+			"objectives": [
+				{
+					"id": "sklep",
+					"text": "Wejdź do jednego sklepu",
+					"type": "interact",
+					"target": "dwor",
+					"amount": 1
+				}
+			],
+			"unlocks": [
+				"d1_dostawa"
+			]
 		},
 		{
 			"id": "d1_dostawa",
@@ -128,14 +232,43 @@
 			"priority": 1,
 			"day": 1,
 			"stars_max": 3,
-			"requires": ["d1_ekspedycja"],
-			"objectives": [
-				{"id": "antonina", "text": "Dostarcz Antoninie (114)", "type": "deliver", "target": "antonina", "amount": 1},
-				{"id": "julia", "text": "Dostarcz Julii (115)", "type": "deliver", "target": "julia", "amount": 1},
-				{"id": "karolina", "text": "Dostarcz Karolinie i Markowi (118)", "type": "deliver", "target": "karolina", "amount": 1},
-				{"id": "kasjusz_extra", "text": "Dodatkowo: Kasjusz (116, opcjonalnie)", "type": "deliver", "target": "kasjusz", "amount": 1, "optional": true}
+			"requires": [
+				"d1_ekspedycja"
 			],
-			"unlocks": ["d1_wieczor"]
+			"objectives": [
+				{
+					"id": "antonina",
+					"text": "Dostarcz Antoninie (114)",
+					"type": "deliver",
+					"target": "antonina",
+					"amount": 1
+				},
+				{
+					"id": "julia",
+					"text": "Dostarcz Julii (115)",
+					"type": "deliver",
+					"target": "julia",
+					"amount": 1
+				},
+				{
+					"id": "karolina",
+					"text": "Dostarcz Karolinie i Markowi (118)",
+					"type": "deliver",
+					"target": "karolina",
+					"amount": 1
+				},
+				{
+					"id": "kasjusz_extra",
+					"text": "Dodatkowo: Kasjusz (116, opcjonalnie)",
+					"type": "deliver",
+					"target": "kasjusz",
+					"amount": 1,
+					"optional": true
+				}
+			],
+			"unlocks": [
+				"d1_wieczor"
+			]
 		},
 		{
 			"id": "d1_wieczor",
@@ -145,38 +278,65 @@
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
-			"requires": ["d1_dostawa"],
+			"requires": [
+				"d1_dostawa"
+			],
 			"objectives": [
-				{"id": "sen", "text": "Połóż się spać", "type": "interact", "target": "bed", "amount": 1}
+				{
+					"id": "sen",
+					"text": "Połóż się spać",
+					"type": "interact",
+					"target": "bed",
+					"amount": 1
+				}
 			]
 		},
 		{
 			"id": "d1_antonina",
 			"dialog_id": "starababaantonina114",
 			"title": "Pomoc Antoninie (114)",
-			"description": "Przynieś jedzenie i leki dla Antoniny",
+			"description": "Przynieś jedzenie dla Antoniny",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
-				{"id": "food", "text": "Jedzenie dla Antoniny", "type": "item", "target": "food", "amount": 1},
-				{"id": "heart_meds", "text": "Leki na serce", "type": "item", "target": "heart_meds", "amount": 1},
-				{"id": "batteries", "text": "Baterie do aparatu (opcjonalnie)", "type": "item", "target": "hearing_batteries", "amount": 1, "optional": true}
-			]
+				{
+					"id": "food",
+					"text": "Jedzenie dla Antoniny",
+					"type": "item",
+					"target": "food",
+					"amount": 1
+				}
+			],
+			"hours": 1.5,
+			"npc": "antonina"
 		},
 		{
 			"id": "d1_julia",
 			"dialog_id": "DialogJulia115",
 			"title": "Pomoc Julii (115)",
-			"description": "Przynieś jedzenie, wodę i podpaski dla Julii",
+			"description": "Przynieś jedzenie i wodę dla Julii",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
-				{"id": "food", "text": "Jedzenie", "type": "item", "target": "food", "amount": 1},
-				{"id": "water", "text": "Woda", "type": "item", "target": "water", "amount": 1},
-				{"id": "pads", "text": "Podpaski", "type": "item", "target": "pads", "amount": 1}
-			]
+				{
+					"id": "food",
+					"text": "Jedzenie dla Julii",
+					"type": "item",
+					"target": "food",
+					"amount": 1
+				},
+				{
+					"id": "water",
+					"text": "Woda dla Julii",
+					"type": "item",
+					"target": "water",
+					"amount": 1
+				}
+			],
+			"npc": "julia",
+			"hours": 1.5
 		},
 		{
 			"id": "d1_karolina",
@@ -187,11 +347,37 @@
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
-				{"id": "water", "text": "Woda", "type": "item", "target": "water", "amount": 1},
-				{"id": "toilet_paper", "text": "Papier toaletowy", "type": "item", "target": "toilet_paper", "amount": 1},
-				{"id": "sugar_food", "text": "Coś słodkiego dla Marka", "type": "item", "target": "sugar_food", "amount": 1},
-				{"id": "insulin", "text": "Insulina (opcjonalnie, na zapas)", "type": "item", "target": "insulin", "amount": 1, "optional": true}
-			]
+				{
+					"id": "water",
+					"text": "Woda",
+					"type": "item",
+					"target": "water",
+					"amount": 1
+				},
+				{
+					"id": "toilet_paper",
+					"text": "Papier toaletowy",
+					"type": "item",
+					"target": "toilet_paper",
+					"amount": 1
+				},
+				{
+					"id": "sugar_food",
+					"text": "Coś słodkiego dla Marka",
+					"type": "item",
+					"target": "sugar_food",
+					"amount": 1
+				},
+				{
+					"id": "insulin",
+					"text": "Insulina (opcjonalnie, na zapas)",
+					"type": "item",
+					"target": "insulin",
+					"amount": 1,
+					"optional": true
+				}
+			],
+			"npc": "karolina"
 		},
 		{
 			"id": "d1_mateusz",
@@ -202,8 +388,15 @@
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
-				{"id": "rozmowa", "text": "Porozmawiaj z Mateuszem", "type": "talk", "target": "mateusz", "amount": 1}
-			]
+				{
+					"id": "rozmowa",
+					"text": "Porozmawiaj z Mateuszem",
+					"type": "talk",
+					"target": "mateusz",
+					"amount": 1
+				}
+			],
+			"npc": "mateusz"
 		},
 		{
 			"id": "d1_kasjusz",
@@ -214,8 +407,16 @@
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
-				{"id": "woda", "text": "Woda dla Kasjusza (opcjonalnie)", "type": "item", "target": "water", "amount": 1, "optional": true}
-			]
+				{
+					"id": "woda",
+					"text": "Woda dla Kasjusza (opcjonalnie)",
+					"type": "item",
+					"target": "water",
+					"amount": 1,
+					"optional": true
+				}
+			],
+			"npc": "kasjusz"
 		},
 		{
 			"id": "cukierek_dla_sasiada",
@@ -234,6 +435,27 @@
 			"dialog_id": "stonka_dialog",
 			"description": "Przynieś baterie do aparatu (Stonka)",
 			"priority": 2
+		},
+		{
+			"id": "d2_marek_insulina",
+			"dialog_id": "DialogKarolinaMarek118_insulin",
+			"title": "Insulina dla Marka (118)",
+			"description": "Przynieś insulinę dla Marka, inaczej jego stan się pogorszy.",
+			"priority": 3,
+			"day": 2,
+			"hours": 1.5,
+			"npc": "marek",
+			"critical": true,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "insulin",
+					"text": "Insulina dla Marka",
+					"type": "item",
+					"target": "insulin",
+					"amount": 1
+				}
+			]
 		}
 	]
 }

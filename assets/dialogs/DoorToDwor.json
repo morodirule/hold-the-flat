@@ -1,6 +1,6 @@
 {
 	"id": "DoorToDwor",
-	"start": "start",
+	"start": "check_expedition",
 	"lines": {
 		"start": {
 			"type": "if",
@@ -51,6 +51,17 @@
 		},
 		"linia": {
 			"text": "",
+			"end": true
+		},
+		"check_expedition": {
+			"type": "if",
+			"condition": "expedition_left_today",
+			"next_true": "blocked_expedition",
+			"next_false": "start"
+		},
+		"blocked_expedition": {
+			"speaker": "Adam (myśli)",
+			"text": "Na dziś ekspedycja już była. Lepiej nie wychodzić znowu.",
 			"end": true
 		}
 	}

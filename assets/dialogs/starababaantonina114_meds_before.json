@@ -1,0 +1,58 @@
+{
+	"id": "starababaantonina114_meds",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Zapukać do drzwi Antoniny (114)?",
+			"choices": [
+				{"text": "Tak", "next": "linia"},
+				{"text": "Nie"}
+			]
+		},
+		"linia": {
+			"speaker": "Antonina",
+			"text": "Ach, to pan... Dobrze, że pan przyszedł.",
+			"emit": "DoorOpen",
+			"next": "linia_2"
+		},
+		"linia_2": {
+			"speaker": "Adam",
+			"text": "Dzień dobry, pani Antonino. Jak się pani czuje?",
+			"next": "linia_3"
+		},
+		"linia_3": {
+			"speaker": "Antonina",
+			"text": "Z jedzeniem już jakoś wytrzymam. Ale serce mi mocniej łomoce... Skończyły mi się leki.",
+			"next": "linia_4"
+		},
+		"linia_4": {
+			"speaker": "Adam",
+			"text": "Jakie leki pani potrzebuje?",
+			"next": "linia_5"
+		},
+		"linia_5": {
+			"speaker": "Antonina",
+			"text": "Na serce. Te zwykłe, co zawsze biorę. Bez nich słabo mi i w głowie się kręci.",
+			"choices": [
+				{"text": "Postaram się przynieść.", "next": "linia_6"},
+				{"text": "A baterie do aparatu?", "next": "linia_bat"}
+			]
+		},
+		"linia_bat": {
+			"speaker": "Antonina",
+			"text": "Gdyby się dało, to też by się przydały. Ale leki są ważniejsze.",
+			"next": "linia_6"
+		},
+		"linia_6": {
+			"speaker": "Adam",
+			"text": "Dobrze. Przyniosę pani leki na serce.",
+			"emit": "GiveQuest",
+			"next": "koniec"
+		},
+		"koniec": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

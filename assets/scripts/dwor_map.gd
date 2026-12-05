@@ -56,6 +56,7 @@ func _ready() -> void:
 	(_buttons["sklep"] as TextureButton).call_deferred("grab_focus")
 	_ensure_ekspedycja_task()
 	_register_outside_risk()
+	_register_expedition_used()
 	call_deferred("_maybe_play_intro")
 
 
@@ -170,6 +171,15 @@ func _register_outside_risk() -> void:
 		return
 	flags["outside_risk_day"] = today
 	cm.call("change_infection_risk", 5.0)
+
+
+func _register_expedition_used() -> void:
+	# Wejście na dwór = ekspedycja zużyta na dziś.
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	flags["expedition_left_today"] = true
 
 
 func _on_back_pressed() -> void:

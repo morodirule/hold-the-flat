@@ -8,8 +8,8 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="6_interact"]
 [ext_resource type="PackedScene" uid="uid://bvkmt8q4hlepx" path="res://assets/modules/drzwi_enter.tscn" id="7_drzwi"]
 [ext_resource type="PackedScene" uid="uid://7vnh345dutud" path="res://assets/scenes/prefabs/dialog_trigger.tscn" id="8_trigger"]
-[ext_resource type="Script" path="res://assets/scripts/day_atmosphere.gd" id="9_atmosfera"]
-[ext_resource type="Script" path="res://assets/scripts/basement_entry.gd" id="10_entry"]
+[ext_resource type="PackedScene" uid="uid://1hsr4fokw6t" path="res://assets/models/lom.glb" id="10_asmp5"]
+[ext_resource type="Script" uid="uid://wbxjswy568yq" path="res://assets/scripts/basement_entry.gd" id="10_entry"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_u8t4i"]
 points = PackedVector3Array(-8.056961, 9.778639, 3.734259, -4.209628, 11.702118, 5.016264, -4.209628, 11.702118, 3.734259, -8.056961, 11.702118, 5.016264, -4.209628, 9.778639, 5.016264, -8.056961, 10.09947, 5.3367186, -8.056961, 11.381475, 3.413428, -4.209628, 10.09947, 3.413428, -4.209628, 11.381475, 5.3367186, -4.209628, 9.778639, 3.734259, -8.056961, 9.778639, 5.016264, -4.209628, 11.381475, 3.413428, -8.056961, 10.09947, 3.413428, -8.056961, 11.702118, 3.734259, -4.209628, 10.09947, 5.3367186, -8.056961, 11.381475, 5.3367186)
@@ -309,31 +309,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1729641, 0, -1.0840025)
 [node name="Interactables" type="Node3D" parent="." unique_id=-1187395692]
 
 [node name="Generator" parent="Interactables" unique_id=900300101 instance=ExtResource("6_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -1)
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -3.347592, 1, -0.096836925)
 dialog_json_path = "res://assets/dialogs/PiwnicaGenerator.json"
 prompt_text = "[E] Sprawdź agregat"
 
 [node name="Maska" parent="Interactables" unique_id=900300102 instance=ExtResource("6_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1, 0.5)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.479463, 0.4437939, -2.438051)
 prompt_text = "[E] Weź maskę"
 one_shot = true
 give_item = "mask"
 
-[node name="Lom" parent="Interactables" unique_id=900300103 instance=ExtResource("6_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1, -0.5)
-prompt_text = "[E] Weź łom"
-one_shot = true
-give_item = "crowbar"
-complete_task_id = "d1_lom"
-
 [node name="Radio" parent="Interactables" unique_id=900300104 instance=ExtResource("6_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1, 0.5)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0.60953426, 0.7961806, -2.2731276)
 prompt_text = "[E] Weź krótkofalówkę"
 one_shot = true
 give_item = "radio"
 
 [node name="Bojler" parent="Interactables" unique_id=900300105 instance=ExtResource("6_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, -2.5)
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -2.305765, 0.9071665, -2.4370825)
 prompt_text = "[E] Sprawdź bojler"
 set_flag = "bojler_checked"
 
@@ -345,7 +338,7 @@ target_scene = "res://assets/scenes/levels/klatka_schodowa.tscn"
 target_spawn = "piwnica"
 
 [node name="WyjscieTrigger" parent="Interactables/WyjscieDoor" unique_id=900300107 instance=ExtResource("8_trigger")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.53405344, 1.2002671, 0.31334877)
 dialog_json_path = "res://assets/dialogs/DoorToStairs.json"
 dialog_id = "DoorToStairs"
 prompt_text = "[E] Wróć na klatkę"
@@ -741,8 +734,15 @@ transform = Transform3D(-1.9319181, 1.4250101e-07, 8.509664e-15, 0, -7.1250504e-
 mesh = SubResource("PrismMesh_5q1mk")
 surface_material_override/0 = SubResource("StandardMaterial3D_r3n7l")
 
-[node name="DayAtmosphere" type="Node" parent="." unique_id=200000010]
-script = ExtResource("9_atmosfera")
-
 [node name="BasementEntry" type="Node" parent="." unique_id=200000012]
 script = ExtResource("10_entry")
+
+[node name="lom" parent="." unique_id=1174883430 instance=ExtResource("10_asmp5")]
+transform = Transform3D(-0.008069673, 0, -0.3523925, 0, 0.98120975, 0, 0.3531704, 0, -0.008051897, 0.875824, 1.008655, -0.041792512)
+
+[node name="Lom" parent="lom" unique_id=900300103 instance=ExtResource("6_interact")]
+transform = Transform3D(-0.025865486, 0, 1.1320069, 0, 0.40766007, 0, -1.1345056, 0, -0.025922585, -0.4492603, -0.56124604, 0.65943456)
+prompt_text = "[E] Weź łom"
+one_shot = true
+complete_task_id = "d1_lom"
+give_item = "crowbar"

@@ -1,0 +1,40 @@
+{
+	"id": "DialogJulia115_pads",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Zapukać do drzwi Julii (115)?",
+			"choices": [
+				{"text": "Tak", "next": "linia"},
+				{"text": "Nie"}
+			]
+		},
+		"linia": {
+			"speaker": "Julia",
+			"text": "Dzień dobry... To znowu pan.",
+			"emit": "DoorOpen",
+			"next": "linia2"
+		},
+		"linia2": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Jak się pani trzyma?",
+			"next": "linia3"
+		},
+		"linia3": {
+			"speaker": "Julia",
+			"text": "Z jedzeniem i wodą jest lepiej, dziękuję. Ale wstyd prosić... skończyły mi się podpaski.",
+			"next": "linia4"
+		},
+		"linia4": {
+			"speaker": "Adam",
+			"text": "Nie ma czego się wstydzić. Postaram się przynieść.",
+			"emit": "GiveQuest",
+			"next": "koniec"
+		},
+		"koniec": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

@@ -3,49 +3,80 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "day2_check",
+			"next_false": "day1_done"
+		},
+		"day1_done": {
 			"speaker": "Antonina",
-			"text": "O, to pan! Chyba czuję zapach jedzenia.",
+			"text": "Dziękuję jeszcze raz za jedzenie. Jakoś dam radę.",
 			"emit": "DoorOpen",
-			"next": "dziekuje"
+			"next": "zamknij"
 		},
-		"dziekuje": {
-			"speaker": "Adam",
-			"text": "Przyniosłem, co mogłem. Mam nadzieję, że wystarczy.",
-			"next": "koniec"
+		"day2_check": {
+			"type": "if",
+			"condition": "task_completed_d1_antonina_leki",
+			"next_true": "all_done",
+			"next_false": "meds_active_check"
 		},
-		"koniec": {
+		"all_done": {
 			"speaker": "Antonina",
-			"text": "Bóg zapłać. Niech panu Bóg wynagrodzi. Już nie muszę się martwić o kolację.",
+			"text": "Dziękuję za wszystko, kochany. I za jedzenie, i za leki.",
+			"emit": "DoorOpen",
+			"next": "zamknij"
+		},
+		"meds_active_check": {
+			"type": "if",
+			"condition": "task_granted_d1_antonina_leki",
+			"next_true": "meds_waiting",
+			"next_false": "meds_ask"
+		},
+		"meds_ask": {
+			"speaker": "Antonina",
+			"text": "Och, to pan... Jedzenie było, dziękuję. Ale serce mi mocniej łomoce. Skończyły mi się leki na serce.",
+			"emit": "DoorOpen",
+			"next": "meds_ask2"
+		},
+		"meds_ask2": {
+			"speaker": "Adam",
+			"text": "Dobrze, pani Antonino. Postaram się przynieść leki.",
+			"emit": "GiveQuest:d1_antonina_leki",
+			"next": "zamknij"
+		},
+		"meds_waiting": {
+			"type": "if",
+			"condition": "has_heart_meds",
+			"next_true": "meds_deliver",
+			"next_false": "meds_no"
+		},
+		"meds_no": {
+			"speaker": "Antonina",
+			"text": "Ma pan moje leki na serce? Bez nich naprawdę źle się czuję.",
+			"emit": "DoorOpen",
+			"next": "zamknij"
+		},
+		"meds_deliver": {
+			"speaker": "Antonina",
+			"text": "O, dzięki Bogu. Daj mi te leki, dziecko.",
+			"emit": "DoorOpen",
+			"next": "take_meds"
+		},
+		"take_meds": {
+			"text": "",
+			"emit": "TakeItem:heart_meds",
+			"next": "meds_done"
+		},
+		"meds_done": {
+			"speaker": "Antonina",
+			"text": "Dziękuję. Od razu mi lżej na duszy.",
+			"emit": "CompleteTask:d1_antonina_leki",
 			"next": "zamknij"
 		},
 		"zamknij": {
 			"text": "",
 			"emit": "DoorClose",
 			"end": true
-		}
-	},
-	"_editor": {
-		"positions": {
-			"__start__": [
-				-142.11947631835938,
-				-95.81790924072266
-			],
-			"start": [
-				98.08238220214844,
-				-83.98593139648438
-			],
-			"dziekuje": [
-				700.0,
-				-120.0
-			],
-			"koniec": [
-				1100.0,
-				20.0
-			],
-			"zamknij": [
-				1450.0,
-				20.0
-			]
 		}
 	}
 }

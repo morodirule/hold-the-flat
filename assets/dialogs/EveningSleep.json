@@ -3,6 +3,12 @@
 	"start": "start",
 	"lines": {
 		"start": {
+			"type": "if",
+			"condition": "day1_complete",
+			"next_true": "generic_start",
+			"next_false": "day1_start"
+		},
+		"day1_start": {
 			"speaker": "Adam",
 			"text": "Na dzisiaj wystarczy. Udało się zdobyć potrzebne rzeczy. Powinno wystarczyć na jakiś czas.",
 			"next": "lista"
@@ -28,6 +34,11 @@
 			"speaker": "",
 			"text": "DZIEŃ 1 UKOŃCZONY. Dzień 2 — w przygotowaniu.",
 			"emit": "CompleteTask:d1_wieczor",
+			"next": "zakoncz_dzien"
+		},
+		"generic_start": {
+			"speaker": "Adam",
+			"text": "Późno już. Trzeba się przespać.",
 			"next": "zakoncz_dzien"
 		},
 		"zakoncz_dzien": {

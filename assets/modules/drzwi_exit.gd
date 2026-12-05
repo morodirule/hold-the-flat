@@ -23,8 +23,17 @@ func _ready() -> void:
 
 func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String) -> void:
 	if dialog_id == "DoorToStairs" and signal_name == SignalName:
+		_mark_left_flat()
 		toggle_door()
 		SwitchScene()
+
+
+func _mark_left_flat() -> void:
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	flags["left_flat_today"] = true
 		
 func SwitchScene() -> void:
 	if target_spawn.strip_edges() != "":

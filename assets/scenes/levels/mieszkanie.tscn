@@ -11,12 +11,12 @@
 [ext_resource type="Script" uid="uid://bykq3exmb7qli" path="res://assets/scripts/intro_sequence.gd" id="9_intro"]
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="10_interact"]
 [ext_resource type="Script" uid="uid://d2fimes1a4kxc" path="res://assets/scripts/day_atmosphere.gd" id="12_atmosfera"]
+[ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="12_y2u63"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_yqdgo"]
-sky_top_color = Color(0.5645407, 0.42405814, 0.07971921, 1)
-sky_horizon_color = Color(0.69279736, 0.6499267, 0.554842, 1)
-ground_horizon_color = Color(0.69279736, 0.6499267, 0.554842, 1)
-energy_multiplier = 0.1
+sky_top_color = Color(0.35, 0.55, 0.95, 1)
+sky_horizon_color = Color(0.75, 0.82, 0.92, 1)
+ground_horizon_color = Color(0.65, 0.67, 0.72, 1)
 
 [sub_resource type="Sky" id="Sky_y2u63"]
 sky_material = SubResource("ProceduralSkyMaterial_yqdgo")
@@ -219,11 +219,9 @@ environment = SubResource("Environment_hnqv0")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=928201873]
 transform = Transform3D(0.34202015, -0.12428035, 0.9314379, 0, 0.9912155, 0.13225639, -0.9396926, -0.04523435, 0.3390157, 0, 0, 0)
-light_color = Color(0.9372549, 0.6745098, 0.11764706, 1)
-light_energy = 7.698
-light_indirect_energy = 5.093
-light_angular_distance = 0.15
-light_specular = 1.186
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 1.2
+light_angular_distance = 0.5
 shadow_enabled = true
 
 [node name="Environment" type="Node" parent="." unique_id=432819001]
@@ -495,8 +493,8 @@ hold_seconds = 1.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5767636, 1, -2.7181954)
 dialog_json_path = "res://assets/dialogs/EveningSleep.json"
 prompt_text = "[E] Połóż się spać"
-locked_prompt = "Najpierw roznieś zapasy mieszkańcom."
-requires_task = "d1_dostawa"
+locked_prompt = "Jeszcze za wcześnie, żeby spać."
+requires_flag = "day_is_late"
 tired_prompt = "Jesteś zmęczony. Połóż się spać."
 
 [node name="InteriorDoor1" parent="Interactables" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
@@ -526,7 +524,7 @@ prompt_text = "[E] Wyjdź na klatkę"
 script = ExtResource("9_intro")
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("2_lnbl6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6416543, 0.63263416, 2.3495169)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3175001, 0.63263416, -2.3054304)
 
 [node name="SpawnPoints" type="Node3D" parent="." unique_id=200000001]
 
@@ -551,3 +549,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.080693, 2.32089, -0.860287
 
 [node name="OmniLight3D5" type="OmniLight3D" parent="." unique_id=1300716009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.301203, 2.32089, -3.1963186)
+
+[node name="kartka_i_dlugopis" parent="." unique_id=591906752 instance=ExtResource("12_y2u63")]
+transform = Transform3D(0.10896529, 0, -0.17290442, 0, 0.24000001, 0, 0.15808403, 0, 0.11918078, 0.430775, 0.6750554, 2.4775984)

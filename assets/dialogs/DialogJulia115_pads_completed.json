@@ -1,0 +1,13 @@
+{
+	"id": "DialogJulia115_pads",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Julia",
+			"text": "Dziękuję za pomoc. Teraz dam sobie radę.",
+			"emit": "DoorOpen",
+			"next": "zamknij"
+		},
+		"zamknij": {"text": "", "emit": "DoorClose", "end": true}
+	}
+}

@@ -1,0 +1,58 @@
+{
+	"id": "starababaantonina114_meds",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "has_heart_meds",
+			"next_true": "oddaj",
+			"next_false": "brak"
+		},
+		"brak": {
+			"speaker": "Antonina",
+			"text": "I jak, ma pan moje leki? Serce mi coś dzisiaj niespokojne.",
+			"emit": "DoorOpen",
+			"choices": [
+				{"text": "Jeszcze nie, ale szukam.", "next": "szuka"},
+				{"text": "Wrócę z lekami.", "next": "idzie"}
+			]
+		},
+		"oddaj": {
+			"speaker": "Antonina",
+			"text": "O, dzięki Bogu. Daj mi te leki, dziecko.",
+			"emit": "DoorOpen",
+			"next": "take_meds"
+		},
+		"take_meds": {
+			"text": "",
+			"emit": "TakeItem:heart_meds",
+			"next": "podzieka"
+		},
+		"podzieka": {
+			"speaker": "Antonina",
+			"text": "Dziękuję. Od razu mi lżej na duszy.",
+			"emit": "CompleteTask:d1_antonina_leki",
+			"next": "zamknij"
+		},
+		"szuka": {
+			"speaker": "Antonina",
+			"text": "Proszę się pospieszyć. Bez nich naprawdę źle się czuję.",
+			"next": "koniec"
+		},
+		"idzie": {
+			"speaker": "Antonina",
+			"text": "Będę czekać. Tylko proszę nie zapomnieć.",
+			"next": "koniec"
+		},
+		"koniec": {
+			"speaker": "Adam",
+			"text": "Wrócę z lekami.",
+			"next": "zamknij"
+		},
+		"zamknij": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

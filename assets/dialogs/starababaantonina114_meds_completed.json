@@ -1,0 +1,17 @@
+{
+	"id": "starababaantonina114_meds",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Antonina",
+			"text": "Dziękuję jeszcze raz za leki. Teraz już tylko odpocząć.",
+			"emit": "DoorOpen",
+			"next": "zamknij"
+		},
+		"zamknij": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

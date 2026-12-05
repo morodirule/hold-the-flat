@@ -77,6 +77,21 @@ func _ready() -> void:
 	if _manager != null:
 		if not _manager.is_connected("dialog_finished", _on_dialog_finished):
 			_manager.connect("dialog_finished", _on_dialog_finished)
+	_maybe_consume_if_owned()
+
+
+## Jednorazowy pickup znika, gdy gracz ma już ten przedmiot (np. po powrocie do piwnicy).
+func _maybe_consume_if_owned() -> void:
+	if not one_shot or give_item.strip_edges() == "":
+		return
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv == null or not inv.has_method("count"):
+		return
+	if int(inv.call("count", give_item.strip_edges())) > 0:
+		_used = true
+		visible = false
+		set_deferred("monitoring", false)
+		set_deferred("monitorable", false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
