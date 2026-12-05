@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://bn6wbhitbtkn1"]
+[gd_scene format=3 uid="uid://bn6wbhitbtkn1"]
 
 [ext_resource type="Script" uid="uid://beabtfwsx2sa1" path="res://assets/ui/player_ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://assets/ui/phone_screen.tscn" id="2_screen"]
@@ -8,6 +8,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 923.0
+offset_right = 923.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -19,4 +21,4 @@ layer = 5
 [node name="PhoneAnim" type="AnimatedSprite2D" parent="PhoneLayer" unique_id=476497581]
 visible = false
 
-[node name="PhoneScreen" parent="PhoneLayer/PhoneAnim" instance=ExtResource("2_screen")]
+[node name="PhoneScreen" parent="PhoneLayer/PhoneAnim" unique_id=23505547 instance=ExtResource("2_screen")]
