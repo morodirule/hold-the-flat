@@ -35,9 +35,15 @@ const MAP_TEXTURES: Array[String] = [
 
 var _base_scales: Dictionary = {}
 var _hover_tweens: Dictionary = {}
+var _saved_ui_scale: float = 1.0
 
 
 func _ready() -> void:
+	_saved_ui_scale = _get_ui_scale()
+	_apply_no_ui_scale()
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null and sm.has_signal("settings_changed"):
+		sm.settings_changed.connect(_on_settings_changed)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_check_map_textures()
 	for shop_id in SHOP_IDS:
@@ -91,6 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _exit_tree() -> void:
 	# Wracamy do trybu scen 3D (rozglądanie myszą).
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_restore_ui_scale()
 
 
 func _on_shop_pressed(shop_id: String) -> void:
@@ -239,3 +246,34 @@ func _report_ekspedycja() -> void:
 			if tm.has_method("is_task_ready_to_complete"):
 				if bool(tm.call("is_task_ready_to_complete", tid)):
 					tm.call("complete_task", tid)
+
+func _on_settings_changed(key: String) -> void:
+	if key == "ui_scale":
+		# Na mapie dworu UI scale psuje układ głównych elementów sceny.
+		_apply_no_ui_scale()
+
+
+func _apply_no_ui_scale() -> void:
+	var w := get_window()
+	if w != null:
+		w.content_scale_factor = 1.0
+
+
+func _restore_ui_scale() -> void:
+	var sm := get_node_or_null("/root/SettingsManager")
+	var target := _saved_ui_scale
+	if sm != null:
+		target = clampf(float(sm.get_value("ui_scale")), 1.0, 1.5)
+	var w := get_window()
+	if w != null:
+		w.content_scale_factor = target
+
+
+func _get_ui_scale() -> float:
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null:
+		return clampf(float(sm.get_value("ui_scale")), 1.0, 1.5)
+	var w := get_window()
+	if w != null:
+		return w.content_scale_factor
+	return 1.0

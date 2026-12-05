@@ -138,6 +138,7 @@ func end_day() -> void:
 	day_started.emit(day)
 	phase_changed.emit(phase)
 	hours_changed.emit(int(ceil(hours_left)))
+	_show_day_card(day)
 
 
 func _apply_day_story_hooks() -> void:
@@ -163,6 +164,19 @@ func _clear_day_flags() -> void:
 	var flags: Dictionary = dm.get("flags")
 	flags.erase("left_flat_today")
 	flags.erase("expedition_left_today")
+
+
+func _show_day_card(day_number: int) -> void:
+	# Karta dnia pojawia się dopiero od drugiego dnia (po pierwszym śnie).
+	if day_number < 2:
+		return
+	if not is_inside_tree():
+		return
+	const DAY_CARD_SCENE := preload("res://assets/scenes/menus/day_card.tscn")
+	var card := DAY_CARD_SCENE.instantiate()
+	if card.has_method("setup"):
+		card.call("setup", day_number)
+	get_tree().root.add_child(card)
 
 
 func change_panic(delta: float) -> void:
@@ -237,6 +251,7 @@ func reset_campaign() -> void:
 	day_started.emit(day)
 	phase_changed.emit(phase)
 	hours_changed.emit(int(ceil(hours_left)))
+	_show_day_card(day)
 
 
 # ------------------------------------------------------------------ dialogi

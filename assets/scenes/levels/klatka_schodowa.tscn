@@ -13,7 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://daqtkhkf8bvmt" path="res://assets/modules/drzwi_kol.tscn" id="11_8xv8w"]
 [ext_resource type="Script" uid="uid://d2fimes1a4kxc" path="res://assets/scripts/day_atmosphere.gd" id="12_atmosfera"]
 [ext_resource type="Texture2D" uid="uid://b8xy5ac0pyjyt" path="res://assets/mapa/kato.png" id="13_fvb5o"]
-[ext_resource type="Script" path="res://assets/scripts/roof_door.gd" id="14_roofdoor"]
+[ext_resource type="Script" uid="uid://di8ctcdsoyc8x" path="res://assets/scripts/roof_door.gd" id="14_roofdoor"]
+[ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="15_kartka"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -26,6 +27,22 @@ sky_material = SubResource("ProceduralSkyMaterial_8ayim")
 background_mode = 2
 sky = SubResource("Sky_2426m")
 glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roofdoor"]
+size = Vector3(1.8, 2.4, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ladder"]
+albedo_color = Color(0.23, 0.24, 0.25, 1)
+metallic = 0.7
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_ladder_rail"]
+material = SubResource("StandardMaterial3D_ladder")
+size = Vector3(0.06, 3.4, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ladder_rung"]
+material = SubResource("StandardMaterial3D_ladder")
+size = Vector3(0.05, 0.06, 0.72)
 
 [sub_resource type="PrismMesh" id="PrismMesh_mohgs"]
 flip_faces = true
@@ -48,22 +65,6 @@ backlight = Color(0.737193, 0.7371929, 0.7371929, 1)
 lightmap_size_hint = Vector2i(146, 68)
 material = SubResource("StandardMaterial3D_k50j0")
 size = Vector2(28.995, 13.225)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_roofdoor"]
-size = Vector3(1.8, 2.4, 1.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ladder"]
-albedo_color = Color(0.23, 0.24, 0.25, 1)
-metallic = 0.7
-roughness = 0.45
-
-[sub_resource type="BoxMesh" id="BoxMesh_ladder_rail"]
-material = SubResource("StandardMaterial3D_ladder")
-size = Vector3(0.06, 3.4, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ladder_rung"]
-material = SubResource("StandardMaterial3D_ladder")
-size = Vector3(0.05, 0.06, 0.72)
 
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
@@ -150,6 +151,8 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.897593, 0.36028016,
 dialog_json_path = "res://assets/dialogs/ReceptionDesk.json"
 dialog_id = "ReceptionDesk"
 prompt_text = "[E] Recepcja"
+appear_when_task_completed = "d1_regulamin"
+appear_node = NodePath("../../KartkaRegulamin")
 
 [node name="ReceptionKasjusz" parent="Interactables" unique_id=900400111 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -7)
@@ -192,7 +195,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
 [node name="LadderRung3" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400127]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
 
 [node name="LadderRung4" type="MeshInstance3D" parent="Interactables/RoofDoor" unique_id=900400128]
@@ -209,12 +212,12 @@ mesh = SubResource("BoxMesh_ladder_rung")
 
 [node name="RoofSign" type="Label3D" parent="Interactables/RoofDoor" unique_id=900400131]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.12, 2.05, 0)
-text = "DACH"
-font_size = 72
 pixel_size = 0.004
 modulate = Color(0.85, 0.82, 0.7, 1)
-outline_size = 8
 outline_modulate = Color(0.05, 0.04, 0.03, 1)
+text = "DACH"
+font_size = 72
+outline_size = 8
 
 [node name="drzwi" parent="Interactables" unique_id=1789091589 instance=ExtResource("4_mohgs")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -14.780235, 5.5879655, -30.34086)
@@ -318,7 +321,7 @@ prompt_text = "[E] Spróbuj otworzyć"
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.693687, 6.1192174, -30.564697)
 
 [node name="dach" type="Marker3D" parent="SpawnPoints" unique_id=200000012]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.6, 6.0, -31.8)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.6, 6, -31.8)
 
 [node name="piwnica" type="Marker3D" parent="SpawnPoints" unique_id=200000007]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.5, -2.445244, -30.715319)
@@ -362,3 +365,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 2.311846, -31.229
 
 [node name="OmniLight3D5" type="OmniLight3D" parent="." unique_id=1595494409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, -0.44935894, -31.22937)
+
+[node name="KartkaRegulamin" parent="." unique_id=900400130 instance=ExtResource("15_kartka")]
+transform = Transform3D(-3.496911e-08, 0, 0.8, 0, 0.8, 0, -0.8, 0, -3.496911e-08, -18.55, 1.35, -31.33)
+visible = false

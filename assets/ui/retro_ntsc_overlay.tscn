@@ -4,6 +4,7 @@
 [ext_resource type="Shader" uid="uid://bwvx1noaurl8e" path="res://assets/shaders/retro_ntsc.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h0g15"]
+resource_local_to_scene = true
 shader = ExtResource("2_shader")
 shader_parameter/pixelate = true
 shader_parameter/target_height = 240.0

@@ -70,6 +70,12 @@ signal activation_blocked(reason: String)
 @export var target_spawn: String = ""
 ## Opcjonalny węzeł do ukrycia po użyciu / gdy one-shot jest już zużyty.
 @export var disappear_node: NodePath
+## Opcjonalny węzeł do pokazania (domyślnie disappear_node / self).
+@export var appear_node: NodePath
+## Pokaż ten obiekt (i appear_node), gdy zadanie jest ukończone.
+@export var appear_when_task_completed: String = ""
+## Pokaż ten obiekt (i appear_node), gdy flaga DialogManagera jest prawdziwa.
+@export var appear_when_flag: String = ""
 
 var _player_in_range: bool = false
 var _used: bool = false
@@ -85,8 +91,68 @@ func _ready() -> void:
 	if _manager != null:
 		if not _manager.is_connected("dialog_finished", _on_dialog_finished):
 			_manager.connect("dialog_finished", _on_dialog_finished)
+	_connect_task_signals()
 	_maybe_consume_if_owned()
 	_maybe_disappear_if_done()
+	_setup_appear()
+
+
+func _connect_task_signals() -> void:
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null:
+		return
+	if tm.has_signal("task_completed") and not tm.is_connected("task_completed", _on_task_completed):
+		tm.connect("task_completed", _on_task_completed)
+
+
+func _on_task_completed(_task_id: String) -> void:
+	_maybe_disappear_if_done()
+	_update_appear()
+
+
+func _setup_appear() -> void:
+	if not _has_appear_config():
+		return
+	_update_appear()
+
+
+func _has_appear_config() -> bool:
+	return appear_when_task_completed.strip_edges() != "" or appear_when_flag.strip_edges() != ""
+
+
+func _appear_condition_met() -> bool:
+	if appear_when_task_completed.strip_edges() != "":
+		var tm := get_node_or_null("/root/TaskManager")
+		if tm != null and tm.has_method("has_completed"):
+			if bool(tm.call("has_completed", appear_when_task_completed.strip_edges())):
+				return true
+	if appear_when_flag.strip_edges() != "":
+		var dm := get_node_or_null("/root/DialogManager")
+		if dm != null:
+			var flags: Dictionary = dm.get("flags")
+			if bool(flags.get(appear_when_flag.strip_edges(), false)):
+				return true
+	return false
+
+
+func _update_appear() -> void:
+	if not _has_appear_config():
+		return
+	var show := _appear_condition_met()
+	var target := _get_appear_target()
+	if target is Node3D:
+		(target as Node3D).visible = show
+	elif target is CanvasItem:
+		(target as CanvasItem).visible = show
+
+
+func _get_appear_target() -> Node:
+	var path := appear_node
+	if path == NodePath(""):
+		path = disappear_node
+	if path == NodePath(""):
+		return self
+	return get_node_or_null(path)
 
 
 func _maybe_disappear_if_done() -> void:
@@ -199,6 +265,8 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 		return
 	_waiting_dialog = false
 	_apply_rewards()
+	_maybe_disappear_if_done()
+	_update_appear()
 	_after_activation()
 	# Pokaż prompt ponownie, jeśli gracz dalej stoi w strefie.
 	if _player_in_range and not (_used and one_shot):

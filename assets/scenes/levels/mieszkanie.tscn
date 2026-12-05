@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="7_fade"]
 [ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="8_pause"]
 [ext_resource type="Script" uid="uid://bykq3exmb7qli" path="res://assets/scripts/intro_sequence.gd" id="9_intro"]
+[ext_resource type="Script" path="res://assets/scripts/evening_sleep_sequence.gd" id="16_evening"]
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/interactable.tscn" id="10_interact"]
 [ext_resource type="Script" uid="uid://d2fimes1a4kxc" path="res://assets/scripts/day_atmosphere.gd" id="12_atmosfera"]
 [ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="12_y2u63"]
@@ -536,6 +537,9 @@ prompt_text = "[E] Wyjdź na klatkę"
 
 [node name="Intro" type="Node" parent="UI" unique_id=1234567891]
 script = ExtResource("9_intro")
+
+[node name="EveningSleepSequence" type="Node" parent="UI" unique_id=1234567892]
+script = ExtResource("16_evening")
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3175001, 0.63263416, -2.3054304)

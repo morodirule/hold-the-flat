@@ -20,21 +20,9 @@
 			"next": "sms"
 		},
 		"sms": {
-			"speaker": "Mateusz (SMS)",
-			"text": "Oby udało się dotrwać do ewakuacji bez problemów...",
-			"next": "odp"
-		},
-		"odp": {
-			"speaker": "Adam (SMS)",
-			"text": "Dokładnie. Odezwij się jakbyś czegoś potrzebował. Idę spać, miałem ciężki dzień.",
-			"emit": "SetFlag:day1_complete:true",
-			"next": "koniec"
-		},
-		"koniec": {
-			"speaker": "",
-			"text": "DZIEŃ 1 UKOŃCZONY. Dzień 2 — w przygotowaniu.",
-			"emit": "CompleteTask:d1_wieczor",
-			"next": "zakoncz_dzien"
+			"text": "",
+			"emit": "EveningSms",
+			"end": true
 		},
 		"generic_start": {
 			"speaker": "Adam",

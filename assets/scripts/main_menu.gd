@@ -4,7 +4,7 @@ extends Control
 ## (fullscreen toggle, back button + Accessibility rows from SettingsBuilder,
 ## w tym Głośność i SFX w sekcji Dźwięk).
 
-@export var first_scene_path: String = "res://assets/scenes/levels/mieszkanie.tscn"
+@export var first_scene_path: String = "res://assets/scenes/menus/prolog.tscn"
 @export var hover_scale: float = 1.06
 @export var hover_duration: float = 0.12
 @export var press_scale: float = 0.96

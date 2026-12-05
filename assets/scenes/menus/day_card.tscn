@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/day_card.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/ui/retro_ntsc_overlay.tscn" id="2_retro"]
+[ext_resource type="FontFile" path="res://assets/fonts/Video.otf" id="3_font"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_day"]
+font = ExtResource("3_font")
+font_size = 112
+font_color = Color(1, 1, 1, 1)
+
+[node name="DayCard" type="Node"]
+script = ExtResource("1_script")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 120
+
+[node name="Root" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Black" type="ColorRect" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Center" type="CenterContainer" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="UI/Root/Center"]
+layout_mode = 2
+text = "DZIEŃ 2"
+label_settings = SubResource("LabelSettings_day")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RetroNTSC" parent="." instance=ExtResource("2_retro")]
