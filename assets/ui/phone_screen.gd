@@ -715,10 +715,10 @@ func _sms_bubble(text: String, outgoing: bool = false) -> Control:
 	text_margin.name = "TextMargin"
 	text_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_margin.add_theme_constant_override("margin_left", 12)
-	text_margin.add_theme_constant_override("margin_right", 12)
-	text_margin.add_theme_constant_override("margin_top", int(BUBBLE_TOP_H) + 8)
-	text_margin.add_theme_constant_override("margin_bottom", int(BUBBLE_BOT_H) + 8)
+	text_margin.add_theme_constant_override("margin_left", _scaled(12))
+	text_margin.add_theme_constant_override("margin_right", _scaled(12))
+	text_margin.add_theme_constant_override("margin_top", int(BUBBLE_TOP_H) + _scaled(8))
+	text_margin.add_theme_constant_override("margin_bottom", int(BUBBLE_BOT_H) + _scaled(8))
 
 	var label := Label.new()
 	label.name = "Text"
