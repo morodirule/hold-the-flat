@@ -191,6 +191,9 @@ value = 0.8
 [node name="FullscreenCheck" type="CheckButton" parent="MenuLayer/SettingsOverlay/Center/SettingsPanel/SettingsVBox" unique_id=2146983352]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_colors/font_focus_color = Color(0.13, 0.1, 0.06, 1)
+theme_override_colors/font_pressed_color = Color(0.02, 0.01, 0, 1)
+theme_override_colors/font_hover_color = Color(0.04, 0.03, 0.02, 1)
 theme_override_font_sizes/font_size = 22
 text = "Pełny ekran"
 

@@ -64,21 +64,6 @@
 			"id": "cukierek",
 			"name": "Cukierek",
 			"description": "Słodycz dla sąsiada z klatki."
-		},
-		{
-			"id": "jedzenie",
-			"name": "Jedzenie (zapasy)",
-			"description": "Podstawowe zapasy ze sklepu."
-		},
-		{
-			"id": "leki",
-			"name": "Leki",
-			"description": "Leki z apteki."
-		},
-		{
-			"id": "baterie",
-			"name": "Baterie",
-			"description": "Baterie do aparatu słuchowego."
 		}
 	]
 }

@@ -31,6 +31,7 @@ ntsc = false
 dither_mode = 0
 color_levels = 24
 scanlines = false
+scanline_strength = 0.0
 curvature = 0.0
 
 [node name="PlayerUi" parent="." unique_id=946545089 instance=ExtResource("3_playerui")]

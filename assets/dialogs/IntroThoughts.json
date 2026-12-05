@@ -1,0 +1,21 @@
+{
+	"id": "IntroThoughts",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Adam (myśli)",
+			"text": "Czyli jednak… Wiedziałem, że to się źle skończy, ale nie sądziłem, że zamkną nas całkowicie.",
+			"next": "linia_2"
+		},
+		"linia_2": {
+			"speaker": "Adam (myśli)",
+			"text": "Planowana ewakuacja budynków… oby to nie trwało za długo… Muszę sprawdzić, czy mam wystarczająco zapasów.",
+			"next": "linia_3"
+		},
+		"linia_3": {
+			"speaker": "Adam (myśli)",
+			"text": "Najpierw regulamin i obchód. Musimy wiedzieć, kto jest w budynku — i przygotować piwnicę na wszelki wypadek.",
+			"end": true
+		}
+	}
+}

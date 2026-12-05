@@ -1,46 +1,63 @@
 extends Control
-## Prosty ekran telefonu: 3 aplikacje — LATARKA, SMS, ZADANIA.
-## "phoneswitch" (G) przełącza na następną aplikację, F chowa telefon,
-## ENTER (gdy LATARKA) przełącza światło. Brak siatki ikon i podstron.
+## Ekran telefonu na assetach z res://assets/phone/:
+## tło "telefon bez przyciskow.png", ikony wiadomosci / notatnik / latarka
+## jako klikalne przyciski, baner "Masz nową wiadomość!" przy nowym SMS-ie.
+##
+## API bez zmian (używa tego IntroSequence i PlayerUi):
+## show_screen / hide_screen / next_app / open_app / current_app /
+## set_thread / add_message / clear_thread.
+## "phoneswitch" (G) przełącza aplikację, F chowa telefon,
+## ENTER (gdy LATARKA) przełącza światło. Ikony są klikalne i focusowalne.
 
 signal screen_opened
 signal screen_closed
 
 const APPS := ["flashlight", "sms", "tasks"]
-const APP_NAMES := {
-	"flashlight": "LATARKA",
-	"sms": "SMS",
-	"tasks": "ZADANIA",
-}
 
-const TAB_ON := Color(0.95, 0.78, 0.45, 1)
-const TAB_OFF := Color(0.55, 0.53, 0.42, 1)
+## Intro dnia 1 (RCB + SMS od Mateusza) trzymamy w jednym pliku danych.
+## Telefon czyta z niego domyślny wątek, a IntroSequence odtwarza go krok po kroku.
+const INTRO_DATA_PATH := "res://assets/dialogs/intro_morning.json"
+## Ile znaków wątku mieści się na ekranie telefonu (najnowsze wiadomości).
+const SMS_CHAR_BUDGET := 560
+const SMS_MAX_MESSAGES := 4
+## Jak długo wisi baner "Masz nową wiadomość!" po nowym SMS-ie.
+const NOTIFY_SECONDS := 2.5
 
-@onready var _clock: Label = $ScreenPanel/Margin/VBox/StatusBar/Clock
-@onready var _battery: Label = $ScreenPanel/Margin/VBox/StatusBar/Battery
-@onready var _tab_flash: Label = $ScreenPanel/Margin/VBox/Page/Tabs/TabFlash
-@onready var _tab_sms: Label = $ScreenPanel/Margin/VBox/Page/Tabs/TabSms
-@onready var _tab_tasks: Label = $ScreenPanel/Margin/VBox/Page/Tabs/TabTasks
-@onready var _app_body: RichTextLabel = $ScreenPanel/Margin/VBox/Page/AppBody
-@onready var _action_button: Button = $ScreenPanel/Margin/VBox/Page/ActionButton
+const ICON_ON := Color.WHITE
+const ICON_OFF := Color(0.55, 0.55, 0.6, 1)
+
+@onready var _clock: Label = $Margin/VBox/TopRow/Clock
+@onready var _battery: Label = $Margin/VBox/TopRow/Battery
+@onready var _clock_big: Label = $Margin/VBox/ClockBig
+@onready var _notify: TextureRect = $Margin/VBox/Notify
+@onready var _app_body: RichTextLabel = $Margin/VBox/AppBody
+@onready var _btn_sms: Button = $Margin/VBox/IconBar/BtnSms
+@onready var _btn_tasks: Button = $Margin/VBox/IconBar/BtnTasks
+@onready var _btn_flash: Button = $Margin/VBox/IconBar/BtnFlash
+@onready var _hint: Label = $Margin/VBox/Hint
 
 var _current_index: int = 0
 var _show_tween: Tween = null
 var _clock_timer: float = 0.0
+## Wątek SMS: [{sender, time, text, outgoing}].
+var _messages: Array[Dictionary] = []
+var _notify_token: int = 0
 
 
 func _ready() -> void:
 	visible = false
 	pivot_offset = size * 0.5
 	resized.connect(_update_pivot)
-	_action_button.pressed.connect(_toggle_flashlight)
-	_action_button.tooltip_text = "Przełącz latarkę: Enter / Q / pad"
+	_btn_sms.pressed.connect(_on_icon_pressed.bind("sms"))
+	_btn_tasks.pressed.connect(_on_icon_pressed.bind("tasks"))
+	_btn_flash.pressed.connect(_on_icon_pressed.bind("flashlight"))
 	_connect_task_signals()
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm != null and sm.has_signal("settings_changed"):
 		sm.settings_changed.connect(_on_settings_changed)
 	_update_clock()
 	_update_battery()
+	_load_default_thread()
 	_refresh()
 
 
@@ -52,6 +69,19 @@ func _process(delta: float) -> void:
 		_clock_timer = 0.0
 		_update_clock()
 		_update_battery()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# ENTER na aplikacji LATARKA przełącza światło (stary ActionButton
+	# robił to przez focus; ikona robi to samo, ale łapiemy też jawnie,
+	# gdyby focus uciekł na inny Control).
+	if not visible:
+		return
+	if current_app() != "flashlight":
+		return
+	if event.is_action_pressed("ui_accept"):
+		_toggle_flashlight()
+		get_viewport().set_input_as_handled()
 
 
 func show_screen(_instant: bool = false, reset: bool = true) -> void:
@@ -109,30 +139,75 @@ func current_app() -> String:
 	return APPS[_current_index]
 
 
+## Otwiera konkretną aplikację (np. intro wymusza "sms").
+func open_app(app_id: String) -> void:
+	var index := APPS.find(app_id)
+	if index < 0:
+		return
+	_current_index = index
+	if visible:
+		_refresh()
+
+
+## Ustawia cały wątek SMS (używane przez intro i przy wczytywaniu sceny).
+func set_thread(messages: Array) -> void:
+	_messages.clear()
+	for message in messages:
+		if typeof(message) == TYPE_DICTIONARY:
+			_messages.append((message as Dictionary).duplicate(true))
+	if visible:
+		_refresh()
+
+
+## Dokłada jedną wiadomość na koniec wątku (intro pokazuje je po kolei).
+func add_message(message: Dictionary) -> void:
+	_messages.append(message.duplicate(true))
+	_flash_notify()
+	if visible:
+		_refresh()
+
+
+func clear_thread() -> void:
+	_messages.clear()
+	if visible:
+		_refresh()
+
+
 func _update_pivot() -> void:
 	pivot_offset = size * 0.5
+
+
+func _on_icon_pressed(app_id: String) -> void:
+	# Klik w ikonę latarki przy otwartej latarce = pstryczek światła.
+	if app_id == "flashlight" and current_app() == "flashlight":
+		_toggle_flashlight()
+		return
+	open_app(app_id)
+	if visible:
+		_focus_active_control()
 
 
 func _focus_active_control() -> void:
 	if not visible:
 		return
-	# Tylko LATARKA ma przycisk; na innych stronach focus jest zbędny
-	# (G i tak dochodzi przez _unhandled_input w PlayerUi).
-	if current_app() == "flashlight" and _action_button.visible:
-		_action_button.grab_focus()
+	match current_app():
+		"flashlight":
+			_btn_flash.grab_focus()
+		"sms":
+			_btn_sms.grab_focus()
+		"tasks":
+			_btn_tasks.grab_focus()
 
 
 func _refresh() -> void:
 	var app := current_app()
-	# Stan nie tylko kolorem: aktywna zakładka w nawiasach + podkreślenie.
-	_tab_flash.text = "[LATARKA]" if app == "flashlight" else "LATARKA"
-	_tab_sms.text = "[SMS]" if app == "sms" else "SMS"
-	_tab_tasks.text = "[ZADANIA]" if app == "tasks" else "ZADANIA"
-	_tab_flash.modulate = TAB_ON if app == "flashlight" else TAB_OFF
-	_tab_sms.modulate = TAB_ON if app == "sms" else TAB_OFF
-	_tab_tasks.modulate = TAB_ON if app == "tasks" else TAB_OFF
-	_action_button.visible = app == "flashlight"
+	_btn_flash.modulate = ICON_ON if app == "flashlight" else ICON_OFF
+	_btn_sms.modulate = ICON_ON if app == "sms" else ICON_OFF
+	_btn_tasks.modulate = ICON_ON if app == "tasks" else ICON_OFF
 	_apply_text_settings()
+	# Baner nowej wiadomości ma sens tylko na SMS-ie; na innych aplikacjach
+	# i tak znika sam po czasie (patrz _flash_notify).
+	_notify.visible = _notify.visible and app == "sms"
 	match app:
 		"flashlight":
 			_app_body.text = _flashlight_text()
@@ -149,7 +224,65 @@ func _flashlight_text() -> String:
 
 
 func _sms_text() -> String:
-	return "SĄSIAD · 22:13\n\"Pamiętaj o kluczach.\"\n\nMAMA · 15:02\n\"Wróć na obiad.\""
+	if _messages.is_empty():
+		return "BRAK WIADOMOŚCI\n\nNowe wiadomości pojawią się tutaj."
+	# Telefon mieści tylko kilka ostatnich wiadomości — liczymy od końca,
+	# żeby najnowsza zawsze była widoczna (jak w prawdziwym SMS-ie).
+	var blocks: Array[String] = []
+	var used := 0
+	for i in range(_messages.size() - 1, -1, -1):
+		var block := _format_message(_messages[i])
+		var cost := block.length() + 2
+		if not blocks.is_empty() and used + cost > SMS_CHAR_BUDGET:
+			break
+		blocks.push_front(block)
+		used += cost
+		if blocks.size() >= SMS_MAX_MESSAGES:
+			break
+	if blocks.size() < _messages.size():
+		blocks.push_front("[color=#cfcfcf]… starsze wiadomości[/color]")
+	return "\n\n".join(blocks)
+
+
+func _format_message(message: Dictionary) -> String:
+	var sender := str(message.get("sender", "?"))
+	var time := str(message.get("time", ""))
+	var outgoing := bool(message.get("outgoing", false))
+	var head := sender if time == "" else "%s · %s" % [sender, time]
+	var color := "#b8e39a" if outgoing else "#ffd75e"
+	return "[color=%s]%s[/color]\n%s" % [color, head, str(message.get("text", ""))]
+
+
+func _flash_notify() -> void:
+	_notify_token += 1
+	var token := _notify_token
+	_notify.visible = current_app() == "sms" or not visible
+	if not _notify.visible:
+		# Dopiero otwierany SMS i tak pokaże nową treść w _refresh().
+		return
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(NOTIFY_SECONDS).timeout
+	if token == _notify_token and is_instance_valid(_notify):
+		_notify.visible = false
+
+
+func _load_default_thread() -> void:
+	var data := _read_intro_data()
+	var raw: Variant = data.get("messages", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return
+	set_thread(raw)
+
+
+func _read_intro_data() -> Dictionary:
+	if not FileAccess.file_exists(INTRO_DATA_PATH):
+		return {}
+	var file := FileAccess.open(INTRO_DATA_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 
 
 func _tasks_text() -> String:
@@ -189,18 +322,16 @@ func _apply_text_settings() -> void:
 		return
 	var ts := clampf(float(sm.get("text_scale")), 1.0, 1.5)
 	var hc := bool(sm.get("high_contrast"))
-	# Podnieś minimalne fonty telefonu: 8-11 px -> min. 12-14 px.
-	_tab_flash.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
-	_tab_sms.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
-	_tab_tasks.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
-	_app_body.add_theme_font_size_override("normal_font_size", maxi(13, int(10 * ts)))
+	# Minimalne fonty telefonu: ikony mają własne grafiki, tekst min. 12-13 px.
+	_app_body.add_theme_font_size_override("normal_font_size", maxi(13, int(12 * ts)))
 	_clock.add_theme_font_size_override("font_size", maxi(12, int(10 * ts)))
-	_battery.add_theme_font_size_override("font_size", maxi(12, int(9 * ts)))
-	_action_button.add_theme_font_size_override("font_size", maxi(13, int(10 * ts)))
+	_battery.add_theme_font_size_override("font_size", maxi(12, int(10 * ts)))
+	_clock_big.add_theme_font_size_override("font_size", maxi(30, int(34 * ts)))
+	_hint.add_theme_font_size_override("font_size", maxi(11, int(9 * ts)))
 	if hc:
-		_app_body.add_theme_color_override("default_color", Color(0.95, 0.93, 0.82))
+		_app_body.add_theme_color_override("default_color", Color(1, 1, 1))
 	else:
-		_app_body.remove_theme_color_override("default_color")
+		_app_body.add_theme_color_override("default_color", Color(0.96, 0.96, 0.96))
 
 
 func _toggle_flashlight() -> void:
@@ -234,8 +365,11 @@ func _on_tasks_changed() -> void:
 
 func _update_clock() -> void:
 	var now := Time.get_time_dict_from_system()
-	_clock.text = "%02d:%02d" % [now.get("hour", 0), now.get("minute", 0)]
+	var text := "%02d:%02d" % [now.get("hour", 0), now.get("minute", 0)]
+	_clock.text = text
+	_clock_big.text = text
 	_clock.modulate = Color.WHITE
+	_clock_big.modulate = Color.WHITE
 
 
 func _update_battery() -> void:

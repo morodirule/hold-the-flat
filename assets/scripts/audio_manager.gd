@@ -1,17 +1,7 @@
 extends Node
 ## Autoload: AudioManager — proceduralne SFX (bez plików audio w repo)
-## + wizualne podpisy (captions) dla każdego dźwięku.
-## Podpisy: CanvasLayer z labelem na górze ekranu, 2.2 s, z tłem.
-
-signal caption_shown(text: String)
-
-const CAPTION_HOLD := 2.2
 
 var _sfx_bus := 0
-var _caption_layer: CanvasLayer = null
-var _caption_label: Label = null
-var _caption_panel: PanelContainer = null
-var _caption_time := 0.0
 var _player: AudioStreamPlayer = null
 
 
@@ -22,12 +12,10 @@ func _ready() -> void:
 	_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_player)
-	_build_caption_layer()
 
 
 func play_ui_click() -> void:
 	_play_tone(880.0, 0.06, 0.35)
-	show_caption(_tr("Dźwięk: kliknięcie"))
 
 
 func play_dialog_blip() -> void:
@@ -40,35 +28,33 @@ func play_choice() -> void:
 
 func play_blocked() -> void:
 	_play_tone(180.0, 0.15, 0.4)
-	show_caption(_tr("Dźwięk: zablokowane"))
 
 
 func play_pickup() -> void:
 	_play_tone(990.0, 0.09, 0.35)
-	show_caption(_tr("Dźwięk: podniesienie przedmiotu"))
 
 
 func play_quest() -> void:
 	_play_tone(660.0, 0.08, 0.35)
-	show_caption(_tr("Dźwięk: nowe zadanie"))
 
 
-func show_caption(text: String) -> void:
-	if text.strip_edges() == "":
+## Sekwencja alarmu z telefonu (intro dnia 1).
+func play_alarm() -> void:
+	if _player == null or not is_inside_tree():
 		return
-	caption_shown.emit(text)
-	if _caption_label != null:
-		_caption_label.text = text
-	if _caption_panel != null:
-		_caption_panel.visible = true
-	_caption_time = CAPTION_HOLD
+	for i in 3:
+		_play_tone(1180.0, 0.16, 0.45)
+		await get_tree().create_timer(0.24).timeout
+	_play_tone(1560.0, 0.22, 0.4)
 
 
-func _process(delta: float) -> void:
-	if _caption_time > 0.0:
-		_caption_time -= delta
-		if _caption_time <= 0.0 and is_instance_valid(_caption_panel):
-			_caption_panel.visible = false
+## Krótki dwutonowy "ping" nowej wiadomości SMS.
+func play_notification() -> void:
+	if _player == null or not is_inside_tree():
+		return
+	_play_tone(1046.0, 0.08, 0.32)
+	await get_tree().create_timer(0.11).timeout
+	_play_tone(1568.0, 0.11, 0.28)
 
 
 func _ensure_sfx_bus() -> void:
@@ -105,52 +91,3 @@ func _play_tone(freq: float, duration: float, volume: float) -> void:
 	stream.data = data
 	_player.stream = stream
 	_player.play()
-
-
-func _build_caption_layer() -> void:
-	_caption_layer = CanvasLayer.new()
-	_caption_layer.layer = 90
-	_caption_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_caption_layer)
-	_caption_panel = PanelContainer.new()
-	_caption_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_caption_panel.offset_left = -320.0
-	_caption_panel.offset_right = 320.0
-	_caption_panel.offset_top = 12.0
-	_caption_panel.offset_bottom = 44.0
-	_caption_panel.visible = false
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.82)
-	sb.border_width_left = 2
-	sb.border_width_right = 2
-	sb.border_width_top = 2
-	sb.border_width_bottom = 2
-	sb.border_color = Color(1, 1, 1, 0.9)
-	sb.content_margin_left = 12.0
-	sb.content_margin_right = 12.0
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
-	_caption_panel.add_theme_stylebox_override("panel", sb)
-	_caption_label = Label.new()
-	_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption_label.add_theme_font_size_override("font_size", 18)
-	_caption_label.add_theme_color_override("font_color", Color.WHITE)
-	_caption_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_caption_label.add_theme_constant_override("outline_size", 6)
-	_caption_panel.add_child(_caption_label)
-	_caption_layer.add_child(_caption_panel)
-
-
-func _tr(pl_text: String) -> String:
-	var sm := get_node_or_null("/root/SettingsManager")
-	if sm != null and str(sm.get("language")) == "en":
-		match pl_text:
-			"Dźwięk: kliknięcie":
-				return "Sound: click"
-			"Dźwięk: zablokowane":
-				return "Sound: blocked"
-			"Dźwięk: podniesienie przedmiotu":
-				return "Sound: item pickup"
-			"Dźwięk: nowe zadanie":
-				return "Sound: new quest"
-	return pl_text

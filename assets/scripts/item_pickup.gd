@@ -3,7 +3,7 @@ extends Area3D
 ## Podnoszenie przedmiotu z ziemi: wejdź + naciśnij E, przedmiot trafia do InventoryManager.
 ## Po podniesieniu ukrywa się (one_shot). Wzorowane na dialog_trigger.gd.
 
-## Id przedmiotu z tasks.json / dialogów sklepowych (np. "cukierek", "baterie").
+## Id przedmiotu z tasks.json / dialogów sklepowych (np. "cukierek", "hearing_batteries").
 @export var item_id: String = "cukierek"
 ## Ile sztuk daje podniesienie.
 @export var item_count: int = 1

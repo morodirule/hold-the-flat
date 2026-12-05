@@ -1,6 +1,51 @@
 {
 	"tasks": [
 		{
+			"id": "d1_zapasy",
+			"dialog_id": "intro_zapasy",
+			"title": "Zapasy",
+			"description": "Sprawdź swoje zapasy",
+			"priority": 2,
+			"day": 1,
+			"objectives": [
+				{"id": "lodowka", "text": "Zajrzyj do lodówki", "type": "interact", "target": "fridge"}
+			]
+		},
+		{
+			"id": "d1_regulamin",
+			"dialog_id": "intro_regulamin",
+			"title": "Regulamin",
+			"description": "Napisz regulamin i wywieś go na parterze",
+			"priority": 1,
+			"day": 1,
+			"objectives": [
+				{"id": "spisanie", "text": "Spisz zasady bloku", "type": "interact", "target": "paper"},
+				{"id": "wywieszenie", "text": "Wywieś regulamin przy recepcji", "type": "interact", "target": "reception_board"}
+			]
+		},
+		{
+			"id": "d1_spis",
+			"dialog_id": "intro_spis",
+			"title": "Spis mieszkańców",
+			"description": "Sporządź listę mieszkańców",
+			"priority": 1,
+			"day": 1,
+			"objectives": [
+				{"id": "mieszkancy", "text": "Odwiedź mieszkańców", "type": "talk", "target": "mieszkancy", "amount": 4}
+			]
+		},
+		{
+			"id": "d1_piwnica",
+			"dialog_id": "intro_piwnica",
+			"title": "Piwnica",
+			"description": "Przeszukaj piwnicę",
+			"priority": 1,
+			"day": 1,
+			"objectives": [
+				{"id": "obchod", "text": "Zrób obchód piwnicy", "type": "interact", "target": "piwnica"}
+			]
+		},
+		{
 			"id": "cukierek_dla_sasiada",
 			"dialog_id": "NeighbourTest",
 			"description": "Przynieś cukierka sąsiadowi",

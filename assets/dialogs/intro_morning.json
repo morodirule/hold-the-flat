@@ -1,0 +1,44 @@
+{
+	"id": "intro_morning",
+	"flag": "intro_played",
+	"task_ids": ["d1_zapasy", "d1_regulamin", "d1_spis", "d1_piwnica"],
+	"thoughts_dialog": "res://assets/dialogs/IntroThoughts.json",
+	"messages": [
+		{
+			"sender": "ALERT RCB",
+			"time": "06:58",
+			"text": "UWAGA! WAŻNY KOMUNIKAT\nW związku z gwałtownym wzrostem zakażeń i przeciążeniem służb wprowadzono nadzwyczajne środki bezpieczeństwa. Możliwe są przerwy w dostawie wody i prądu. Wstrzymano dostawy prowiantu i leków.\n- Pozostań w miejscu zamieszkania.\n- Ogranicz kontakt z innymi osobami.\n- Przygotuj zapasy wody, żywności i leków.\nPlanowana jest ewakuacja budynków. Dalsze informacje w kolejnych komunikatach.",
+			"outgoing": false
+		},
+		{
+			"sender": "MATEUSZ",
+			"time": "07:02",
+			"text": "Adam, widziałeś komunikat?",
+			"outgoing": false
+		},
+		{
+			"sender": "TY",
+			"time": "07:03",
+			"text": "Tak… Zamykają wszystkich. Obyśmy nie czekali długo na ewakuację.",
+			"outgoing": true
+		},
+		{
+			"sender": "MATEUSZ",
+			"time": "07:04",
+			"text": "Rozmawiałem z paroma mieszkańcami. Niektórzy już panikują, trzeba to jakoś zorganizować.",
+			"outgoing": false
+		},
+		{
+			"sender": "TY",
+			"time": "07:05",
+			"text": "Rozumiem. Przygotuję regulamin i zrobię obchód. Musimy wiedzieć, ile osób mamy w budynku. Będziesz czegoś potrzebował ze sklepu?",
+			"outgoing": true
+		},
+		{
+			"sender": "MATEUSZ",
+			"time": "07:06",
+			"text": "Narazie nie. Dzięki za troskę :).",
+			"outgoing": false
+		}
+	]
+}

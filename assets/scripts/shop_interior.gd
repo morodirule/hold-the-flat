@@ -19,7 +19,7 @@ const SHOP_DATA: Dictionary = {
 		"accent": Color(0.95, 0.78, 0.40),
 		"items": [
 			{"id": "cukierek", "count": 1},
-			{"id": "jedzenie", "count": 1},
+			{"id": "food", "count": 1},
 			{"id": "water", "count": 1},
 			{"id": "sugar_food", "count": 1},
 			{"id": "toilet_paper", "count": 2},
@@ -31,7 +31,6 @@ const SHOP_DATA: Dictionary = {
 		"subtitle": "Farmaceuta — leki i środki opatrunkowe.",
 		"accent": Color(0.55, 0.80, 0.90),
 		"items": [
-			{"id": "leki", "count": 1},
 			{"id": "heart_meds", "count": 1},
 			{"id": "insulin", "count": 1},
 			{"id": "mask", "count": 1},
@@ -42,9 +41,19 @@ const SHOP_DATA: Dictionary = {
 		"subtitle": "Second hand — taniej niż wszędzie.",
 		"accent": Color(0.86, 0.62, 0.45),
 		"items": [
-			{"id": "baterie", "count": 1},
+			{"id": "hearing_batteries", "count": 1},
 			{"id": "radio", "count": 1},
 			{"id": "fuel", "count": 1},
+		],
+	},
+	"galeria": {
+		"title": "GALERIA",
+		"subtitle": "Galeria handlowa — wszystko w jednym miejscu.",
+		"accent": Color(0.72, 0.62, 0.95),
+		"items": [
+			{"id": "food", "count": 1},
+			{"id": "hearing_batteries", "count": 1},
+			{"id": "mask", "count": 1},
 		],
 	},
 }

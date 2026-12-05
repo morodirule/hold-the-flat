@@ -31,6 +31,11 @@ const SHOPS: Dictionary = {
 		"icon": "res://assets/mapa/stonka.png",
 		"scene": "res://assets/scenes/levels/sklep_stonka.tscn",
 	},
+	"galeria": {
+		"display_name": "Galeria",
+		"icon": "res://assets/mapa/galeria.png",
+		"scene": "res://assets/scenes/levels/sklep_galeria.tscn",
+	},
 }
 
 ## Id sklepu odwiedzonego w dniu `visited_day` ("" = żaden).

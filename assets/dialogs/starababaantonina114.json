@@ -16,13 +16,13 @@
 		},
 		"check_jedzenie": {
 			"type": "if",
-			"condition": "has_jedzenie",
+			"condition": "has_food",
 			"next_true": "check_leki",
 			"next_false": "reminder"
 		},
 		"check_leki": {
 			"type": "if",
-			"condition": "has_leki",
+			"condition": "has_heart_meds",
 			"next_true": "oddaj",
 			"next_false": "reminder"
 		},
@@ -34,12 +34,12 @@
 		"oddaj": {
 			"speaker": "Antonina",
 			"text": "Przyniosłeś! Daj, daj, moje drogie dziecko...",
-			"emit": "TakeItem:jedzenie",
+			"emit": "TakeItem:food",
 			"next": "oddaj_leki"
 		},
 		"oddaj_leki": {
 			"text": "",
-			"emit": "TakeItem:leki",
+			"emit": "TakeItem:heart_meds",
 			"next": "podzieka"
 		},
 		"podzieka": {

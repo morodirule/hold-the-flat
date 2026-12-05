@@ -123,10 +123,8 @@ func _apply_state(cfg: ConfigFile) -> void:
 			get_tree().call_deferred("change_scene_to_file", scene)
 
 
-func _notify(text: String) -> void:
-	var am := get_node_or_null("/root/AudioManager")
-	if am != null and am.has_method("show_caption"):
-		am.call("show_caption", text)
+func _notify(_text: String) -> void:
+	pass
 
 
 func _msg(pl: String, en: String) -> String:

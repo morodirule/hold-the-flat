@@ -6,6 +6,11 @@ Godot 4.7 project (`Forward Plus`, `Jolt Physics` 3D). Polish-language narrative
 
 Scenes are grouped under `res://assets/scenes/`: `levels/` (playable `mieszkanie`, `klatka_schodowa`, `piwnica`, `dwor`), `menus/` (`main_menu`), `prefabs/` (reusable `player`, `dialog_trigger`). 3D levels share the `Environment / Geometry / Interactables / Player / UI` top-level node grouping.
 
+## Tracking
+
+- Story spec: `game.md` (Polish design doc, Day 1 full / Day 2 half / ending open).
+- Implementation checklist: `TODO.md` — update checkboxes as quests/dialogs/scenes land.
+
 ## Commands & Verification
 
 - **Run dialog & condition self-test (headless):**
@@ -26,8 +31,9 @@ Autoload order in `project.godot` matters because `TaskManager` and `InventoryMa
 3. `TaskManager` (`res://assets/scripts/task_manager.gd`) — loads static quest definitions from `res://assets/tasks/tasks.json`. Quest progress is in-memory only (resets on game restart; `SaveManager` can snapshot/restore it). Enforces at most 1 quest per `dialog_id` and 1 grant per dialog run.
 4. `InventoryManager` (`res://assets/scripts/inventory_manager.gd`) — in-memory item counter (`item_id -> count`, resets on restart; `SaveManager` can snapshot/restore it).
 5. `CampaignManager` — as before.
-6. `AudioManager` (`res://assets/scripts/audio_manager.gd`) — procedural UI/dialog/pickup/blocked blips (no audio files in repo) + visual captions (`caption_shown`, top overlay, 2.2 s). Respects `sfx_volume`.
+6. `AudioManager` (`res://assets/scripts/audio_manager.gd`) — procedural UI/dialog/pickup/blocked blips (no audio files in repo). Respects `sfx_volume`.
 7. `SaveManager` (`res://assets/scripts/save_manager.gd`) — `user://savegame.cfg`: current scene, task progress, inventory, dialog flags/history, campaign state. `has_save` / `save_game` / `load_game` / `save_summary`.
+8. `DebugOverlay` (`res://assets/ui/debug_overlay.gd`) — read-only debug panel toggled with **F3**. Shows every piece of game state: engine/scene metrics, campaign (day/phase/hours/panic/trust/infection), tasks + objectives, inventory, active dialog/line/choices/prompt/history, the full `DialogManager.flags` table, player (position/velocity/locks/phone/flashlight/camera), scene tree/groups/autoloads/`ShopManager`/save status, and all `SettingsManager` values + audio buses. UI is built in code (like `shop_interior.gd`), so there is no `.tscn`. While open it forces `MOUSE_MODE_VISIBLE` and `player.input_locked`, and restores the normal state on close; it never mutates gameplay state.
 
 - **`ShopManager` (`res://assets/scripts/shop_manager.gd`) is NOT an autoload:** it is a scene-local child node (`$ShopManager`) in `res://assets/scenes/levels/dwor.tscn` enforcing the 1-shop-per-day limit. `current_day = -1` is an intentional stub for a future `DayManager`; do not implement time progression inside `ShopManager`. Interior scenes now exist: `res://assets/scenes/levels/sklep_sklep.tscn`, `sklep_apteka.tscn`, `sklep_stonka.tscn` (2D `Control` screens built by `res://assets/scripts/shop_interior.gd`). They list clickable `ItemPickup2D` shelves (`res://assets/scenes/prefabs/item_pickup_2d.tscn`) that add items to `InventoryManager` and return to `dwor.tscn`. Stonka's shelf stays visibly empty until the player owns the crowbar (rewarded in `stonka_dialog` after turning in the batteries). Because `ShopManager` lives on the dwor scene, the visited-shop state is a `static var` (`visited_shop_today` + `visited_day`) so the daily limit survives leaving and re-entering the map; the visit is keyed to `CampaignManager.day`, so `EndDay` automatically unlocks the shops for the new day. `reset_day_stub()` is only a manual override.
 
@@ -55,6 +61,7 @@ Dialog files live in `res://assets/dialogs/*.json` and are edited/validated with
   - Movement: `forwards` (W), `backwards` (S), `left` (A), `right` (D) + left stick; look: mouse + `look_left/right/up/down` (right stick, `player.gd: gamepad_look_speed`, invert-Y, sensitivity, FOV from `SettingsManager`).
   - Interaction / advance dialog: `context` (E / pad A); dialog choices also bind physical `KEY_1`–`KEY_4` (validator warns if >4 choices), arrows + Enter, clickable + focusable buttons.
   - Phone & flashlight: `phoneout` (F / pad Y?) toggles phone overlay (`res://assets/ui/player_ui.gd`), `phoneswitch` (G / pad RB) cycles apps (`flashlight` → `sms` → `tasks` in `res://assets/ui/phone_screen.gd`), `flashlight` (Q / pad LB) toggles `SpotLight3D` only while `player.phone_open == true`.
+  - Day‑1 intro (`res://assets/scripts/intro_sequence.gd`, node `UI/Intro` in `mieszkanie.tscn`): on a fresh run it locks input, auto-pulls the phone and reveals the RCB alert + Mateusz SMS thread one message at a time (E advances), then puts the phone away, plays `IntroThoughts.json`, sets the `intro_played` flag (`DialogManager.flags`, saved by `SaveManager`) and grants the four Day‑1 tasks. The SMS thread lives in `res://assets/dialogs/intro_morning.json`, which `phone_screen.gd` also reads as the phone's default inbox; the phone screen exposes `open_app` / `set_thread` / `add_message` / `clear_thread` for the intro.
   - Post-processing: `RetroNTSC` shader overlay (`res://assets/scripts/retro_ntsc.gd`) always on, no toggle.
   - Key bindings fixed (no remap UI).
 - **Legacy root files:** Root-level `door.gd`, `drzwi.gd`, and `node_3d.gd` prototypes were removed (interior collision uses `res://assets/modules/drzwi_kol.gd`, player uses `res://assets/scripts/player.gd`). `assets/models/DONTUSE.glb` is still an unused prototype. Use the modular scenes/scripts in `res://assets/modules/` and `res://assets/scripts/`.

@@ -8,7 +8,7 @@ extends Button
 
 signal picked_up(item_id: String, count: int)
 
-## Id przedmiotu z items.json (np. "cukierek", "baterie").
+## Id przedmiotu z items.json (np. "cukierek", "hearing_batteries").
 @export var item_id: String = "cukierek"
 ## Ile sztuk daje jedno podniesienie.
 @export var item_count: int = 1

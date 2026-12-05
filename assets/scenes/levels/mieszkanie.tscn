@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://b02lomehfdqa4" path="res://assets/modules/drzwi_exit.tscn" id="6_sfrkn"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="7_fade"]
 [ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="8_pause"]
+[ext_resource type="Script" uid="uid://bykq3exmb7qli" path="res://assets/scripts/intro_sequence.gd" id="9_intro"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4e2d2"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -487,6 +488,9 @@ prompt_text = "[E] Wyjdź na klatkę"
 [node name="FadeIn" parent="UI" unique_id=1789318292 instance=ExtResource("7_fade")]
 
 [node name="PauseMenu" parent="UI" unique_id=1789318293 instance=ExtResource("8_pause")]
+
+[node name="Intro" type="Node" parent="UI" unique_id=1234567891]
+script = ExtResource("9_intro")
 
 [node name="DoorMaskMesh" type="MeshInstance3D" parent="Geometry" unique_id=1568531863]
 transform = Transform3D(-8.4446825e-08, -1.6300215, 2.3902754e-08, 0, 1.9437811e-08, 2.004444, -1.9319181, 7.12505e-08, -1.0448226e-15, -6.6436915, 1.1064318, -0.7383349)

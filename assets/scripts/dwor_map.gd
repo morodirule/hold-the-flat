@@ -6,7 +6,7 @@ extends Node2D
 ## ze sceny przywracamy CAPTURED w _exit_tree().
 
 const BACK_SCENE: String = "res://assets/scenes/levels/klatka_schodowa.tscn"
-const SHOP_IDS: Array[String] = ["sklep", "apteka", "stonka"]
+const SHOP_IDS: Array[String] = ["sklep", "apteka", "stonka", "galeria"]
 const MAP_TEXTURES: Array[String] = [
 	"res://assets/mapa/mapa.png",
 	"res://assets/mapa/sklep.png",
@@ -20,11 +20,13 @@ const MAP_TEXTURES: Array[String] = [
 	"sklep": $UI/SklepBtn,
 	"apteka": $UI/AptekaBtn,
 	"stonka": $UI/StonkaBtn,
+	"galeria": $UI/GaleriaBtn,
 }
 @onready var _labels: Dictionary = {
 	"sklep": $UI/SklepLabel,
 	"apteka": $UI/AptekaLabel,
 	"stonka": $UI/StonkaLabel,
+	"galeria": $UI/GaleriaLabel,
 }
 @onready var _hint: Label = $UI/HintLabel
 @onready var _back_btn: Button = $UI/BackBtn
@@ -72,6 +74,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3:
 				_on_shop_pressed("stonka")
 				get_viewport().set_input_as_handled()
+			KEY_4:
+				_on_shop_pressed("galeria")
+				get_viewport().set_input_as_handled()
 			KEY_ESCAPE:
 				_on_back_pressed()
 				get_viewport().set_input_as_handled()
@@ -98,35 +103,51 @@ func _on_shop_entered(_shop_id: String) -> void:
 func _refresh_shop_visuals() -> void:
 	if _shop_manager == null:
 		return
-	var names := {"sklep": "1. Sklep", "apteka": "2. Apteka", "stonka": "3. Stonka"}
+	var names := {"sklep": "1. Sklep", "apteka": "2. Apteka", "stonka": "3. Stonka", "galeria": "4. Galeria"}
 	for shop_id in SHOP_IDS:
 		var btn: TextureButton = _buttons[shop_id]
 		var can_enter := true
 		if _shop_manager.has_method("can_enter"):
 			can_enter = bool(_shop_manager.call("can_enter", shop_id))
-		btn.modulate = Color(1, 1, 1, 1) if can_enter else Color(0.45, 0.45, 0.45, 1)
+		btn.modulate = _shop_modulate(shop_id)
 		var base: String = str(names.get(shop_id, shop_id))
 		var lbl: Label = _labels.get(shop_id)
 		if is_instance_valid(lbl):
-			lbl.text = ("[OK] %s — dostepny" % base) if can_enter else ("[X] %s — dzis zamkniety" % base)
+			lbl.text = base if can_enter else ("[X] %s" % base)
 		var reason := ""
 		if _shop_manager.has_method("get_block_reason"):
 			reason = str(_shop_manager.call("get_block_reason", shop_id))
 		btn.tooltip_text = "%s [Enter/Space/pad A]%s" % [base, (" — " + reason) if reason != "" else ""]
 	if is_instance_valid(_hint):
-		_hint.text = "Kliknij sklep albo naciśnij 1 / 2 / 3, pad: krzyżak + A · 1 sklep / dzień"
+		_hint.text = "Kliknij sklep albo naciśnij 1 / 2 / 3 / 4"
 
 
-## Delikatny feedback hover/focus (mamy tylko po jednej teksturze na sklep,
-## więc bez osobnych texture_hover — skalujemy lekko przycisk).
+## Bazowy kolor przycisku: przygaszony, gdy dziś już niedostępny.
+func _shop_modulate(shop_id: String) -> Color:
+	if _shop_manager != null and _shop_manager.has_method("can_enter"):
+		if not bool(_shop_manager.call("can_enter", shop_id)):
+			return Color(0.45, 0.45, 0.45, 1.0)
+	return Color(1, 1, 1, 1)
+
+
+## Feedback hover/focus: lekki wzrost + rozjaśnienie (mamy tylko po jednej
+## teksturze na sklep, więc bez osobnych texture_hover). Zablokowane sklepy
+## zostają przygaszone — hover tylko lekko je podbija, bez pełnej jasności.
 func _on_shop_hover(shop_id: String, hovered: bool) -> void:
 	var btn: TextureButton = _buttons[shop_id]
-	var base: Vector2 = _base_scales.get(shop_id, Vector2.ONE)
+	var base_scale: Vector2 = _base_scales.get(shop_id, Vector2.ONE)
+	var base_mod := _shop_modulate(shop_id)
+	var target_mod := base_mod
+	if hovered:
+		# Celowo powyżej 1.0 (bez clampa): mnożnik rozjaśnia półtony,
+		# same biele i tak clipują. Z clampem do 1.0 nie byłoby widać nic.
+		target_mod = Color(base_mod.r * 1.35, base_mod.g * 1.35, base_mod.b * 1.35, base_mod.a)
 	var old: Tween = _hover_tweens.get(shop_id)
 	if old != null and old.is_valid():
 		old.kill()
-	var tw: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(btn, "scale", base * 1.06 if hovered else base, 0.12)
+	var tw: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(btn, "scale", base_scale * 1.06 if hovered else base_scale, 0.12)
+	tw.tween_property(btn, "modulate", target_mod, 0.12)
 	_hover_tweens[shop_id] = tw
 
 

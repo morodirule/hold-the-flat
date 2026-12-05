@@ -19,7 +19,7 @@
 		"daj_leki": {
 			"speaker": "Farmaceuta",
 			"text": "Proszę, leki. Proszę stosować zgodnie z ulotką. Coś jeszcze?",
-			"emit": "GiveItem:leki",
+			"emit": "GiveItem:heart_meds",
 			"next": "start"
 		},
 		"pozegnanie": {

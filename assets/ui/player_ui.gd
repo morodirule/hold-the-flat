@@ -55,6 +55,10 @@ const FPS := 24.0
 var anim: AnimatedSprite2D = null
 var video: VideoStreamPlayer = null
 
+## Wprowadzenie steruje telefonem samo — gracz nie może go schować/przełączyć
+## w trakcie intro (F/G są ignorowane, dopóki intro_active == true).
+var intro_active: bool = false
+
 var _phone_visible: bool = false
 var _use_frames: bool = false
 var _has_switch: bool = false
@@ -73,6 +77,7 @@ var _bob_roll: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("player_ui")
 	anim = get_node_or_null("PhoneLayer/PhoneAnim") as AnimatedSprite2D
 	video = get_node_or_null("PhoneLayer/PhoneVideo") as VideoStreamPlayer
 	if anim != null:
@@ -102,6 +107,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if intro_active:
+		return
 	if event.is_action_pressed("phoneout"):
 		if _is_dialog_active():
 			return
@@ -124,6 +131,13 @@ func toggle_phone() -> void:
 		show_phone()
 	else:
 		hide_phone()
+
+
+## Ekran telefonu (aplikacje SMS/LATARKA/ZADANIA) — używany przez intro.
+func get_phone_screen() -> Control:
+	if screen == null:
+		screen = get_node_or_null("PhoneLayer/PhoneAnim/PhoneScreen") as Control
+	return screen
 
 
 func show_phone() -> void:
@@ -204,8 +218,10 @@ func hide_phone() -> void:
 
 
 ## "phoneswitch" (G): cycles to the next phone app. Phone hidden → normal
-## pull-out (no instant pop). Phone visible → swipe gesture + app switch.
-## Ignored mid-animation so G never cuts the pull-out in half (pop/jump).
+## pull-out (no instant pop). Phone visible → swipe gesture plays OVER the
+## screen, which stays visible the whole time (no black flash): the app
+## switches instantly under the gesture. Ignored mid-animation so G never
+## cuts the pull-out in half (pop/jump).
 func switch_phone() -> void:
 	if anim == null:
 		return
@@ -218,9 +234,10 @@ func switch_phone() -> void:
 		_cycle_app()
 		return
 	_putting_away = false
-	# The gesture frames draw the thumb over the screen; hide the UI so the hand
-	# stays visible, switch the app underneath, bring it back at the end.
-	_hide_screen(false)
+	# The screen stays visible: switch the app first so the new content is
+	# already there, then play the thumb-swipe gesture over it. The gesture
+	# frames are drawn under the screen (child Control draws on top), so the
+	# thumb appears to swipe across the live screen instead of a black flash.
 	_cycle_app()
 	anim.show()
 	anim.play(ANIM_SWITCH)

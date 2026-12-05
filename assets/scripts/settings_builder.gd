@@ -55,6 +55,8 @@ static func _add_section(parent: VBoxContainer, title: String) -> VBoxContainer:
 	header.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
 	header.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
 	header.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
+	header.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
+	_apply_menu_button_style(header)
 	parent.add_child(header)
 	var body := VBoxContainer.new()
 	body.visible = false
@@ -65,6 +67,40 @@ static func _add_section(parent: VBoxContainer, title: String) -> VBoxContainer:
 		header.text = ("v  " if on else ">  ") + title
 	)
 	return body
+
+
+## Beżowy styl przycisków jak w menu (WRÓĆ): jasne tło + ciemny tekst,
+## żeby nagłówki sekcji i OptionButton nie używały ciemnego domyślnego motywu.
+static var _menu_styles_cache: Dictionary = {}
+
+
+static func _apply_menu_button_style(button: Button) -> void:
+	var st := _menu_styles()
+	button.add_theme_stylebox_override("normal", st["normal"])
+	button.add_theme_stylebox_override("hover", st["hover"])
+	button.add_theme_stylebox_override("pressed", st["pressed"])
+	button.add_theme_stylebox_override("focus", st["hover"])
+	button.add_theme_stylebox_override("disabled", st["normal"])
+
+
+static func _menu_styles() -> Dictionary:
+	if _menu_styles_cache.is_empty():
+		_menu_styles_cache["normal"] = _menu_stylebox(Color(0.76, 0.71, 0.65, 1.0))
+		_menu_styles_cache["hover"] = _menu_stylebox(Color(0.9, 0.85, 0.79, 1.0))
+		_menu_styles_cache["pressed"] = _menu_stylebox(Color(0.6, 0.55, 0.49, 1.0))
+	return _menu_styles_cache
+
+
+static func _menu_stylebox(bg: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = Color(0.16, 0.13, 0.1, 1.0)
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 28.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_right = 28.0
+	sb.content_margin_bottom = 8.0
+	return sb
 
 
 static func _settings() -> Node:
@@ -107,6 +143,9 @@ static func _add_check(vbox: VBoxContainer, title: String, key: String) -> void:
 	var check := CheckButton.new()
 	check.text = title
 	check.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	check.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
+	check.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
+	check.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
 	check.add_theme_font_size_override("font_size", 20)
 	check.set_pressed_no_signal(bool(sm.get(key)))
 	check.toggled.connect(func(on: bool) -> void: sm.call("set_value", key, on))
@@ -128,6 +167,12 @@ static func _add_speed_option(vbox: VBoxContainer) -> void:
 	opt.add_item("Wolny", 1)
 	opt.add_item("Normalny", 2)
 	opt.add_item("Szybki", 3)
+	opt.add_theme_font_size_override("font_size", 20)
+	opt.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	opt.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
+	opt.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
+	opt.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
+	_apply_menu_button_style(opt)
 	opt.selected = int(sm.get("dialog_speed"))
 	opt.item_selected.connect(func(idx: int) -> void: sm.call("set_value", "dialog_speed", opt.get_item_id(idx)))
 	row.add_child(opt)

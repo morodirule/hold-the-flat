@@ -29,7 +29,7 @@
 		"daj_jedzenie": {
 			"speaker": "Sprzedawca",
 			"text": "Proszę, świeże jedzenie. Coś jeszcze?",
-			"emit": "GiveItem:jedzenie",
+			"emit": "GiveItem:food",
 			"next": "start"
 		},
 		"pozegnanie": {

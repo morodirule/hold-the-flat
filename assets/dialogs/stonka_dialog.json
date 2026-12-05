@@ -9,7 +9,7 @@
 		},
 		"sprawdz_baterie": {
 			"type": "if",
-			"condition": "has_baterie",
+			"condition": "has_hearing_batteries",
 			"next_true": "oddaj",
 			"next_false": "oferta"
 		},
@@ -40,13 +40,13 @@
 		"daj_baterie": {
 			"speaker": "Sprzedawca",
 			"text": "Trzymaj, ostatnie opakowanie. Coś jeszcze?",
-			"emit": "GiveItem:baterie",
+			"emit": "GiveItem:hearing_batteries",
 			"next": "start"
 		},
 		"oddaj": {
 			"speaker": "Sprzedawca",
 			"text": "Masz baterie! Dawaj je, wkładam do aparatu...",
-			"emit": "TakeItem:baterie",
+			"emit": "TakeItem:hearing_batteries",
 			"next": "final"
 		},
 		"final": {
