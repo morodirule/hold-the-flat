@@ -1,0 +1,31 @@
+{
+	"id": "apteka_dialog",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Farmaceuta",
+			"text": "Dzień dobry, apteka. W czym mogę pomóc?",
+			"choices": [
+				{
+					"text": "Poproszę leki.",
+					"next": "daj_leki"
+				},
+				{
+					"text": "Tylko się rozglądam.",
+					"next": "pozegnanie"
+				}
+			]
+		},
+		"daj_leki": {
+			"speaker": "Farmaceuta",
+			"text": "Proszę, leki. Proszę stosować zgodnie z ulotką. Coś jeszcze?",
+			"emit": "GiveItem:leki",
+			"next": "start"
+		},
+		"pozegnanie": {
+			"speaker": "Farmaceuta",
+			"text": "Do widzenia i dużo zdrowia!",
+			"end": true
+		}
+	}
+}

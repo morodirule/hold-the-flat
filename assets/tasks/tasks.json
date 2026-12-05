@@ -5,6 +5,18 @@
 			"dialog_id": "NeighbourTest",
 			"description": "Przynieś cukierka sąsiadowi",
 			"priority": 2
+		},
+		{
+			"id": "pomoc_dla_antoniny",
+			"dialog_id": "starababaantonina114",
+			"description": "Przynieś jedzenie i leki dla Antoniny (114)",
+			"priority": 1
+		},
+		{
+			"id": "baterie_do_aparatu",
+			"dialog_id": "stonka_dialog",
+			"description": "Przynieś baterie do aparatu (Stonka)",
+			"priority": 2
 		}
 	]
 }

@@ -22,8 +22,26 @@
 			]
 		},
 		"already_gave": {
+			"type": "if",
+			"condition": "has_cukierek",
+			"next_true": "oddaj_cukierek",
+			"next_false": "already_gave_msg"
+		},
+		"already_gave_msg": {
 			"speaker": "Jakiś staruch xDDDD",
 			"text": "Już dałem ci zadanie. Spadaj, nie mam więcej.",
+			"end": true
+		},
+		"oddaj_cukierek": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "O, masz cukierka! Dawaj go.",
+			"emit": "TakeItem:cukierek",
+			"next": "podzieka_cukierek"
+		},
+		"podzieka_cukierek": {
+			"speaker": "Jakiś staruch xDDDD",
+			"text": "No dobra, dzięki. Spadaj.",
+			"emit": "CompleteTask:cukierek_dla_sasiada",
 			"end": true
 		},
 		"linia": {

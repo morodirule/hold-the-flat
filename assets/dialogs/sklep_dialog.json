@@ -1,0 +1,41 @@
+{
+	"id": "sklep_dialog",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Sprzedawca",
+			"text": "Witaj w sklepie! Mamy cukierki i jedzenie. Co podać?",
+			"choices": [
+				{
+					"text": "Poproszę cukierek.",
+					"next": "daj_cukierek"
+				},
+				{
+					"text": "Poproszę jedzenie.",
+					"next": "daj_jedzenie"
+				},
+				{
+					"text": "Tylko się rozglądam.",
+					"next": "pozegnanie"
+				}
+			]
+		},
+		"daj_cukierek": {
+			"speaker": "Sprzedawca",
+			"text": "Proszę, cukierek dla ciebie. Coś jeszcze?",
+			"emit": "GiveItem:cukierek",
+			"next": "start"
+		},
+		"daj_jedzenie": {
+			"speaker": "Sprzedawca",
+			"text": "Proszę, świeże jedzenie. Coś jeszcze?",
+			"emit": "GiveItem:jedzenie",
+			"next": "start"
+		},
+		"pozegnanie": {
+			"speaker": "Sprzedawca",
+			"text": "Zapraszamy ponownie!",
+			"end": true
+		}
+	}
+}

@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://gtg7ha2rccqa"]
+
+[ext_resource type="Script" uid="uid://ceg3jv2n1jow4" path="res://assets/scripts/dwor_map.gd" id="1_map"]
+[ext_resource type="Script" uid="uid://cte3trpvdnvah" path="res://assets/scripts/shop_manager.gd" id="2_shop"]
+[ext_resource type="Texture2D" uid="uid://dvoorvqxvpfjb" path="res://assets/mapa/mapa.png" id="3_mapa"]
+[ext_resource type="Texture2D" uid="uid://ynjdk5opox8q" path="res://assets/mapa/sklep.png" id="4_sklep"]
+[ext_resource type="Texture2D" uid="uid://boaq628hyfbpc" path="res://assets/mapa/apteka.png" id="5_apteka"]
+[ext_resource type="Texture2D" uid="uid://dn3xb1uxrrv2s" path="res://assets/mapa/stonka.png" id="6_stonka"]
+[ext_resource type="Texture2D" uid="uid://cc8ggp5cgblaw" path="res://assets/mapa/galeria.png" id="7_galeria"]
+[ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="8_dialogi"]
+[ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="9_fade"]
+
+[node name="Dwor" type="Node2D" unique_id=2079589117]
+script = ExtResource("1_map")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1582099122]
+position = Vector2(960, 540)
+texture = ExtResource("3_mapa")
+
+[node name="DimLayer" type="CanvasLayer" parent="." unique_id=187328934]
+
+[node name="Dim" type="ColorRect" parent="DimLayer" unique_id=1035298781]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=730628331]
+layer = 5
+
+[node name="GaleriaIcon" type="TextureRect" parent="UI" unique_id=1210070728]
+offset_left = 32.0
+offset_top = 16.0
+offset_right = 152.0
+offset_bottom = 182.0
+mouse_filter = 2
+texture = ExtResource("7_galeria")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="UI" unique_id=30533641]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+offset_bottom = 94.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 46
+text = "DWÓR — wybierz sklep (1 sklep / dzień)"
+horizontal_alignment = 1
+
+[node name="SklepBtn" type="TextureButton" parent="UI" unique_id=1260050728]
+offset_left = 793.0
+offset_top = 129.0
+offset_right = 1256.0
+offset_bottom = 556.0
+pivot_offset = Vector2(231, 213)
+tooltip_text = "Sklep [1]"
+texture_normal = ExtResource("4_sklep")
+
+[node name="SklepLabel" type="Label" parent="UI" unique_id=916163381]
+offset_left = 824.0
+offset_top = 566.0
+offset_right = 1224.0
+offset_bottom = 610.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "1. Sklep"
+horizontal_alignment = 1
+
+[node name="AptekaBtn" type="TextureButton" parent="UI" unique_id=2009133668]
+offset_left = 447.0
+offset_top = 173.0
+offset_right = 793.0
+offset_bottom = 547.0
+pivot_offset = Vector2(173, 187)
+tooltip_text = "Apteka [2]"
+texture_normal = ExtResource("5_apteka")
+
+[node name="AptekaLabel" type="Label" parent="UI" unique_id=67772893]
+offset_left = 420.0
+offset_top = 557.0
+offset_right = 820.0
+offset_bottom = 601.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "2. Apteka"
+horizontal_alignment = 1
+
+[node name="StonkaBtn" type="TextureButton" parent="UI" unique_id=1106704903]
+offset_left = 1002.0
+offset_top = 637.0
+offset_right = 1467.0
+offset_bottom = 983.0
+pivot_offset = Vector2(232, 173)
+stretch_mode = 0
+tooltip_text = "Stonka [3]"
+texture_normal = ExtResource("6_stonka")
+
+[node name="StonkaLabel" type="Label" parent="UI" unique_id=1871139076]
+offset_left = 1034.0
+offset_top = 993.0
+offset_right = 1434.0
+offset_bottom = 1037.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "3. Stonka"
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="UI" unique_id=392169618]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Kliknij sklep albo naciśnij 1 / 2 / 3"
+horizontal_alignment = 1
+
+[node name="BackBtn" type="Button" parent="UI" unique_id=1287062978]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -104.0
+offset_right = 332.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "← Wróć na klatkę"
+
+[node name="ShopManager" type="Node" parent="." unique_id=947230507]
+script = ExtResource("2_shop")
+
+[node name="Dialogi" parent="." unique_id=1703362122 instance=ExtResource("8_dialogi")]
+
+[node name="FadeIn" parent="." unique_id=1972478879 instance=ExtResource("9_fade")]

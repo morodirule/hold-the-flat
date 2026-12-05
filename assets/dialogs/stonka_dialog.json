@@ -1,0 +1,63 @@
+{
+	"id": "stonka_dialog",
+	"start": "start",
+	"lines": {
+		"start": {
+			"speaker": "Sprzedawca",
+			"text": "Stonka, taniej niż wszędzie! Czego szukasz?",
+			"next": "sprawdz_baterie"
+		},
+		"sprawdz_baterie": {
+			"type": "if",
+			"condition": "has_baterie",
+			"next_true": "oddaj",
+			"next_false": "oferta"
+		},
+		"oferta": {
+			"speaker": "Sprzedawca",
+			"text": "Padł mi aparat, a mam ostatnie baterie za ladą. Przynieś je do mnie, to się dogadamy.",
+			"choices": [
+				{
+					"text": "Dobra, przyniosę baterie.",
+					"next": "wskazowka",
+					"emit": "GiveQuest"
+				},
+				{
+					"text": "Daj mi te baterie z lady.",
+					"next": "daj_baterie"
+				},
+				{
+					"text": "Nieważne.",
+					"next": "koniec"
+				}
+			]
+		},
+		"wskazowka": {
+			"speaker": "Sprzedawca",
+			"text": "Leżą za ladą albo rozejrzyj się po okolicy. Wróć, jak będziesz je mieć.",
+			"end": true
+		},
+		"daj_baterie": {
+			"speaker": "Sprzedawca",
+			"text": "Trzymaj, ostatnie opakowanie. Coś jeszcze?",
+			"emit": "GiveItem:baterie",
+			"next": "start"
+		},
+		"oddaj": {
+			"speaker": "Sprzedawca",
+			"text": "Masz baterie! Dawaj je, wkładam do aparatu...",
+			"emit": "TakeItem:baterie",
+			"next": "final"
+		},
+		"final": {
+			"speaker": "Sprzedawca",
+			"text": "Działa! Dzięki wielkie, jesteś uratowany... to znaczy ja jestem uratowany.",
+			"emit": "CompleteTask:baterie_do_aparatu",
+			"end": true
+		},
+		"koniec": {
+			"text": "",
+			"end": true
+		}
+	}
+}
