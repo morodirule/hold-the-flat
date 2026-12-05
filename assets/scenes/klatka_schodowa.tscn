@@ -19,6 +19,18 @@ background_mode = 2
 sky = SubResource("Sky_2426m")
 glow_enabled = true
 
+[sub_resource type="PrismMesh" id="PrismMesh_evpq6"]
+flip_faces = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q07kr"]
+shading_mode = 0
+diffuse_mode = 1
+specular_mode = 2
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+albedo_color = Color(0, 0, 0, 1)
+
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_8ayim")]
@@ -35,7 +47,12 @@ shadow_enabled = true
 [node name="FadeIn" parent="." unique_id=861544045 instance=ExtResource("1_fade")]
 
 [node name="korytarz_colliders" parent="." unique_id=646735694 instance=ExtResource("3_m75gh")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.441437, -2.8179584, -1.9458776)
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 7.441781, -2.8023572, -1.9262347)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="korytarz_colliders" unique_id=1444483523]
+transform = Transform3D(-8.4446825e-08, -1.6300216, 2.9178468e-08, 0, 1.9437811e-08, 2.4468563, -1.9319181, 7.12505e-08, -1.2754314e-15, -10.374744, 6.520011, -7.3077106)
+mesh = SubResource("PrismMesh_evpq6")
+surface_material_override/0 = SubResource("StandardMaterial3D_q07kr")
 
 [node name="drzwi" parent="." unique_id=598019271 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2400961, 2.159931, -8.091755)

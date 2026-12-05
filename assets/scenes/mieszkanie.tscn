@@ -196,6 +196,16 @@ points = PackedVector3Array(-0.032520667, -0.38262057, -1.7613378, 0.016075805, 
 points = PackedVector3Array(-0.43636835, -0.0543373, -0.8080373, 0.26743346, 0.053961113, 0.9247372, 0.26743346, -0.0543373, 0.9247372, 0.26743346, 0.053961113, -0.8080373, -0.43636835, 0.053961113, 0.9247372, -0.43636835, -0.0543373, 0.9247372, 0.26743346, -0.0543373, -0.8080373, -0.43636835, 0.053961113, -0.8080373)
 
 [sub_resource type="PrismMesh" id="PrismMesh_y8y3b"]
+flip_faces = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gy1pe"]
+shading_mode = 0
+diffuse_mode = 1
+specular_mode = 2
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+albedo_color = Color(0, 0, 0, 1)
 
 [node name="mieszkanie" unique_id=88862925 instance=ExtResource("1_gfkyi")]
 
@@ -466,5 +476,6 @@ prompt_text = "[E] Wyjdź na klatkę"
 [node name="FadeIn" parent="." index="37" unique_id=1789318292 instance=ExtResource("7_fade")]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." index="71" unique_id=1568531863]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.2143254, 1.4227574, 0)
+transform = Transform3D(-8.4446825e-08, -1.6300215, 2.3902754e-08, 0, 1.9437811e-08, 2.004444, -1.9319181, 7.12505e-08, -1.0448226e-15, -6.6436915, 1.1064318, -0.7383349)
 mesh = SubResource("PrismMesh_y8y3b")
+surface_material_override/0 = SubResource("StandardMaterial3D_gy1pe")

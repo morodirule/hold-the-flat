@@ -1,0 +1,10 @@
+{
+	"tasks": [
+		{
+			"id": "cukierek_dla_sasiada",
+			"dialog_id": "NeighbourTest",
+			"description": "Przynieś cukierka sąsiadowi",
+			"priority": 2
+		}
+	]
+}
