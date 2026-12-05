@@ -34,7 +34,6 @@ var _phone_visible: bool = false
 var _use_frames: bool = false
 var _has_switch: bool = false
 var _putting_away: bool = false
-var _prev_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 
 @onready var screen: Control = get_node_or_null("PhoneLayer/PhoneAnim/PhoneScreen")
 
@@ -107,9 +106,11 @@ func show_phone() -> void:
 
 func hide_phone() -> void:
 	_hide_screen()
+	# Clear phone mode on the F press, not when the reverse animation ends, so
+	# the flashlight goes out immediately.
+	_set_player_phone_mode(false)
 	if _use_frames and anim != null and anim.visible:
 		# Put the phone down: reverse the pull-out animation, hide when done.
-		# Player/mouse stay locked until the hand is gone (see _on_anim_finished).
 		_putting_away = true
 		_phone_visible = false
 		# Note: play_backwards() always starts at the last frame. If F is hit
@@ -118,7 +119,6 @@ func hide_phone() -> void:
 		return
 	_phone_visible = false
 	_putting_away = false
-	_set_player_phone_mode(false)
 	if anim != null and anim.visible:
 		anim.stop()
 		anim.hide()
@@ -143,14 +143,13 @@ func switch_phone() -> void:
 
 
 func _on_anim_finished() -> void:
-	# Reverse pull-out done: hand is gone, hide everything and unlock the player.
+	# Reverse pull-out done: hand is gone, hide everything.
 	if _putting_away:
 		_putting_away = false
 		_phone_visible = false
 		if anim != null:
 			anim.stop()
 			anim.hide()
-		_set_player_phone_mode(false)
 		return
 	# Hold the last frame (phone stays out / gesture end pose)
 	# until "phoneout" hides it or another animation plays.
@@ -175,17 +174,12 @@ func _hide_screen(reset: bool = true) -> void:
 		screen.call("hide_screen", reset)
 
 
-## While the phone is out the player must not walk or look around, and the
-## cursor is released so the screen can be used with the mouse.
+## While the phone is out walking and camera look stay enabled; the flashlight
+## turns on with the phone. The cursor is never released during play.
 func _set_player_phone_mode(open: bool) -> void:
 	for player in get_tree().get_nodes_in_group("player"):
 		if "phone_open" in player:
 			player.set("phone_open", open)
-	if open:
-		_prev_mouse_mode = Input.mouse_mode
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		Input.mouse_mode = _prev_mouse_mode
 
 
 ## Loads all PNGs from a folder into a non-looping SpriteFrames animation.
