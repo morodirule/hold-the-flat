@@ -170,6 +170,10 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 
 
 func _try_activate() -> void:
+	# Podczas fade-out scena zaraz znika — nie konsumuj przedmiotów, nie
+	# przyznawaj nagród i nie zaczynaj dialogu na starym UI.
+	if _manager != null and _manager.has_method("is_scene_transitioning") and bool(_manager.call("is_scene_transitioning")):
+		return
 	var block_reason := _block_reason()
 	if block_reason != "":
 		activation_blocked.emit(block_reason)

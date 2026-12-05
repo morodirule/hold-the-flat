@@ -53,6 +53,43 @@ func _ready() -> void:
 
 func register_ui(dialog_ui: Control) -> void:
 	ui = dialog_ui
+	# Jeśli dialog był już aktywny (np. wystartował w trakcie zmiany sceny),
+	# nowe UI musi od razu pokazać bieżącą linię — inaczej gra zostałaby
+	# zablokowana na `is_active = true` bez niczego na ekranie.
+	if is_active and _current_line_id != "" and is_instance_valid(ui) and ui.has_method("show_line"):
+		var line: Dictionary = _lines.get(_current_line_id, {})
+		if not line.is_empty():
+			ui.call(
+				"show_line",
+				str(line.get("speaker", "")),
+				str(line.get("text", "")),
+				_current_choices
+			)
+
+
+## Zwraca zarejestrowane UI dialogów, a gdy go brak/znika — szuka w grupie.
+## Bez tego `start_dialog` mógł ustawić `is_active = true` bez okna dialogowego
+## i zablokować wszystkie interakcje do końca sceny.
+func _resolve_ui() -> Control:
+	if is_instance_valid(ui) and ui.is_inside_tree():
+		return ui
+	ui = null
+	for node in get_tree().get_nodes_in_group("dialog_ui"):
+		if node is Control and is_instance_valid(node) and node.is_inside_tree():
+			ui = node
+			return ui
+	return null
+
+
+## Prawda podczas fade-out / zmiany sceny. Wtedy nie wolno zaczynać dialogu:
+## stara scena zaraz znika, a jej UI mogłoby zostać zastąpione przez nowe,
+## zanim `_exit_tree` zdąży wyczyścić stan (dialog „aktywny” bez okna).
+## Fade-in nowej sceny NIE blokuje dialogów (intro na dworze startuje od razu).
+func is_scene_transitioning() -> bool:
+	var fade := get_tree().get_first_node_in_group("fade_overlay")
+	if fade == null or not fade.has_method("is_fading_out"):
+		return false
+	return bool(fade.call("is_fading_out"))
 
 
 ## Ostatnio ustawiony prompt (właściciel + tekst). Własność zapobiega
@@ -107,6 +144,8 @@ func refresh_prompt_for(owner: Object, text: String) -> void:
 func start_dialog(json_path: String) -> bool:
 	if is_active:
 		return false
+	if is_scene_transitioning():
+		return false
 	if not FileAccess.file_exists(json_path):
 		push_error("[DialogManager] Brak pliku dialogu: %s" % json_path)
 		return false
@@ -134,12 +173,25 @@ func start_dialog(json_path: String) -> bool:
 		_lines = {}
 		return false
 
+	# Scena bez `dialogi.tscn` nie może otworzyć dialogu: lepiej odmówić
+	# (interakcja zrobi swoje bez okna) niż zawiesić `is_active = true`.
+	if _resolve_ui() == null:
+		push_error("[DialogManager] Brak UI dialogów (dialogi.tscn) w scenie — dialog pominięty: %s" % json_path)
+		_lines = {}
+		_dialog_id = ""
+		return false
+
 	is_active = true
 	clear_prompt()
 	_set_player_locked(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	dialog_started.emit(_dialog_id)
 	_show_line(start_id)
+	# Ten sam klawisz (E) jest sprawdzany przez DialogTrigger/Interactable
+	# i przez _unhandled_input Managera — bez tego `advance()` zjadałby
+	# pierwszą linię (przy natychmiastowym tekście cały dialog znikał).
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
 	return true
 
 

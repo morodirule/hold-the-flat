@@ -12,6 +12,7 @@ signal fade_finished
 @onready var _rect: ColorRect = $FadeRect
 
 var _tween: Tween = null
+var _fading_out: bool = false
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 
 
 func fade_in() -> void:
+	_fading_out = false
 	_kill_tween()
 	_rect.visible = true
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -35,6 +37,7 @@ func fade_in() -> void:
 
 
 func fade_out() -> void:
+	_fading_out = true
 	_kill_tween()
 	_rect.visible = true
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -54,6 +57,12 @@ func fade_to_scene(scene_path: String) -> void:
 
 func is_fading() -> bool:
 	return _tween != null and _tween.is_valid()
+
+
+## True tylko podczas wyjścia (fade-out), nie podczas wejścia do nowej sceny.
+## Dialog/interakcje nie mogą startować, gdy stara scena właśnie znika.
+func is_fading_out() -> bool:
+	return _fading_out and is_fading()
 
 
 ## Zawsze pełny fade (bez reduce-motion).

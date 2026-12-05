@@ -29,6 +29,9 @@ const HOLD_THRESHOLD := 0.45
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Grupa pozwala Managerowi znaleźć UI nawet przed/po rejestracji
+	# (np. gdy dialog startuje w tej samej klatce co zmiana sceny).
+	add_to_group("dialog_ui")
 	_manager = get_node_or_null("/root/DialogManager")
 	if _manager != null and _manager.has_method("register_ui"):
 		_manager.call("register_ui", self)
@@ -43,16 +46,18 @@ func _ready() -> void:
 	_apply_text_settings()
 
 
-## Wyjście ze sceny w trakcie dialogu (menu, fade, quit) nie może zostawić
-## `DialogManager.is_active = true` — w nowej scenie każda interakcja byłaby
-## zablokowana, a dialog nigdy by się nie otworzył.
+## Wyjście sceny z dialogiem w trakcie fade/zmiany sceny. Podczas
+## `change_scene_to_file` nowa scena (i jej Dialogi) jest dodawana ZANIM stara
+## scena zostanie faktycznie zwolniona, więc `ui` może wskazywać już na nowe UI.
+## Dlatego każdy `_exit_tree` UI anuluje aktywny dialog bezwarunkowo — inaczej
+## `is_active` zostaje true bez okna i blokuje całą nową scenę.
 func _exit_tree() -> void:
 	if _manager == null or not is_instance_valid(_manager):
 		return
-	if _manager.get("ui") != self:
-		return
 	if _manager.has_method("cancel_dialog"):
 		_manager.call("cancel_dialog")
+	if _manager.get("ui") == self:
+		_manager.set("ui", null)
 
 
 func _process(delta: float) -> void:
