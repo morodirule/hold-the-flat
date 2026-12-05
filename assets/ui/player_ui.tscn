@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bn6wbhitbtkn1"]
 
-[sub_resource type="VideoStreamTheora" id="VideoStreamTheora_hk3cl"]
+[ext_resource type="Script" uid="uid://beabtfwsx2sa1" path="res://assets/ui/player_ui.gd" id="1_ui"]
+[ext_resource type="VideoStream" uid="uid://dc31k6bq014a8" path="res://assets/animations/phone/wyciaganie_telefonu.ogv" id="2_phone"]
 
 [node name="PlayerUi" type="Control" unique_id=946545089]
 layout_mode = 3
@@ -9,9 +10,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_ui")
 
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=476497580]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-stream = SubResource("VideoStreamTheora_hk3cl")
+[node name="PhoneLayer" type="CanvasLayer" parent="." unique_id=1029384756]
+layer = 5
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="PhoneLayer" unique_id=476497580]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stream = ExtResource("2_phone")

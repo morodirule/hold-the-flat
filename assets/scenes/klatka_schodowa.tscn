@@ -1,11 +1,9 @@
 [gd_scene format=3 uid="uid://3wh7qx62jt4p"]
 
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/player.tscn" id="1_8ayim"]
-[ext_resource type="PackedScene" uid="uid://bvkmt8q4hlepx" path="res://assets/modules/drzwi_enter.tscn" id="2_2426m"]
-[ext_resource type="PackedScene" path="res://assets/scenes/dialog_trigger.tscn" id="3_17i3m"]
-[ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="4_m75gh"]
-[ext_resource type="PackedScene" uid="uid://qov2eabg4gvn" path="res://assets/modules/hello_neighbour.tscn" id="5_4x8w0"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="1_fade"]
+[ext_resource type="PackedScene" uid="uid://7vnh345dutud" path="res://assets/scenes/dialog_trigger.tscn" id="3_17i3m"]
+[ext_resource type="PackedScene" uid="uid://dq15e5ma784mo" path="res://assets/models/korytarz_colliders.glb" id="3_m75gh"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -21,6 +19,9 @@ glow_enabled = true
 
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
+[node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_8ayim")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.3544722, 3.470165, -9.935588)
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=308011977]
 environment = SubResource("Environment_17i3m")
 
@@ -29,44 +30,12 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_energy = 1.3
 shadow_enabled = true
 
-[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=2020340218]
-use_collision = true
-
-[node name="CSGBox3D" type="CSGBox3D" parent="CSGCombiner3D" unique_id=692936106]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -0.22507739, -8.601754)
-size = Vector3(5.006439, 0.3701172, 9.586273)
-
-[node name="CSGBox3D2" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1751575885]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.80517, 0.896296, -8.479586)
-size = Vector3(1.1907196, 14.580902, 9.586273)
-
-[node name="CSGBox3D3" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1014661078]
-transform = Transform3D(0.39149755, 0, 0, 0, 1.0133895, 0.2526159, 0, -0.58508074, 0.43754357, -13.897876, -1.4632608, -8.941185)
-size = Vector3(7.4751816, 0.3701172, 9.586273)
-
-[node name="CSGBox3D4" type="CSGBox3D" parent="CSGCombiner3D" unique_id=524184835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78706, -0.25028092, -5.3799734)
-size = Vector3(6.656334, 0.3701172, 3.1314201)
-
-[node name="CSGBox3D5" type="CSGBox3D" parent="CSGCombiner3D" unique_id=71732680]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78706, -2.6550877, -11.917427)
-size = Vector3(6.656334, 0.3701172, 3.0685043)
-
-[node name="CSGBox3D6" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1925196565]
-transform = Transform3D(-0.39149755, 5.1149378e-08, -3.8251272e-08, 0, 1.0133895, 0.2526159, 3.4225803e-08, 0.5850807, -0.4375436, -10.985185, -3.9071527, -8.405634)
-size = Vector3(7.4751816, 0.3701172, 9.586273)
-
-[node name="CSGBox3D7" type="CSGBox3D" parent="CSGCombiner3D" unique_id=372461131]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78706, -5.1225977, -5.3799734)
-size = Vector3(6.656334, 0.3701172, 3.1314201)
-
-[node name="CSGBox3D8" type="CSGBox3D" parent="CSGCombiner3D" unique_id=266668373]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.951791, -5.138555, -8.601754)
-size = Vector3(5.006439, 0.3701172, 9.586273)
-
-[node name="DialogTrigger" parent="drzwi" unique_id=1496848334 instance=ExtResource("3_17i3m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5265379, 0.69321525, 0)
+[node name="drzwi#DialogTrigger" parent="." unique_id=1496848334 instance=ExtResource("3_17i3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4384513, 3.8367732, -10.307179)
 dialog_json_path = "res://assets/dialogs/NeighbourTest.json"
 prompt_text = "[E] Zapukaj"
 
-[node name="FadeIn" parent="." instance=ExtResource("1_fade")]
+[node name="FadeIn" parent="." unique_id=861544045 instance=ExtResource("1_fade")]
+
+[node name="korytarz_colliders" parent="." unique_id=646735694 instance=ExtResource("3_m75gh")]
+transform = Transform3D(1.0792742, 0, 0, 0, 1.0792742, 0, 0, 0, 1.0792742, 7.441437, -2.8179584, -1.9458776)
