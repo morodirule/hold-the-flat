@@ -134,7 +134,7 @@ dialog_json_path = "res://assets/dialogs/Dialog116Kasjusz.json"
 dialog_id = "Dialog116Kasjusz"
 
 [node name="ReceptionDesk" parent="Interactables" unique_id=900400109 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.962557, 1.5, -31.190361)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.897593, 0.36028016, -31.332424)
 dialog_json_path = "res://assets/dialogs/ReceptionDesk.json"
 dialog_id = "ReceptionDesk"
 prompt_text = "[E] Recepcja"
@@ -338,3 +338,15 @@ mesh = SubResource("QuadMesh_gx0c2")
 [node name="MeshInstance3D5" type="MeshInstance3D" parent="Node" unique_id=1245161470]
 transform = Transform3D(95.66414, 0.65856427, -0.6585643, 5.9604645e-08, 67.64796, 67.647964, 0.9313507, -67.64475, 67.64476, -15.45863, -246.50854, -1230.3877)
 mesh = SubResource("QuadMesh_gx0c2")
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=374765840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 7.7079735, -31.22937)
+
+[node name="OmniLight3D3" type="OmniLight3D" parent="." unique_id=678662719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 5.2579594, -31.22937)
+
+[node name="OmniLight3D4" type="OmniLight3D" parent="." unique_id=1393195147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 2.311846, -31.22937)
+
+[node name="OmniLight3D5" type="OmniLight3D" parent="." unique_id=1595494409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, -0.44935894, -31.22937)

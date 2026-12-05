@@ -11,6 +11,23 @@
 [ext_resource type="PackedScene" uid="uid://1hsr4fokw6t" path="res://assets/models/lom.glb" id="10_asmp5"]
 [ext_resource type="Script" uid="uid://wbxjswy568yq" path="res://assets/scripts/basement_entry.gd" id="10_entry"]
 
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_asmp5"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+energy_multiplier = 0.0
+
+[sub_resource type="Sky" id="Sky_jwlxj"]
+sky_material = SubResource("ProceduralSkyMaterial_asmp5")
+
+[sub_resource type="Environment" id="Environment_di883"]
+background_mode = 2
+background_energy_multiplier = 0.8
+sky = SubResource("Sky_jwlxj")
+ambient_light_color = Color(0.9079417, 0.9079417, 0.90794164, 1)
+ambient_light_energy = 0.0
+reflected_light_source = 2
+glow_enabled = true
+
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_u8t4i"]
 points = PackedVector3Array(-8.056961, 9.778639, 3.734259, -4.209628, 11.702118, 5.016264, -4.209628, 11.702118, 3.734259, -8.056961, 11.702118, 5.016264, -4.209628, 9.778639, 5.016264, -8.056961, 10.09947, 5.3367186, -8.056961, 11.381475, 3.413428, -4.209628, 10.09947, 3.413428, -4.209628, 11.381475, 5.3367186, -4.209628, 9.778639, 3.734259, -8.056961, 9.778639, 5.016264, -4.209628, 11.381475, 3.413428, -8.056961, 10.09947, 3.413428, -8.056961, 11.702118, 3.734259, -4.209628, 10.09947, 5.3367186, -8.056961, 11.381475, 5.3367186)
 
@@ -300,6 +317,15 @@ disable_specular_occlusion = true
 albedo_color = Color(0, 0, 0, 1)
 
 [node name="Piwnica" type="Node3D" unique_id=2107571602]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=881589593]
+environment = SubResource("Environment_di883")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=971037919]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.0
+light_indirect_energy = 0.0
+shadow_enabled = true
 
 [node name="Geometry" type="Node3D" parent="." unique_id=-1187395693]
 
