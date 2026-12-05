@@ -133,8 +133,7 @@
 				{"id": "antonina", "text": "Dostarcz Antoninie (114)", "type": "deliver", "target": "antonina", "amount": 1},
 				{"id": "julia", "text": "Dostarcz Julii (115)", "type": "deliver", "target": "julia", "amount": 1},
 				{"id": "karolina", "text": "Dostarcz Karolinie i Markowi (118)", "type": "deliver", "target": "karolina", "amount": 1},
-				{"id": "kasjusz_extra", "text": "Dodatkowo: Kasjusz (116, opcjonalnie)", "type": "deliver", "target": "kasjusz", "amount": 1, "optional": true},
-				{"id": "mateusz_extra", "text": "Dodatkowo: Mateusz (113, opcjonalnie)", "type": "deliver", "target": "mateusz", "amount": 1, "optional": true}
+				{"id": "kasjusz_extra", "text": "Dodatkowo: Kasjusz (116, opcjonalnie)", "type": "deliver", "target": "kasjusz", "amount": 1, "optional": true}
 			],
 			"unlocks": ["d1_wieczor"]
 		},

@@ -3,27 +3,7 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"text": "Czy chcesz zapukać do mieszkania 113?",
-			"choices": [
-				{"text": "Tak", "next": "puk"},
-				{"text": "Nie"}
-			]
-		},
-		"puk": {
-			"speaker": "Mateusz",
-			"text": "Adam! Wchodź. Słyszałem, że bierzesz dowodzenie.",
-			"emit": "DoorOpen",
-			"next": "adam"
-		},
-		"adam": {
-			"speaker": "Adam",
-			"text": "Robię spis mieszkańców przed ewakuacją. Mieszkasz sam?",
-			"next": "mateusz"
-		},
-		"mateusz": {
-			"speaker": "Mateusz",
-			"text": "Sam. Na razie nic nie potrzebuję, ale jedzenie na zapas się przyda. Jakby co, pełnię wartę gdy wyjdziesz.",
-			"emit": "GiveQuest",
+			"text": "Tutaj mieszka Mateusz. Pisał mi, że niczego nie potrzebuje. Narazie nie ma po co pukać.",
 			"next": "spis"
 		},
 		"spis": {
@@ -37,15 +17,41 @@
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "Adam",
-			"text": "Dzięki. W razie czego dzwoń na recepcję.",
+			"text": "",
 			"emit": "CompleteTask:d1_mateusz",
 			"next": "door_close"
 		},
 		"door_close": {
 			"text": "",
-			"emit": "DoorClose",
 			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				40.0,
+				40.0
+			],
+			"start": [
+				249.576416015625,
+				-97.1424331665039
+			],
+			"spis": [
+				66.1982192993164,
+				851.254150390625
+			],
+			"spis2": [
+				340.0,
+				1978.0
+			],
+			"koniec": [
+				810.800537109375,
+				2337.552001953125
+			],
+			"door_close": [
+				340.0,
+				2726.0
+			]
 		}
 	}
 }
