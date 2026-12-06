@@ -15,7 +15,6 @@ size = Vector3(1.6, 2.0, 1.6)
 script = ExtResource("2_npc")
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.95, 0, 9.49)
 
 [node name="Body" type="StaticBody3D" parent="."]
 
