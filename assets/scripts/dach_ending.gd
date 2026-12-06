@@ -21,13 +21,14 @@ const RESIDENT_NAMES := {
 }
 
 @onready var _player: CharacterBody3D = $Player
-@onready var _geometry: Node3D = $Geometry
 @onready var _heli: Node3D = $Geometry/Helicopter
 @onready var _camera: Camera3D = $Cinematics/CutsceneCamera
 @onready var _ending_ui: Control = $UI/EndingScreen
 @onready var _board: Area3D = $Interactables/BoardHelicopter
 @onready var _spawn: Node3D = $SpawnPoints/klatka
 
+const HELI_LIFT := 12.0
+var _heli_home := Vector3.ZERO
 var _running := false
 var _finished := false
 var _elapsed := 0.0
@@ -37,6 +38,8 @@ var _subtitles: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	if _heli != null:
+		_heli_home = _heli.position
 	_set_flag("dach_reached", true)
 	_subtitles = _build_subtitles(_is_late())
 	if _board != null and _board.has_signal("activated"):
@@ -129,13 +132,13 @@ func _on_board_activated() -> void:
 
 func _build_camera_keys() -> void:
 	var head := _player.global_position + Vector3(0.0, 1.55, 0.0)
-	var heli_center := Vector3(4.0, 4.2, 4.0)
+	var heli_center := _heli.global_position + Vector3(0.0, 1.4, 0.0)
 	_camera_keys = [
 		{"t": 0.0, "pos": head, "look": heli_center},
-		{"t": 3.2, "pos": Vector3(-6.0, 3.8, 13.5), "look": heli_center},
-		{"t": 6.4, "pos": Vector3(14.0, 5.2, 12.0), "look": heli_center + Vector3(0.0, 0.4, 0.0)},
-		{"t": 9.4, "pos": Vector3(6.0, 8.5, -6.0), "look": heli_center + Vector3(0.0, 1.6, 0.0)},
-		{"t": 12.4, "pos": Vector3(-2.0, 3.0, -2.5), "look": Vector3(4.0, 11.0, 4.0)},
+		{"t": 3.2, "pos": heli_center + Vector3(-8.0, 3.5, 11.0), "look": heli_center},
+		{"t": 6.4, "pos": heli_center + Vector3(9.0, 4.5, 9.0), "look": heli_center + Vector3(0.0, 0.4, 0.0)},
+		{"t": 9.4, "pos": heli_center + Vector3(0.0, 8.0, -10.0), "look": heli_center + Vector3(0.0, 1.6, 0.0)},
+		{"t": 12.4, "pos": heli_center + Vector3(-7.0, 2.0, -5.0), "look": heli_center + Vector3(0.0, 11.0, 0.0)},
 	]
 
 
@@ -173,9 +176,8 @@ func _update_helicopter() -> void:
 	# Śmigłowiec czeka, a po chwili unosi się i odlatuje z graczem.
 	var ascend := clampf((_elapsed - 8.0) / 4.5, 0.0, 1.0)
 	var eased := ascend * ascend * (3.0 - 2.0 * ascend)
-	if _geometry != null and _geometry.has_method("set_lift"):
-		_geometry.call("set_lift", eased * 12.0)
 	if _heli != null:
+		_heli.position = _heli_home + Vector3(0.0, eased * HELI_LIFT, 0.0)
 		_heli.rotation.x = -0.16 * eased
 
 

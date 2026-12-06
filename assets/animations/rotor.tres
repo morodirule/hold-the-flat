@@ -34,5 +34,5 @@ animations = [{
 }],
 "loop": 1,
 "name": &"default",
-"speed": 5.0
+"speed": 11.0
 }]

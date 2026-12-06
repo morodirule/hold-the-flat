@@ -2,7 +2,15 @@
 
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/prefabs/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://bbetgfht3s5fx" path="res://assets/models/epilogo-sufit.glb" id="2_23bqu"]
+[ext_resource type="SpriteFrames" uid="uid://c5yj32vxosxf" path="res://assets/animations/rotor.tres" id="3_rotor"]
 [ext_resource type="ArrayMesh" path="res://assets/models/epilogo_tower.res" id="4_tower"]
+[ext_resource type="Script" uid="uid://u81nd3nwj4r1" path="res://assets/scripts/dach_ending.gd" id="5_ending"]
+[ext_resource type="Script" uid="uid://db0vnsy0mrwj1" path="res://assets/scripts/ending_screen.gd" id="6_ending_screen"]
+[ext_resource type="Script" uid="uid://d1b6elw1uj5ba" path="res://assets/scripts/interactable.gd" id="7_interactable"]
+[ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="8_fade"]
+[ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="9_dialogi"]
+[ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="10_pause"]
+[ext_resource type="PackedScene" uid="uid://lkk1fh0xgvsg" path="res://assets/models/eliko[pterkeloszdkieert.glb" id="11_helicopter"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_noc"]
 sky_top_color = Color(0.008, 0.012, 0.03, 1)
@@ -65,7 +73,49 @@ height = 2.0
 radial_segments = 12
 rings = 8
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_board_helicopter"]
+size = Vector3(12.05957, 6, 7.654785)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_return_stairs"]
+size = Vector3(2.6, 2.4, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roof_lamp_body"]
+albedo_color = Color(0.07, 0.08, 0.09, 1)
+metallic = 0.72
+roughness = 0.36
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_roof_lamp_pole"]
+top_radius = 0.045
+bottom_radius = 0.065
+height = 3.0
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_lamp"]
+size = Vector3(0.58, 0.3, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roof_lamp_lens"]
+albedo_color = Color(1, 0.72, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.55, 0.25, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_lens"]
+size = Vector3(0.42, 0.17, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pad_lamp"]
+albedo_color = Color(1, 0.76, 0.48, 1)
+emission_enabled = true
+emission = Color(1, 0.58, 0.28, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pad_lamp"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.06
+radial_segments = 12
+
 [node name="Dach" type="Node3D" unique_id=630708300]
+script = ExtResource("5_ending")
 
 [node name="Environment" type="Node" parent="." unique_id=1716423966]
 
@@ -316,3 +366,237 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -236.52719, 62.813545, -145.4
 light_color = Color(1, 0.08, 0.03, 1)
 light_energy = 3.0
 omni_range = 25.0
+
+[node name="Geometry" type="Node3D" parent="." unique_id=735018712]
+
+[node name="Helicopter" type="Node3D" parent="Geometry" unique_id=735018713]
+transform = Transform3D(0.80896175, 0, 0.58786124, 0, 1, 0, -0.58786124, 0, 0.80896175, 15.789719, 47.6, 8.694342)
+
+[node name="eliko[pterkeloszdkieert" parent="Geometry/Helicopter" unique_id=735018714 instance=ExtResource("11_helicopter")]
+
+[node name="RotorAnimation" type="AnimatedSprite3D" parent="Geometry/Helicopter" unique_id=735018763]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.735, 0)
+pixel_size = 0.006
+sprite_frames = ExtResource("3_rotor")
+autoplay = "default"
+frame_progress = 0.7960199
+
+[node name="Interactables" type="Node3D" parent="." unique_id=735018715]
+
+[node name="BoardHelicopter" type="Area3D" parent="Interactables" unique_id=735018716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 47.6, 7)
+script = ExtResource("7_interactable")
+prompt_text = "[E] Wsiądź do śmigłowca"
+one_shot = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/BoardHelicopter" unique_id=735018717]
+transform = Transform3D(0.80896175, 0, 0.58786124, 0, 1, 0, -0.58786124, 0, 0.80896175, 7.560915, 0, 3.8195982)
+shape = SubResource("BoxShape3D_board_helicopter")
+
+[node name="BackToStairs" type="Area3D" parent="Interactables" unique_id=735018718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 47.3, 2)
+script = ExtResource("7_interactable")
+prompt_text = "[E] Wróć na klatkę schodową"
+target_scene = "res://assets/scenes/levels/klatka_schodowa.tscn"
+target_spawn = "dach"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/BackToStairs" unique_id=735018719]
+shape = SubResource("BoxShape3D_return_stairs")
+
+[node name="Cinematics" type="Node3D" parent="." unique_id=735018720]
+
+[node name="CutsceneCamera" type="Camera3D" parent="Cinematics" unique_id=735018721]
+fov = 70.0
+far = 600.0
+
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=735018722]
+
+[node name="klatka" type="Marker3D" parent="SpawnPoints" unique_id=735018723]
+transform = Transform3D(-0.6194681, 0, 5.415562e-08, 0, 0.6194681, 0, -5.415562e-08, 0, -0.6194681, 10.103957, 46.751694, 3.8014286)
+
+[node name="UI" type="Node" parent="." unique_id=735018724]
+
+[node name="FadeIn" parent="UI" unique_id=735018725 instance=ExtResource("8_fade")]
+
+[node name="Dialogi" parent="UI" unique_id=735018726 instance=ExtResource("9_dialogi")]
+
+[node name="PauseMenu" parent="UI" unique_id=735018727 instance=ExtResource("10_pause")]
+
+[node name="EndingScreen" type="Control" parent="UI" unique_id=735018728]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_ending_screen")
+
+[node name="RoofLighting" type="Node3D" parent="." unique_id=735018729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 46.45, 6.6)
+
+[node name="NorthFloodPole" type="MeshInstance3D" parent="RoofLighting" unique_id=735018730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -4.25)
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("CylinderMesh_roof_lamp_pole")
+
+[node name="NorthFloodHead" type="Node3D" parent="RoofLighting" unique_id=735018731]
+transform = Transform3D(-1, 2.7015124e-08, -8.3144e-08, 0, 0.95105654, 0.309017, 8.742278e-08, 0.309017, -0.95105654, 0, 3, -4.25)
+
+[node name="Housing" type="MeshInstance3D" parent="RoofLighting/NorthFloodHead" unique_id=735018732]
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("BoxMesh_roof_lamp")
+
+[node name="Lens" type="MeshInstance3D" parent="RoofLighting/NorthFloodHead" unique_id=735018733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+material_override = SubResource("StandardMaterial3D_roof_lamp_lens")
+mesh = SubResource("BoxMesh_roof_lens")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="RoofLighting/NorthFloodHead" unique_id=735018734]
+light_color = Color(1, 0.8, 0.64, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 22.0
+spot_angle = 78.0
+spot_angle_attenuation = 0.75
+
+[node name="SouthFloodPole" type="MeshInstance3D" parent="RoofLighting" unique_id=735018735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4.25)
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("CylinderMesh_roof_lamp_pole")
+
+[node name="SouthFloodHead" type="Node3D" parent="RoofLighting" unique_id=735018736]
+transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, 3, 4.25)
+
+[node name="Housing" type="MeshInstance3D" parent="RoofLighting/SouthFloodHead" unique_id=735018737]
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("BoxMesh_roof_lamp")
+
+[node name="Lens" type="MeshInstance3D" parent="RoofLighting/SouthFloodHead" unique_id=735018738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+material_override = SubResource("StandardMaterial3D_roof_lamp_lens")
+mesh = SubResource("BoxMesh_roof_lens")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="RoofLighting/SouthFloodHead" unique_id=735018739]
+light_color = Color(1, 0.8, 0.64, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 22.0
+spot_angle = 78.0
+spot_angle_attenuation = 0.75
+
+[node name="WestFloodPole" type="MeshInstance3D" parent="RoofLighting" unique_id=735018740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, 0)
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("CylinderMesh_roof_lamp_pole")
+
+[node name="WestFloodHead" type="Node3D" parent="RoofLighting" unique_id=735018741]
+transform = Transform3D(-4.371139e-08, 0.309017, -0.95105654, 0, 0.95105654, 0.309017, 1, 1.3507562e-08, -4.1572e-08, -10, 3, 0)
+
+[node name="Housing" type="MeshInstance3D" parent="RoofLighting/WestFloodHead" unique_id=735018742]
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("BoxMesh_roof_lamp")
+
+[node name="Lens" type="MeshInstance3D" parent="RoofLighting/WestFloodHead" unique_id=735018743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+material_override = SubResource("StandardMaterial3D_roof_lamp_lens")
+mesh = SubResource("BoxMesh_roof_lens")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="RoofLighting/WestFloodHead" unique_id=735018744]
+light_color = Color(1, 0.8, 0.64, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 22.0
+spot_angle = 78.0
+spot_angle_attenuation = 0.75
+
+[node name="EastFloodPole" type="MeshInstance3D" parent="RoofLighting" unique_id=735018745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 0)
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("CylinderMesh_roof_lamp_pole")
+
+[node name="EastFloodHead" type="Node3D" parent="RoofLighting" unique_id=735018746]
+transform = Transform3D(-4.371139e-08, -0.309017, 0.95105654, 0, 0.95105654, 0.309017, -1, 1.3507562e-08, -4.1572e-08, 10, 3, 0)
+
+[node name="Housing" type="MeshInstance3D" parent="RoofLighting/EastFloodHead" unique_id=735018747]
+material_override = SubResource("StandardMaterial3D_roof_lamp_body")
+mesh = SubResource("BoxMesh_roof_lamp")
+
+[node name="Lens" type="MeshInstance3D" parent="RoofLighting/EastFloodHead" unique_id=735018748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+material_override = SubResource("StandardMaterial3D_roof_lamp_lens")
+mesh = SubResource("BoxMesh_roof_lens")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="RoofLighting/EastFloodHead" unique_id=735018749]
+light_color = Color(1, 0.8, 0.64, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 22.0
+spot_angle = 78.0
+spot_angle_attenuation = 0.75
+
+[node name="PadEdgeLights" type="Node3D" parent="RoofLighting" unique_id=735018750]
+
+[node name="PadLamp00" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 0)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp01" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.828427, 0.1, 2.828427)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp02" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp03" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 0.1, 2.828427)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp04" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.1, 0)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp05" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 0.1, -2.828427)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp06" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -4)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadLamp07" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.828427, 0.1, -2.828427)
+material_override = SubResource("StandardMaterial3D_pad_lamp")
+mesh = SubResource("CylinderMesh_pad_lamp")
+
+[node name="PadGlow00" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.25, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.45
+omni_range = 3.5
+
+[node name="PadGlow01" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 4)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.45
+omni_range = 3.5
+
+[node name="PadGlow02" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.25, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.45
+omni_range = 3.5
+
+[node name="PadGlow03" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -4)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.45
+omni_range = 3.5
