@@ -1,0 +1,24 @@
+{
+	"id": "DoorFromBasement",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz wyjść na klatke schodową?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "linia",
+					"emit": "ExitToStair"
+				},
+				{
+					"text": "Nie",
+					"next": "linia"
+				}
+			]
+		},
+		"linia": {
+			"text": "",
+			"end": true
+		}
+	}
+}

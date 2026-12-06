@@ -163,7 +163,9 @@ func _prerequisites_met(flags: Dictionary) -> bool:
 		return false
 	if not bool(flags.get(NOTIFIED_FLAG, false)):
 		return false
-	if not bool(flags.get(EXPEDITION_FLAG, false)):
+	var expedition_done := bool(flags.get(EXPEDITION_FLAG, false)) \
+		or bool(flags.get("expedition_left_time_day_3", false))
+	if not expedition_done:
 		return false
 	return true
 

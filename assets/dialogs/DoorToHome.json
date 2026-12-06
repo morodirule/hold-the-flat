@@ -18,7 +18,7 @@
 			"type": "if",
 			"condition": "expedition_time_day_3",
 			"next_true": "start",
-			"next_false": "d3_blocked"
+			"next_false": "d3_expedition_left"
 		},
 		"d3_blocked": {
 			"speaker": "Adam",
@@ -42,6 +42,12 @@
 		"linia": {
 			"text": "",
 			"end": true
+		},
+		"d3_expedition_left": {
+			"type": "if",
+			"condition": "expedition_left_time_day_3",
+			"next_true": "start",
+			"next_false": "d3_blocked"
 		}
 	},
 	"_editor": {

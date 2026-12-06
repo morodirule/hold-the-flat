@@ -188,11 +188,28 @@ func _register_expedition_used() -> void:
 	flags["expedition_left_today"] = true
 	# Mały milestone czasu za wyjście na ekspedycję (D2: mniejsze kroki).
 	var cm := get_node_or_null("/root/CampaignManager")
-	if cm != null and cm.has_method("advance_hours"):
-		var key := "expedition_left_time_day_%d" % int(cm.get("day"))
-		if not bool(flags.get(key, false)):
-			flags[key] = true
+	var day := int(cm.get("day")) if cm != null else -1
+	var key := "expedition_left_time_day_%d" % day
+	var first_time := not bool(flags.get(key, false))
+	if first_time:
+		flags[key] = true
+		# Kanoniczna flaga "ekspedycja wykonana" (używana przez Day 3 / gating).
+		# Koszt sklepu (4h) nalicza osobno register_expedition_milestone() przy
+		# wejściu do sklepu — tu tylko zaznaczamy wykonanie i koszt wyjścia na dwór.
+		var canon_key := "expedition_time_day_%d" % day
+		var cost_key := "expedition_cost_day_%d" % day
+		if not bool(flags.get(canon_key, false)):
+			flags[canon_key] = true
+			# Jawne false = "wykonano, ale koszt sklepu jeszcze nie naliczony"
+			# (odróżnia od starych zapisów, gdzie brak klucza = koszt już był).
+			if not flags.has(cost_key):
+				flags[cost_key] = false
+		if cm != null and cm.has_method("advance_hours"):
 			cm.call("advance_hours", 2.0)
+	# Dzień 3: wejście na dwór spełnia warunek "ekspedycji" dla pakowania plecaka.
+	if cm != null and cm.has_method("_refresh_day3_packing_ready"):
+		# _refresh_day3_packing_ready nie jest publiczne, ale wywołanie jest bezpieczne w GDScript.
+		cm.call("_refresh_day3_packing_ready")
 
 
 func _on_back_pressed() -> void:

@@ -169,11 +169,20 @@ func register_expedition_milestone() -> void:
 		return
 	var flags: Dictionary = dm.get("flags")
 	var key := "expedition_time_day_%d" % day
-	if bool(flags.get(key, false)):
+	var cost_key := "expedition_cost_day_%d" % day
+	var done := bool(flags.get(key, false))
+	var cost_applied := bool(flags.get(cost_key, false))
+	# Legacy saves: stary klucz znaczył "wykonano + koszt naliczony".
+	if done and not flags.has(cost_key):
+		cost_applied = true
+	if done and cost_applied:
 		return
-	flags[key] = true
-	# Stały koszt ekspedycji (taki sam dla wszystkich sklepów).
-	advance_hours(4.0)
+	if not done:
+		flags[key] = true
+	if not cost_applied:
+		flags[cost_key] = true
+		# Stały koszt ekspedycji (taki sam dla wszystkich sklepów).
+		advance_hours(4.0)
 	# Dzień 3: powrót z ekspedycji odblokowuje pakowanie plecaka
 	# (o ile wszyscy mieszkańcy są już powiadomieni).
 	_refresh_day3_packing_ready()
@@ -329,8 +338,10 @@ func _refresh_day3_packing_ready() -> void:
 	if dm == null:
 		return
 	var flags: Dictionary = dm.get("flags")
+	var expedition_done := bool(flags.get("expedition_time_day_3", false)) \
+		or bool(flags.get("expedition_left_time_day_3", false))
 	var ready: bool = bool(flags.get(DAY3_NOTIFIED_FLAG, false)) \
-		and bool(flags.get("expedition_time_day_3", false)) \
+		and expedition_done \
 		and not bool(flags.get("backpack_packed", false))
 	if bool(flags.get(DAY3_PACKING_FLAG, false)) == ready:
 		return
@@ -756,7 +767,8 @@ func _sync_flags() -> void:
 	flags["campaign_phase"] = phase
 	flags["campaign_hours_left"] = int(ceil(hours_left))
 	var evening_ready := bool(flags.get("day_evening_ready", false)) or bool(flags.get("day%d_evening_ready" % day, false))
-	var expedition_done := bool(flags.get("expedition_time_day_%d" % day, false))
+	var expedition_done := bool(flags.get("expedition_time_day_%d" % day, false)) \
+		or bool(flags.get("expedition_left_time_day_%d" % day, false))
 	# Bezpiecznik: po ekspedycji (ten sam koszt dla wszystkich sklepów) + trochę postępu
 	# dzień może się skończyć, żeby zły sklep/brak itemów nie robił soft-locka.
 	var late_by_story := expedition_done and day_elapsed() >= 10.0

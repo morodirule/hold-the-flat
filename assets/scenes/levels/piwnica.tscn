@@ -364,14 +364,14 @@ disappear_node = NodePath("..")
 [node name="WyjscieDoor" parent="Interactables" unique_id=900300106 instance=ExtResource("7_drzwi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7028214, 0.021084487, 0.7600062)
 SignalName = "ExitToStair"
-DialogID = "DoorToStairs"
+DialogID = "DoorFromBasement"
 target_scene = "res://assets/scenes/levels/klatka_schodowa.tscn"
 target_spawn = "piwnica"
 
 [node name="WyjscieTrigger" parent="Interactables/WyjscieDoor" unique_id=900300107 instance=ExtResource("8_trigger")]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.53405344, 1.2002671, 0.31334877)
-dialog_json_path = "res://assets/dialogs/DoorToStairs.json"
-dialog_id = "DoorToStairs"
+dialog_json_path = "res://assets/dialogs/DoorFromBasement.json"
+dialog_id = "DoorFromBasement"
 prompt_text = "[E] Wróć na klatkę"
 
 [node name="UI" type="Node" parent="." unique_id=-1187395691]

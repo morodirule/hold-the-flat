@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://bblmo14wafkta" path="res://assets/models/dowod.glb" id="18_fok3s"]
 [ext_resource type="PackedScene" uid="uid://bf5akfeajijvf" path="res://assets/models/apteczka.glb" id="19_hvfru"]
 [ext_resource type="PackedScene" uid="uid://blarwfxws1m57" path="res://assets/models/butelka.glb" id="20_eu86y"]
+[ext_resource type="PackedScene" uid="uid://ysjujb3ib38q" path="res://assets/models/plecak.glb" id="21_y6pq3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_yqdgo"]
 sky_top_color = Color(0.35, 0.55, 0.95, 1)
@@ -113,10 +114,10 @@ transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 1.5536222, 0.3270595, -
 dialog_json_path = "res://assets/dialogs/D3Backpack.json"
 prompt_text = "[E] Spakuj plecak"
 locked_prompt = "Najpierw zbierz rzeczy: dokumenty, apteczkę i wodę."
-requires_flag = "packed_docs,packed_medkit,packed_water"
-appear_when_flag = "d3_packing_ready"
 one_shot = true
+requires_flag = "packed_docs,packed_medkit,packed_water"
 disappear_when_flag = "backpack_packed"
+appear_when_flag = "d3_packing_ready"
 
 [node name="PackDocs" parent="Interactables" unique_id=900200106 instance=ExtResource("10_interact")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -4.519026, 0.8116976, 2.1209347)
@@ -234,3 +235,6 @@ transform = Transform3D(0.2794851, -0.08742773, -0.24558036, 0.011652394, 0.3226
 
 [node name="butelka" parent="." unique_id=1104703316 instance=ExtResource("20_eu86y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.053670287, 0.0074900985, -0.20462036)
+
+[node name="plecak" parent="." unique_id=1058342571 instance=ExtResource("21_y6pq3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8010955, -0.7120265, -1.9615009)
