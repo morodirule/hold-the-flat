@@ -31,7 +31,7 @@ godot --headless --quit
 - [x] Karolina/Marek 118 + `_active/_completed` (GiveQuest, Take water/paper/sugar, Complete `d1_karolina` + `d1_dostawa:karolina`)
 - [x] Mateusz 113 (GiveQuest, spis +1, Complete `d1_mateusz`)
 - [x] Kasjusz 116 knock (flavor, `kasjusz_door_knocked`) + confrontation (GiveQuest, spis +1 → `d1_kasjusz`)
-- [x] Kasjusz model (`assets/scenes/prefabs/kasjusz_npc.tscn` + `assets/scripts/kasjusz_npc.gd`): recepcja, idle + kapsuła kolizji; Dzień 1 pojawia się po regulaminie + 113/114/115/118 + pukaniu 116 + piwnicy, po rozmowie wraca do mieszkania (`kasjusz_day1_talked` chowa NPC), Dzień 2 od razu, Dzień 3 ukryty
+- [x] Kasjusz model (`assets/scenes/prefabs/kasjusz_npc.tscn` + `assets/scripts/kasjusz_npc.gd`): recepcja, zaloopowane animacje z glTF (`idle` w pętli, `chodzenie`/`idle_001`/`początek chodzenia` przez `play_animation`) + kapsuła kolizji na Body; Dzień 1 pojawia się po regulaminie + 113/114/115/118 + pukaniu 116 + piwnicy, po rozmowie wraca do mieszkania (`kasjusz_day1_talked` chowa NPC), Dzień 2 od razu, Dzień 3 ukryty
 - [x] Kasjusz woda po ekspedycji: `d1_kasjusz` (wymagana, nie opcjonalna) dostarcza się pod drzwi 116 po `d1_ekspedycja` — nowa gałąź w `Dialog116Kasjusz.json` (za wcześnie / brak wody / oddanie + `d1_dostawa:kasjusz_extra`)
 - [x] `assets/tasks/tasks.json`: full Day 1 chain (`d1_zapasy→d1_uzupelnij`, `d1_regulamin`, `d1_piwnica→d1_paliwo`, `d1_spis→d1_ekspedycja→d1_dostawa→d1_wieczor`, residents) with `day/objectives/stars_max/requires/unlocks`
 

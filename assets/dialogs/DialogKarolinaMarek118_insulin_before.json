@@ -5,7 +5,7 @@
 		"start": {
 			"text": "Czy chcesz zapukać do mieszkania 118?",
 			"choices": [
-				{"text": "Tak", "next": "linia"},
+				{"text": "Tak", "next": "linia", "emit": "Knock"},
 				{"text": "Nie"}
 			]
 		},

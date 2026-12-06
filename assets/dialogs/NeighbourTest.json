@@ -13,7 +13,8 @@
 			"choices": [
 				{
 					"text": "Yeap",
-					"next": "linia_5"
+					"next": "linia_5",
+					"emit": "Knock"
 				},
 				{
 					"text": "awh hell nawh yo ass tweaking jigsaw",
@@ -96,7 +97,7 @@
 			],
 			"linia": [
 				1169.844482421875,
-				-938.9807739257813
+				-938.9807739257812
 			],
 			"linia_2": [
 				1148.843017578125,

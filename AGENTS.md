@@ -62,6 +62,7 @@ Dialog files live in `res://assets/dialogs/*.json` and are edited/validated with
   - `CompleteTask:<task_id>` — `InventoryManager` forwards completion to `TaskManager.complete_task()`.
   - `GiveItem:<item_id>[:<count>]` / `TakeItem:<item_id>[:<count>]` — `InventoryManager` adds or removes items.
   - Door/scene signals: `EnterHouse` (`drzwi_enter.gd`), `ExitToStair` (`drzwi_exit.gd`), `DoorOpen` / `DoorClose` (`hello_neighbour.gd`).
+  - `Knock` (on a knock-affirming choice, e.g. "Tak" under "Czy chcesz zapukać?") — `AudioManager` plays `pukanie.wav`.
 - **Auto-synced `DialogManager.flags`:**
   - `TaskManager` maintains `dialog_gave_quest_<dialog_id>`, `task_granted_<task_id>`, and `task_completed_<task_id>`.
   - `InventoryManager` maintains `has_<item_id>` (`bool`) and `count_<item_id>` (`int`).

@@ -19,7 +19,8 @@
 			"choices": [
 				{
 					"text": "Tak ",
-					"next": "linia"
+					"next": "linia",
+					"emit": "Knock"
 				},
 				{
 					"text": "Nie"
@@ -32,7 +33,8 @@
 			"choices": [
 				{
 					"text": "Zapukaj jeszcze raz. ",
-					"next": "linia_2"
+					"next": "linia_2",
+					"emit": "Knock"
 				}
 			]
 		},
@@ -42,7 +44,8 @@
 			"choices": [
 				{
 					"text": "Zapukaj ponownie. ",
-					"next": "linia_5"
+					"next": "linia_5",
+					"emit": "Knock"
 				},
 				{
 					"text": "Odpuść ",
@@ -112,7 +115,8 @@
 			"choices": [
 				{
 					"text": "Tak",
-					"next": "d1_home_1"
+					"next": "d1_home_1",
+					"emit": "Knock"
 				},
 				{
 					"text": "Nie"
@@ -210,7 +214,8 @@
 			"choices": [
 				{
 					"text": "Tak",
-					"next": "d3_1"
+					"next": "d3_1",
+					"emit": "Knock"
 				},
 				{
 					"text": "Nie"

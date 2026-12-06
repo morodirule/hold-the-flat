@@ -7,7 +7,8 @@
 			"choices": [
 				{
 					"text": "Tak",
-					"next": "linia"
+					"next": "linia",
+					"emit": "Knock"
 				},
 				{
 					"text": "Nie"

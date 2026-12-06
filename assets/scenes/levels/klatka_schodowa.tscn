@@ -166,7 +166,7 @@ appear_node = NodePath("../../KartkaRegulamin")
 appear_when_task_completed = "d1_regulamin"
 
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18.1, 0, -29.6)
+transform = Transform3D(-0.86161995, 0, -0.0067833313, 0, 0.86164653, 0, 0.0067833313, 0, -0.86161995, -17.188807, -0.12299484, -31.115355)
 
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
@@ -358,6 +358,10 @@ mesh = SubResource("QuadMesh_gx0c2")
 transform = Transform3D(-80.95108, -7.0769665e-06, -50.984467, 8.3636205e-06, -95.66865, -4.5474735e-13, -50.984467, -4.457203e-06, 80.95107, -16.919611, 1555.5413, -838.7096)
 mesh = SubResource("QuadMesh_gx0c2")
 
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Node" unique_id=1005718339]
+transform = Transform3D(-95.66412, 8.363616e-06, 0.93135065, 0.2410432, -92.4088, 24.759703, 0.89961773, 24.760868, 92.40444, -16.919613, -818.94946, -674.61786)
+mesh = SubResource("QuadMesh_gx0c2")
+
 [node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=374765840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 7.7079735, -31.22937)
 
@@ -375,4 +379,4 @@ transform = Transform3D(-1.3113417e-08, 0.3, -1.3113417e-08, 0, -1.3113417e-08, 
 visible = false
 
 [node name="ladalenia" parent="." unique_id=1576468382 instance=ExtResource("17_0wxpd")]
-transform = Transform3D(0.5486905, 0, 0, 0, 0.5486905, 0, 0, 0, 0.5486905, -18.156034, 0.14470354, -32.312546)
+transform = Transform3D(0.73874253, 0, 0, 0, 0.73874253, 0, 0, 0, 0.73874253, -18.156034, 0.14470354, -31.97802)

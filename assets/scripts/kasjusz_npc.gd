@@ -20,10 +20,12 @@ const DAY1_FLAGS := ["visited_113", "visited_114", "visited_115", "visited_118",
 @export var model_path: NodePath = ^"Model"
 @export var body_collision_path: NodePath = ^"Body/CollisionShape3D"
 @export var interactable_path: NodePath = ^"Interactable"
+## Zapętlona animacja odtwarzana, gdy Kasjusz stoi (recepcja, Dzień 1–2).
 @export var idle_animation: String = "idle"
-## Model z Blendera ma ręce w T-pose; animacje nie ruszają kości DEF (brak
-## constraints w glTF). Opuszczamy je ręcznie o ten kąt.
-@export var arm_relax_degrees: float = 45.0
+## Animacja chodu na przyszłość (np. droga do mieszkania); API: play_walk().
+@export var walk_animation: String = "chodzenie"
+## Czas blendingu przy przełączaniu animacji (s).
+@export var animation_blend: float = 0.25
 ## Dzień 2: automatyczny start dialogu po wejściu w strefę.
 @export var day2_auto_dialog: bool = true
 ## Flaga ustawiana przez dialog Dnia 2 — blokuje ponowny automat.
@@ -56,7 +58,6 @@ func _ready() -> void:
 		dm.connect("dialog_finished", _on_dialog_finished)
 
 	_play_idle()
-	_pose_relaxed_arms()
 	_refresh()
 
 
@@ -156,35 +157,35 @@ func _is_player(body: Node) -> bool:
 
 
 # ------------------------------------------------------------------ animacja
+#
+# Model ma pełne animacje na kościach DEF (idle 4 s, chodzenie 1.25 s, ...).
+# Eksport nie ustawia im loopów, więc zapętlamy je w kodzie — inaczej Kasjusz
+# zastyga po jednym odtworzeniu. Blend przy przełączeniu (idle <-> chód).
+
+var _anim_player: AnimationPlayer = null
+
 
 func _play_idle() -> void:
-	if idle_animation.strip_edges() == "":
-		return
-	var player := get_node_or_null(^"Model/AnimationPlayer") as AnimationPlayer
-	if player == null:
-		return
-	if player.has_animation(idle_animation):
-		player.play(idle_animation)
+	play_animation(idle_animation)
 
 
-## Opuszcza ręce z T-pose do naturalnej pozy. Animacje w GLB poruszają tylko
-## kości MCH (kontrolki IK), a widoczny mesh wisi na kościach DEF — dlatego
-## ustawiamy globalną pozę kości ramion ręcznie.
-func _pose_relaxed_arms() -> void:
-	if is_zero_approx(arm_relax_degrees):
+func play_walk() -> void:
+	play_animation(walk_animation)
+
+
+func play_animation(anim_name: String) -> void:
+	if anim_name.strip_edges() == "":
 		return
-	var skeletons := find_children("*", "Skeleton3D", true, false)
-	if skeletons.is_empty():
+	if _anim_player == null:
+		_anim_player = get_node_or_null(^"Model/AnimationPlayer") as AnimationPlayer
+	if _anim_player == null:
 		return
-	var skeleton := skeletons[0] as Skeleton3D
-	for side in [["L", -1.0], ["R", 1.0]]:
-		var bone_name := "DEF-upper_arm." + str(side[0])
-		var bone := skeleton.find_bone(bone_name)
-		if bone < 0:
-			continue
-		var rest := skeleton.get_bone_global_rest(bone)
-		var rot := Basis(Vector3(1, 0, 0), deg_to_rad(arm_relax_degrees * float(side[1])))
-		skeleton.set_bone_global_pose_override(bone, Transform3D(rot * rest.basis, rest.origin), 1.0, true)
+	if not _anim_player.has_animation(anim_name):
+		return
+	var anim := _anim_player.get_animation(anim_name)
+	if anim != null and anim.loop_mode == Animation.LOOP_NONE and anim.length > 0.05:
+		anim.loop_mode = Animation.LOOP_LINEAR
+	_anim_player.play(anim_name, animation_blend)
 
 
 # ------------------------------------------------------------------ sygnały

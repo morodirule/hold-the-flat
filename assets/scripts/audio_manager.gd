@@ -46,6 +46,7 @@ func _ready() -> void:
 	_cache["footstep"] = _load_stream(SOUND_FOOTSTEP)
 	_cache["knock"] = _load_stream(SOUND_KNOCK)
 	_setup_step_loop()
+	_connect_dialog_signals()
 
 
 func _load_stream(path: String) -> AudioStream:
@@ -151,6 +152,20 @@ func set_footsteps(active: bool) -> void:
 			_step_player.play()
 	elif _step_player.playing:
 		_step_player.stop()
+
+
+## Sygnały dźwiękowe z dialogów: "Knock" (wybór "Tak"/"Zapukaj..." w drzwiach
+## sąsiadów) gra pukanie. Resztę (DoorOpen/Close, questy) grają dedykowane węzły.
+func _connect_dialog_signals() -> void:
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null and dm.has_signal("signal_requested"):
+		if not dm.is_connected("signal_requested", _on_dialog_signal):
+			dm.connect("signal_requested", _on_dialog_signal)
+
+
+func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String) -> void:
+	if signal_name == "Knock":
+		play_knock()
 
 
 ## Kroki na własnym odtwarzaczu: PAUSABLE (pauza wycisza), zapętlony WAV.
