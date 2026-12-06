@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b7v68thopcvi5" path="res://assets/models/piwnica.glb" id="1_uhk6e"]
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/prefabs/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://b7rsx66dkxyqv" path="res://assets/models/fala.glb" id="3_di883"]
 [ext_resource type="PackedScene" uid="uid://ckmu35ng23b05" path="res://assets/ui/dialogi.tscn" id="3_dialogi"]
 [ext_resource type="PackedScene" path="res://assets/modules/fadein.tscn" id="4_fade"]
 [ext_resource type="PackedScene" path="res://assets/scenes/menus/pause_menu.tscn" id="5_pause"]
@@ -317,45 +318,6 @@ disable_fog = true
 disable_specular_occlusion = true
 albedo_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mask"]
-albedo_color = Color(0.35, 0.38, 0.32, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_maskfilter"]
-albedo_color = Color(0.15, 0.15, 0.16, 1)
-roughness = 0.6
-metallic = 0.4
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_radio"]
-albedo_color = Color(0.2, 0.22, 0.28, 1)
-roughness = 0.5
-metallic = 0.3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_antenna"]
-albedo_color = Color(0.08, 0.08, 0.09, 1)
-roughness = 0.4
-metallic = 0.7
-
-[sub_resource type="BoxMesh" id="BoxMesh_maskbody"]
-material = SubResource("StandardMaterial3D_mask")
-size = Vector3(0.6, 0.45, 0.5)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_maskfilter"]
-material = SubResource("StandardMaterial3D_maskfilter")
-top_radius = 0.12
-bottom_radius = 0.12
-height = 0.25
-
-[sub_resource type="BoxMesh" id="BoxMesh_radiobody"]
-material = SubResource("StandardMaterial3D_radio")
-size = Vector3(0.7, 0.4, 0.25)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_radioantenna"]
-material = SubResource("StandardMaterial3D_antenna")
-top_radius = 0.02
-bottom_radius = 0.02
-height = 0.9
-
 [node name="Piwnica" type="Node3D" unique_id=2107571602]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=881589593]
@@ -384,28 +346,20 @@ transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.479463, 0.4437939, -
 prompt_text = "[E] Weź maskę"
 one_shot = true
 give_item = "mask"
+disappear_node = NodePath("../maska")
 
-[node name="MeshBody" type="MeshInstance3D" parent="Interactables/Maska" unique_id=900300108]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("BoxMesh_maskbody")
+[node name="maska" parent="Interactables" unique_id=1416480556 instance=ExtResource("11_jwlxj")]
+transform = Transform3D(-0.0036313178, -0.26911157, 0, 0.31364465, -0.0031157224, 0, 0, 0, 0.3353664, -0.36549997, 0.5903527, -2.5252745)
 
-[node name="MeshFilter" type="MeshInstance3D" parent="Interactables/Maska" unique_id=900300109]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.35, 0)
-mesh = SubResource("CylinderMesh_maskfilter")
+[node name="Radio2" parent="Interactables" unique_id=668550878 instance=ExtResource("3_di883")]
+transform = Transform3D(0.14638388, 0, 0.493244, 0, 0.45913237, 0, -0.4136057, 0, 0.17456958, 0.96578825, 0.9490708, -2.247209)
 
-[node name="Radio" parent="Interactables" unique_id=900300104 instance=ExtResource("6_interact")]
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0.60953426, 0.7961806, -2.2731276)
+[node name="Radio" parent="Interactables/Radio2" unique_id=900300104 instance=ExtResource("6_interact")]
+transform = Transform3D(0.4000001, 0, 0, 0, 0.40000018, 0, 2.9802322e-08, 0, 0.40000004, -1.2729545, -0.10722172, -0.44268608)
 prompt_text = "[E] Weź krótkofalówkę"
 one_shot = true
 give_item = "radio"
-
-[node name="MeshBody" type="MeshInstance3D" parent="Interactables/Radio" unique_id=900300110]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("BoxMesh_radiobody")
-
-[node name="MeshAntenna" type="MeshInstance3D" parent="Interactables/Radio" unique_id=900300111]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.0, 0)
-mesh = SubResource("CylinderMesh_radioantenna")
+disappear_node = NodePath("..")
 
 [node name="WyjscieDoor" parent="Interactables" unique_id=900300106 instance=ExtResource("7_drzwi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7028214, 0.021084487, 0.7600062)
@@ -828,12 +782,3 @@ disappear_node = NodePath("..")
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=797654364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8324435, 2.7095613, -1.0564983)
 light_energy = 0.256
-
-[node name="maska" parent="." unique_id=1416480556 instance=ExtResource("11_jwlxj")]
-transform = Transform3D(-0.0036313178, -0.26911157, 0, 0.31364465, -0.0031157224, 0, 0, 0, 0.3353664, -0.36549997, 0.5903527, -2.5252745)
-
-[node name="Maska" parent="maska" unique_id=900300102 instance=ExtResource("6_interact")]
-transform = Transform3D(-0.014763534, 1.2751578, 0, -1.4861733, -0.01720663, 0, 0, 0, 1.1927255, -0.4630078, 0.42972636, 0.26008415)
-prompt_text = "[E] Weź maskę"
-one_shot = true
-give_item = "mask"
