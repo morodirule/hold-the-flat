@@ -1,0 +1,45 @@
+{
+	"id": "D3NotifyJulia",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 115?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "open",
+					"emit": "Knock"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"open": {
+			"speaker": "Julia",
+			"text": "Tak? Słucham.",
+			"emit": "DoorOpen",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Julio, dziś ewakuacja. Mateusz zbiera ludzi na dachu. Proszę czekać na niego.",
+			"next": "julia"
+		},
+		"julia": {
+			"speaker": "Julia",
+			"text": "Dobrze, dziękuję. Widzimy się na górze.",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:notified_115:true",
+			"next": "close"
+		},
+		"close": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

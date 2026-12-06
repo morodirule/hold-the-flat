@@ -117,6 +117,8 @@ locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 variant_dialog_paths = Array[String](["res://assets/dialogs/starababaantonina114_before.json", "res://assets/dialogs/starababaantonina114_meds_before.json"])
 variant_flag = "npc_variant_antonina"
 dead_npc_id = "antonina"
+day3_dialog_path = "res://assets/dialogs/D3NotifyAntonina.json"
+day3_flag = "notified_114"
 
 [node name="Door_Julia115" parent="Interactables" unique_id=900400101 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.120424, 2.7655745, -29.392756)
@@ -131,6 +133,8 @@ locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 variant_dialog_paths = Array[String](["res://assets/dialogs/DialogJulia115.json", "res://assets/dialogs/DialogJulia115_pads_before.json"])
 variant_flag = "npc_variant_julia"
 dead_npc_id = "julia"
+day3_dialog_path = "res://assets/dialogs/D3NotifyJulia.json"
+day3_flag = "notified_115"
 
 [node name="Door_Karolina118" parent="Interactables" unique_id=900400103 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.075304, 5.578278, -29.374283)
@@ -145,6 +149,8 @@ locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 variant_dialog_paths = Array[String](["res://assets/dialogs/DialogKarolinaMarek118.json", "res://assets/dialogs/DialogKarolinaMarek118_insulin_before.json"])
 variant_flag = "npc_variant_karolina"
 dead_npc_id = "karolina,marek"
+day3_dialog_path = "res://assets/dialogs/D3NotifyKarolina.json"
+day3_flag = "notified_118"
 
 [node name="Door_Mateusz113" parent="Interactables" unique_id=900400105 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19.156733, -0.046809793, -29.377956)
@@ -156,6 +162,7 @@ dialog_json_path = "res://assets/dialogs/Mateusz113.json"
 dialog_id = "Mateusz113"
 requires_task_completed = "d1_regulamin"
 locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
+day3_dialog_path = "res://assets/dialogs/D3NotifyMateusz.json"
 
 [node name="Door_Kasjusz116" parent="Interactables" unique_id=900400107 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.864341, 2.7921512, -30.32302)

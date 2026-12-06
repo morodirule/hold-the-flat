@@ -1,0 +1,45 @@
+{
+	"id": "D3NotifyAntonina",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 114?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "open",
+					"emit": "Knock"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"open": {
+			"speaker": "Antonina",
+			"text": "Kto tam?",
+			"emit": "DoorOpen",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Pani Antonino, dziś ewakuacja. Proszę się przygotować — pomogę pani dojść na dach.",
+			"next": "antonina"
+		},
+		"antonina": {
+			"speaker": "Antonina",
+			"text": "Dziękuję, Adam. Będę gotowa.",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:notified_114:true",
+			"next": "close"
+		},
+		"close": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

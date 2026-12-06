@@ -264,6 +264,11 @@
 		"d3_objective": {
 			"text": "",
 			"emit": "TaskObjective:d3_kasjusz:rozmowa:1",
+			"next": "d3_notified"
+		},
+		"d3_notified": {
+			"text": "",
+			"emit": "SetFlag:notified_116:true",
 			"next": "d3_flag"
 		},
 		"d3_flag": {

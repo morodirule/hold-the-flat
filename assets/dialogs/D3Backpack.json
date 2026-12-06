@@ -10,7 +10,7 @@
 		},
 		"repeat": {
 			"speaker": "Adam",
-			"text": "Plecak spakowany. Teraz czekam na wiadomość od Mateusza.",
+			"text": "Plecak spakowany. Idę na dach — reszta czeka.",
 			"end": true
 		},
 		"grant": {
@@ -20,7 +20,7 @@
 		},
 		"check": {
 			"speaker": "Adam",
-			"text": "Hmm... Mam nadzieję, że wszystko zabrałem. Pakuję plecak na ewakuację.",
+			"text": "Mam dokumenty, apteczkę i wodę. Wszystko gotowe. Czas iść — reszta czeka.",
 			"next": "timer_note"
 		},
 		"timer_note": {
@@ -45,7 +45,7 @@
 		},
 		"after": {
 			"speaker": "Adam",
-			"text": "Spakowane. Teraz czekam na wiadomość od Mateusza.",
+			"text": "Plecak spakowany. Reszta czeka na dole. Idę na dach.",
 			"end": true
 		}
 	}

@@ -27,6 +27,19 @@ const START_HOURS := 72.0
 const HOURS_PER_DAY := 24.0
 const PHASES := ["morning", "reception", "expedition", "evening", "night"]
 
+## Dzień 3: mieszkańcy, których trzeba powiadomić o ewakuacji, zanim
+## plecak w mieszkaniu stanie się dostępny. 118 to Karolina + Marek.
+## 116 (Kasjusz) jest opcjonalny — obsługuje go jego własny dialog.
+const DAY3_NOTIFY_TASK := "d3_powiadom"
+const DAY3_NOTIFIED_FLAG := "d3_residents_notified"
+const DAY3_PACKING_FLAG := "d3_packing_ready"
+const DAY3_NOTIFY_HOUSEHOLDS := {
+	"113": {"objective": "r113", "residents": ["mateusz"]},
+	"114": {"objective": "r114", "residents": ["antonina"]},
+	"115": {"objective": "r115", "residents": ["julia"]},
+	"118": {"objective": "r118", "residents": ["karolina", "marek"]},
+}
+
 var day: int = 1
 var phase: String = "morning"
 var hours_left: float = START_HOURS
@@ -160,6 +173,9 @@ func register_expedition_milestone() -> void:
 	flags[key] = true
 	# Stały koszt ekspedycji (taki sam dla wszystkich sklepów).
 	advance_hours(4.0)
+	# Dzień 3: powrót z ekspedycji odblokowuje pakowanie plecaka
+	# (o ile wszyscy mieszkańcy są już powiadomieni).
+	_refresh_day3_packing_ready()
 
 
 func _apply_flag_milestone(flag_name: String, value: Variant) -> void:
@@ -271,10 +287,92 @@ func _apply_day3_story_hooks() -> void:
 	if tm != null and tm.has_method("grant_task") and tm.has_method("is_granted"):
 		if not bool(tm.call("is_granted", "d3_rano")):
 			tm.call("grant_task", "d3_rano")
+		if not bool(tm.call("is_granted", DAY3_NOTIFY_TASK)):
+			tm.call("grant_task", DAY3_NOTIFY_TASK)
 		if not bool(tm.call("is_granted", "d3_plecak")):
 			tm.call("grant_task", "d3_plecak")
 		if not bool(tm.call("is_granted", "d3_kasjusz")):
 			tm.call("grant_task", "d3_kasjusz")
+	# Uzupełnij stan powiadomień (np. mieszkańcy, którzy zginęli wcześniej)
+	# i sprawdź, czy można już odblokować pakowanie plecaka.
+	_refresh_day3_notifications()
+
+
+## Dzień 3: sprawdza, kto został powiadomiony o ewakuacji. Zadanie
+## `d3_powiadom` dostaje cele za każdy żywy lokal; mieszkańcy, którzy zginęli,
+## są pomijani (nie da się do nich zapukać), żeby nie zablokować finału.
+func _refresh_day3_notifications() -> void:
+	if not is_inside_tree() or day != 3:
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	var tm := get_node_or_null("/root/TaskManager")
+	# Dla zapisów zrobionych przed wprowadzeniem kroku powiadomień: dociągnij
+	# brakujące zadanie, żeby gracz widział postęp w dzienniku.
+	if tm != null and tm.has_method("grant_task") and tm.has_method("is_granted"):
+		if not bool(tm.call("is_granted", DAY3_NOTIFY_TASK)):
+			tm.call("grant_task", DAY3_NOTIFY_TASK)
+	var all_done := true
+	for apt in DAY3_NOTIFY_HOUSEHOLDS.keys():
+		var info: Dictionary = DAY3_NOTIFY_HOUSEHOLDS[apt]
+		var notified := bool(flags.get("notified_" + str(apt), false))
+		var dead := _is_household_dead(info.get("residents", []))
+		if notified or dead:
+			# Raport celu także wtedy, gdy flaga przyszła przed TaskObjective.
+			if tm != null and tm.has_method("report_objective"):
+				tm.call("report_objective", DAY3_NOTIFY_TASK, str(info.get("objective", "")), 1)
+		else:
+			all_done = false
+
+	# Kasjusz (116) jest opcjonalny: powiadomienie daje trzecią gwiazdkę,
+	# ale nie blokuje plecaka.
+	if bool(flags.get("notified_116", false)) and tm != null and tm.has_method("report_objective"):
+		tm.call("report_objective", DAY3_NOTIFY_TASK, "r116", 1)
+
+	flags[DAY3_NOTIFIED_FLAG] = all_done
+	if all_done and tm != null:
+		if tm.has_method("is_granted") and bool(tm.call("is_granted", DAY3_NOTIFY_TASK)):
+			if tm.has_method("is_task_ready_to_complete") and bool(tm.call("is_task_ready_to_complete", DAY3_NOTIFY_TASK)):
+				tm.call("complete_task", DAY3_NOTIFY_TASK)
+		if not bool(flags.get("d3_notified_notice", false)):
+			flags["d3_notified_notice"] = true
+			var tn := get_node_or_null("/root/TaskNotification")
+			if tn != null and tn.has_method("show_notice"):
+				tn.call("show_notice", "EWAKUACJA", "Wszyscy powiadomieni", "Wróć do mieszkania i spakuj plecak.")
+	_refresh_day3_packing_ready()
+
+
+## Czy w danym mieszkaniu ktoś zginął? Drzwi są wtedy martwe (DialogTrigger
+## z dead_npc_id), więc nie da się powiadomić domowników.
+func _is_household_dead(residents: Array) -> bool:
+	for npc in residents:
+		if is_resident_dead(str(npc)):
+			return true
+	return false
+
+
+## Plecak + rzeczy do spakowania pojawiają się dopiero po powiadomieniu
+## wszystkich mieszkańców i powrocie z ekspedycji Dnia 3.
+func _refresh_day3_packing_ready() -> void:
+	if not is_inside_tree() or day != 3:
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	var ready: bool = bool(flags.get(DAY3_NOTIFIED_FLAG, false)) \
+		and bool(flags.get("expedition_time_day_3", false)) \
+		and not bool(flags.get("backpack_packed", false))
+	if bool(flags.get(DAY3_PACKING_FLAG, false)) == ready:
+		return
+	flags[DAY3_PACKING_FLAG] = ready
+	if ready and not bool(flags.get("d3_packing_ready_notice", false)):
+		flags["d3_packing_ready_notice"] = true
+		var tn := get_node_or_null("/root/TaskNotification")
+		if tn != null and tn.has_method("show_notice"):
+			tn.call("show_notice", "EWAKUACJA", "Plecak dostępny", "Wróć do mieszkania i spakuj rzeczy w 30 sekund.")
 
 
 func _notify_evacuation_ready() -> void:
@@ -455,6 +553,9 @@ func kill_resident(npc_id: String) -> void:
 	change_infection_risk(40.0)
 	_sync_flags()
 	resident_died.emit(id)
+	# Dzień 3: śmierć domownika nie może zablokować powiadomień/plecaka.
+	if day == 3:
+		_refresh_day3_notifications()
 
 
 func is_resident_dead(npc_id: String) -> bool:
@@ -507,6 +608,8 @@ func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String
 		var parsed_value: Variant = _parse_value(parts[2].strip_edges())
 		_set_flag(flag_name, parsed_value)
 		_apply_flag_milestone(flag_name, parsed_value)
+		if flag_name.begins_with("notified_"):
+			_refresh_day3_notifications()
 	elif base == "AddHours" and parts.size() >= 2:
 		var value_text := parts[1].strip_edges()
 		if value_text.is_valid_float():
@@ -591,6 +694,8 @@ func _apply_task_milestone_hours(task_id: String) -> void:
 		# Dzień 3
 		"d3_rano":
 			hours = 0.5
+		"d3_powiadom":
+			hours = 1.0
 		"d3_zapas":
 			hours = 1.0
 		"d3_plecak":

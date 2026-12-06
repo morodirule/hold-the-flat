@@ -37,6 +37,14 @@ const STAGE_SUFFIXES := ["_before", "_active", "_completed"]
 @export var dead_npc_id: String = ""
 @export var dead_prompt: String = "Nikt nie odpowiada..."
 
+@export_group("Dzień 3 — powiadomienie o ewakuacji")
+## Alternatywny dialog używany w Dniu 3, dopóki flaga `day3_flag` nie jest
+## ustawiona. Pozwala powiadomić mieszkańca o ewakuacji niezależnie od tego,
+## na jakim etapie (_before/_active/_completed) są jego zwykłe dialogi.
+@export_file("*.json") var day3_dialog_path: String = ""
+## Flaga, po której wracamy do zwykłych dialogów (np. "notified_115").
+@export var day3_flag: String = ""
+
 var _player_in_range: bool = false
 var _used: bool = false
 var _manager: Node = null
@@ -237,6 +245,8 @@ func _active_dialog_path() -> String:
 
 ## Wybiera plik etapu na podstawie stanu zadania; fallback to dialog_json_path.
 func _resolve_dialog_path() -> String:
+	if _should_use_day3_dialog():
+		return day3_dialog_path.strip_edges()
 	var active_path := _active_dialog_path()
 	var stage := "before"
 	if is_inside_tree():
@@ -249,6 +259,25 @@ func _resolve_dialog_path() -> String:
 	if FileAccess.file_exists(candidate):
 		return candidate
 	return active_path
+
+
+## Dzień 3: dopóki flaga powiadomienia nie jest ustawiona, drzwi używają
+## dedykowanego dialogu o ewakuacji (niezależnie od etapu zadania).
+func _should_use_day3_dialog() -> bool:
+	var path := day3_dialog_path.strip_edges()
+	if path == "":
+		return false
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null or int(cm.get("day")) < 3:
+		return false
+	var flag := day3_flag.strip_edges()
+	if flag != "":
+		var dm := get_node_or_null("/root/DialogManager")
+		if dm != null:
+			var flags: Dictionary = dm.get("flags")
+			if bool(flags.get(flag, false)):
+				return false
+	return true
 
 
 func _is_player(body: Node) -> bool:

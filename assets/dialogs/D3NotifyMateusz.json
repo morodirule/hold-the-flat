@@ -1,0 +1,51 @@
+{
+	"id": "D3NotifyMateusz",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "notified_113",
+			"next_true": "repeat",
+			"next_false": "knock"
+		},
+		"knock": {
+			"text": "Czy chcesz zapukać do mieszkania 113?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "open",
+					"emit": "Knock"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"open": {
+			"speaker": "Mateusz",
+			"text": "Adam? Właśnie zbieram ludzi. Dziś ewakuacja — pamiętam.",
+			"emit": "DoorOpen",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Dobrze. Powiadomię pozostałych i wrócę po plecak. Widzimy się na dachu.",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:notified_113:true",
+			"next": "close"
+		},
+		"close": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		},
+		"repeat": {
+			"speaker": "Mateusz",
+			"text": "Widzimy się na dachu. Ja już zbieram ludzi.",
+			"end": true
+		}
+	}
+}

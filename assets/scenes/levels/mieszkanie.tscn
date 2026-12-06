@@ -115,36 +115,36 @@ requires_flag = "day_is_late"
 tired_prompt = "Jesteś zmęczony. Połóż się spać."
 
 [node name="Backpack" parent="Interactables" unique_id=900200105 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 1, -1.9)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 1.5536222, 0.3270595, -0.5403851)
 dialog_json_path = "res://assets/dialogs/D3Backpack.json"
 prompt_text = "[E] Spakuj plecak"
 locked_prompt = "Najpierw zbierz rzeczy: dokumenty, apteczkę i wodę."
 requires_flag = "packed_docs,packed_medkit,packed_water"
-appear_when_flag = "day3_started"
+appear_when_flag = "d3_packing_ready"
 
 [node name="PackDocs" parent="Interactables" unique_id=900200106 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1, 1.8)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -4.519026, 0.8116976, 2.1209347)
 dialog_json_path = "res://assets/dialogs/D3PackDocs.json"
 prompt_text = "[E] Weź dokumenty"
 one_shot = true
-appear_when_flag = "day3_started"
 disappear_when_flag = "packed_docs"
+appear_when_flag = "d3_packing_ready"
 
 [node name="PackMedkit" parent="Interactables" unique_id=900200107 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1, 4.2)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.592521, 0.48654234, 3.4223413)
 dialog_json_path = "res://assets/dialogs/D3PackMedkit.json"
 prompt_text = "[E] Weź apteczkę"
 one_shot = true
-appear_when_flag = "day3_started"
 disappear_when_flag = "packed_medkit"
+appear_when_flag = "d3_packing_ready"
 
 [node name="PackWater" parent="Interactables" unique_id=900200108 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1, 5.2)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.60518587, 0.7190194, -1.8545246)
 dialog_json_path = "res://assets/dialogs/D3PackWater.json"
 prompt_text = "[E] Weź wodę"
 one_shot = true
-appear_when_flag = "day3_started"
 disappear_when_flag = "packed_water"
+appear_when_flag = "d3_packing_ready"
 
 [node name="InteriorDoor1" parent="Interactables" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -1.4680536, 0.031499922, -1.4437014)

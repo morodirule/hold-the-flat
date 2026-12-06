@@ -1,0 +1,45 @@
+{
+	"id": "D3NotifyKarolina",
+	"start": "start",
+	"lines": {
+		"start": {
+			"text": "Czy chcesz zapukać do mieszkania 118?",
+			"choices": [
+				{
+					"text": "Tak",
+					"next": "open",
+					"emit": "Knock"
+				},
+				{
+					"text": "Nie"
+				}
+			]
+		},
+		"open": {
+			"speaker": "Karolina",
+			"text": "Dzień dobry, Adam.",
+			"emit": "DoorOpen",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Dziś ewakuacja. Proszę zabrać insulinę i ciepłe rzeczy dla Marka. Mateusz zaprowadzi państwa na dach.",
+			"next": "karolina"
+		},
+		"karolina": {
+			"speaker": "Karolina",
+			"text": "Dziękuję, Adam. Jesteśmy gotowi.",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:notified_118:true",
+			"next": "close"
+		},
+		"close": {
+			"text": "",
+			"emit": "DoorClose",
+			"end": true
+		}
+	}
+}

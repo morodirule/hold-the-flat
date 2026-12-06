@@ -750,6 +750,53 @@
 			]
 		},
 		{
+			"id": "d3_powiadom",
+			"dialog_id": "Day3Notify",
+			"title": "Powiadom mieszkańców o ewakuacji",
+			"description": "Powiedz o ewakuacji mieszkańcom 113, 114, 115 i 118. Potem wróć z ekspedycji i spakuj plecak.",
+			"priority": 1,
+			"day": 3,
+			"stars_max": 3,
+			"objectives": [
+				{
+					"id": "r113",
+					"text": "Powiadom Mateusza (113)",
+					"type": "talk",
+					"target": "mateusz",
+					"amount": 1
+				},
+				{
+					"id": "r114",
+					"text": "Powiadom Antoninę (114)",
+					"type": "talk",
+					"target": "antonina",
+					"amount": 1
+				},
+				{
+					"id": "r115",
+					"text": "Powiadom Julię (115)",
+					"type": "talk",
+					"target": "julia",
+					"amount": 1
+				},
+				{
+					"id": "r118",
+					"text": "Powiadom Karolinę i Marka (118)",
+					"type": "talk",
+					"target": "karolina",
+					"amount": 1
+				},
+				{
+					"id": "r116",
+					"text": "Powiadom Kasjusza (116, opcjonalnie)",
+					"type": "talk",
+					"target": "kasjusz",
+					"amount": 1,
+					"optional": true
+				}
+			]
+		},
+		{
 			"id": "d3_zapas",
 			"dialog_id": "JuliaDay3Call",
 			"title": "Ostatnie zapasy",
