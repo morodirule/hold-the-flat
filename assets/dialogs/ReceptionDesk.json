@@ -87,8 +87,7 @@
 			"next_false": "d2_wake"
 		},
 		"d2_wake": {
-			"speaker": "",
-			"text": "Dzień 2, 7:30. Alert RCB: ewakuacja jutro pod koniec dnia. Schodzę na recepcję.",
+			"text": "",
 			"emit": "TaskObjective:d2_pobudka:wstan:1",
 			"next": "d2_wake_done"
 		},
