@@ -46,6 +46,14 @@ size = Vector3(0.06, 3.4, 0.06)
 material = SubResource("StandardMaterial3D_ladder")
 size = Vector3(0.05, 0.06, 0.72)
 
+[sub_resource type="Curve3D" id="Curve3D_kasjusz_walk"]
+bake_interval = 10.98
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -17.1888, -0.123, -31.115, 0, 0, 0, 0, 0, 0, -15.771765, -0.1, -29.8, 0, 0, 0, 0, 0, 0, -15.663427, 0.5757878, -28.271742, 0, 0, 0, 0, 0, 0, -15.821616, 1.541402, -26.210505, 0, 0, 0, 0, 0, 0, -18.044949, 1.35, -26.194622, 0, 0, 0, 0, 0, 0, -18.095465, 2.767104, -29.204985, 0, 0, 0, 0, 0, 0, -15.3, 2.7, -29.6, 0, 0, 0, 0, 0, 0, -15.364, 2.792, -29.623),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
 [sub_resource type="PrismMesh" id="PrismMesh_mohgs"]
 flip_faces = true
 
@@ -171,27 +179,6 @@ appear_when_task_completed = "d1_regulamin"
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
 transform = Transform3D(-0.86161995, 0, -0.0067833313, 0, 0.86164653, 0, 0.0067833313, 0, -0.86161995, -17.188807, -0.12299484, -31.115355)
 
-[node name="WalkPath_Kasjusz" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="Step01_Corridor" type="Marker3D" parent="WalkPath_Kasjusz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, -0.1, -29.8)
-
-[node name="Step02_StairFoot" type="Marker3D" parent="WalkPath_Kasjusz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9, 0.0, -28.3)
-
-[node name="Step03_HalfLanding" type="Marker3D" parent="WalkPath_Kasjusz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 1.3, -28.3)
-
-[node name="Step04_HalfCross" type="Marker3D" parent="WalkPath_Kasjusz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 1.35, -28.0)
-
-[node name="Step05_StairTop" type="Marker3D" parent="WalkPath_Kasjusz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 2.7, -28.6)
-
-[node name="Step06_Floor1" type="Marker3D" parent="WalkPath_Kasjusz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 2.7, -29.6)
-
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
 dialog_json_path = "res://assets/dialogs/DoorToHome.json"
@@ -276,6 +263,9 @@ text = "116"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38783073, -4.045777, 0.33434868)
 modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
 text = "114"
+
+[node name="WalkPath_Kasjusz" type="Path3D" parent="." unique_id=1687854463]
+curve = SubResource("Curve3D_kasjusz_walk")
 
 [node name="ExitDworDoor" parent="." unique_id=900400119 instance=ExtResource("4_mohgs")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -17.475271, -0.49116245, -33.49539)
