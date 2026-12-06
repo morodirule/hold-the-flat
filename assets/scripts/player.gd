@@ -26,6 +26,9 @@ var invert_y: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	# Marker dla systemów atmosfery: nie traktuj latarki jako lampy sceny.
+	if flashlight != null:
+		flashlight.add_to_group("player_flashlight")
 	_apply_spawn_point()
 	_apply_settings()
 	_capture_mouse()

@@ -68,6 +68,8 @@ func _ready() -> void:
 ## `Player` dodaje się do grupy „player” dopiero w swoim `_ready()`, a kolejność
 ## `_ready` rodzeństwa nie jest gwarantowana.
 func _is_player_light(light: Light3D) -> bool:
+	if light.is_in_group("player_flashlight"):
+		return true
 	var node := light.get_parent()
 	while node != null:
 		if node.is_in_group("player") or node.name == "Player":
