@@ -7,7 +7,7 @@ extends Node
 ## Timer nie tyka Dnia 1–2 ani po spakowaniu / zakończeniu kampanii.
 
 ## Limit w sekundach czasu rzeczywistego (nie czasu gry).
-@export var limit_seconds: float = 30.0
+@export var limit_seconds: float = 300.0
 
 var _elapsed: float = 0.0
 var _armed: bool = false
@@ -79,6 +79,15 @@ func _trigger_late_ending() -> void:
 		var flags: Dictionary = dm.get("flags")
 		flags["ending_2_late"] = true
 		flags["chopper_left"] = true
-	var tn := get_node_or_null("/root/TaskNotification")
-	if tn != null and tn.has_method("show_notice"):
-		tn.call("show_notice", "PILNE", "Śmigłowiec odleciał", "Nie zdążyłeś spakować się na czas. Śmigłowiec odleciał bez ciebie.")
+	# Rozegraj zakończenie od razu: dach uruchomi automatyczną cutscenkę
+	# odlotu (bez możliwości wejścia do helikoptera).
+	call_deferred("_open_late_ending")
+
+
+func _open_late_ending() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	var err := tree.change_scene_to_file("res://assets/scenes/levels/dach.tscn")
+	if err != OK:
+		push_error("D3BackpackTimer: nie udało się uruchomić ENDING 2 (błąd %d)." % err)

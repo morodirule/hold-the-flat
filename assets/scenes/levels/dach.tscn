@@ -537,33 +537,8 @@ spot_angle_attenuation = 0.75
 
 [node name="PadEdgeLights" type="Node3D" parent="RoofLighting" unique_id=735018750]
 
-[node name="PadLamp00" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018751]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 0)
-material_override = SubResource("StandardMaterial3D_pad_lamp")
-mesh = SubResource("CylinderMesh_pad_lamp")
-
-[node name="PadLamp01" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018752]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.828427, 0.1, 2.828427)
-material_override = SubResource("StandardMaterial3D_pad_lamp")
-mesh = SubResource("CylinderMesh_pad_lamp")
-
 [node name="PadLamp02" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)
-material_override = SubResource("StandardMaterial3D_pad_lamp")
-mesh = SubResource("CylinderMesh_pad_lamp")
-
-[node name="PadLamp03" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018754]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 0.1, 2.828427)
-material_override = SubResource("StandardMaterial3D_pad_lamp")
-mesh = SubResource("CylinderMesh_pad_lamp")
-
-[node name="PadLamp04" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018755]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.1, 0)
-material_override = SubResource("StandardMaterial3D_pad_lamp")
-mesh = SubResource("CylinderMesh_pad_lamp")
-
-[node name="PadLamp05" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018756]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 0.1, -2.828427)
 material_override = SubResource("StandardMaterial3D_pad_lamp")
 mesh = SubResource("CylinderMesh_pad_lamp")
 
@@ -572,25 +547,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -4)
 material_override = SubResource("StandardMaterial3D_pad_lamp")
 mesh = SubResource("CylinderMesh_pad_lamp")
 
-[node name="PadLamp07" type="MeshInstance3D" parent="RoofLighting/PadEdgeLights" unique_id=735018758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.828427, 0.1, -2.828427)
-material_override = SubResource("StandardMaterial3D_pad_lamp")
-mesh = SubResource("CylinderMesh_pad_lamp")
-
-[node name="PadGlow00" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.25, 0)
-light_color = Color(1, 0.68, 0.42, 1)
-light_energy = 0.45
-omni_range = 3.5
-
 [node name="PadGlow01" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 4)
-light_color = Color(1, 0.68, 0.42, 1)
-light_energy = 0.45
-omni_range = 3.5
-
-[node name="PadGlow02" type="OmniLight3D" parent="RoofLighting/PadEdgeLights" unique_id=735018761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.25, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.45
 omni_range = 3.5

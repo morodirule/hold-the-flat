@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_accessibility_rows()
 	_add_continue_button()
 	_ensure_credits()
+	_sync_credits_visibility()
 
 	_settings_overlay.visible = false
 	_graj_button.grab_focus()
@@ -124,6 +125,17 @@ func _add_credits_button() -> void:
 	if bg != null:
 		bg.add_child(btn)
 	_credits_button = btn
+	_sync_credits_visibility()
+
+
+## Włącznik z CreditsData.ENABLED — false chowa przycisk NAPISY.
+func _credits_enabled() -> bool:
+	return CreditsData.ENABLED
+
+
+func _sync_credits_visibility() -> void:
+	if _credits_button != null and is_instance_valid(_credits_button):
+		_credits_button.visible = _credits_enabled()
 
 
 func _apply_credits_button_style(btn: Button) -> void:
@@ -146,6 +158,8 @@ func _apply_credits_button_style(btn: Button) -> void:
 
 
 func _on_credits_pressed() -> void:
+	if not _credits_enabled():
+		return
 	_settings_overlay.visible = false
 	if _credits_overlay != null:
 		_credits_overlay.visible = true
@@ -156,8 +170,10 @@ func _on_credits_pressed() -> void:
 func _close_credits() -> void:
 	if _credits_overlay != null:
 		_credits_overlay.visible = false
-	if _credits_button != null and is_instance_valid(_credits_button):
+	if _credits_button != null and is_instance_valid(_credits_button) and _credits_button.visible:
 		_credits_button.grab_focus()
+		return
+	_graj_button.grab_focus()
 
 
 func _on_wyjscie_pressed() -> void:

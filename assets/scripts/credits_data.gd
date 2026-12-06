@@ -6,6 +6,10 @@ extends RefCounted
 
 const TITLE := "AUTORZY"
 
+## Główny włącznik napisów: false chowa przycisk NAPISY w menu
+## i na ekranie końca (bez grzebania w ustawieniach).
+const ENABLED := false
+
 const SECTIONS: Array = [
 	{
 		"title": "ZESPÓŁ",

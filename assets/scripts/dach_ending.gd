@@ -29,6 +29,7 @@ const RESIDENT_NAMES := {
 
 const HELI_LIFT := 12.0
 var _heli_home := Vector3.ZERO
+var _late_ending := false
 var _running := false
 var _finished := false
 var _elapsed := 0.0
@@ -40,10 +41,17 @@ var _subtitles: Array[Dictionary] = []
 func _ready() -> void:
 	if _heli != null:
 		_heli_home = _heli.position
+	_late_ending = _is_late()
 	_set_flag("dach_reached", true)
-	_subtitles = _build_subtitles(_is_late())
+	_subtitles = _build_subtitles(_late_ending)
 	if _board != null and _board.has_signal("activated"):
 		_board.activated.connect(_on_board_activated)
+	if _late_ending:
+		# Timeout drives the story straight into the departure cutscene;
+		# the player must not be able to board the already-departing aircraft.
+		if _board != null:
+			_board.set_deferred("monitoring", false)
+		call_deferred("_start_cutscene")
 
 
 func _is_late() -> bool:
@@ -57,10 +65,10 @@ func _is_late() -> bool:
 func _build_subtitles(late: bool) -> Array[Dictionary]:
 	if late:
 		return [
-			{"t": 0.7, "text": "Dach. Lądowisko jest puste."},
-			{"t": 3.5, "text": "Śmigłowiec ewakuacyjny odleciał chwilę temu."},
-			{"t": 6.6, "text": "Nie zdążyłeś spakować się na czas."},
-			{"t": 9.6, "text": "Zostałeś sam. Ewakuacja odbyła się bez ciebie."},
+			{"t": 0.7, "text": "Za późno. Śmigłowiec już odlatuje."},
+			{"t": 3.5, "text": "Nie zdążyłeś spakować plecaka."},
+			{"t": 6.6, "text": "Załoga nie może dłużej czekać."},
+			{"t": 9.6, "text": "Zostałeś na miejscu. Ewakuacja odbyła się bez ciebie."},
 		]
 	return [
 		{"t": 0.7, "text": "Dach. Śmigłowiec ewakuacyjny już czeka."},
@@ -92,6 +100,10 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ start
 
 func _on_board_activated() -> void:
+	_start_cutscene()
+
+
+func _start_cutscene() -> void:
 	if _running:
 		return
 	_running = true
@@ -133,6 +145,15 @@ func _on_board_activated() -> void:
 func _build_camera_keys() -> void:
 	var head := _player.global_position + Vector3(0.0, 1.55, 0.0)
 	var heli_center := _heli.global_position + Vector3(0.0, 1.4, 0.0)
+	if _late_ending:
+		_camera_keys = [
+			{"t": 0.0, "pos": head, "look": heli_center},
+			{"t": 3.2, "pos": heli_center + Vector3(-8.0, 3.5, 11.0), "look": heli_center + Vector3(0.0, 2.0, -2.0)},
+			{"t": 6.4, "pos": heli_center + Vector3(9.0, 6.0, 9.0), "look": heli_center + Vector3(0.0, 7.0, -8.0)},
+			{"t": 9.4, "pos": heli_center + Vector3(0.0, 12.0, -7.0), "look": heli_center + Vector3(0.0, 12.0, -14.0)},
+			{"t": 12.4, "pos": heli_center + Vector3(-7.0, 13.0, -20.0), "look": heli_center + Vector3(0.0, 12.0, -18.0)},
+		]
+		return
 	_camera_keys = [
 		{"t": 0.0, "pos": head, "look": heli_center},
 		{"t": 3.2, "pos": heli_center + Vector3(-8.0, 3.5, 11.0), "look": heli_center},
@@ -173,12 +194,17 @@ func _update_camera() -> void:
 
 
 func _update_helicopter() -> void:
-	# Śmigłowiec czeka, a po chwili unosi się i odlatuje z graczem.
-	var ascend := clampf((_elapsed - 8.0) / 4.5, 0.0, 1.0)
+	# W ENDING 1 śmigłowiec zabiera gracza. W ENDING 2 od razu
+	# nabiera wysokości, odlatując bez niego.
+	var takeoff_time := _elapsed if _late_ending else _elapsed - 8.0
+	var ascend := clampf(takeoff_time / (CUTSCENE_SECONDS - 1.0), 0.0, 1.0)
 	var eased := ascend * ascend * (3.0 - 2.0 * ascend)
 	if _heli != null:
-		_heli.position = _heli_home + Vector3(0.0, eased * HELI_LIFT, 0.0)
-		_heli.rotation.x = -0.16 * eased
+		var departure := Vector3(0.0, eased * HELI_LIFT, -18.0 * eased if _late_ending else 0.0)
+		_heli.position = _heli_home + departure
+		_heli.rotation.x = (-0.2 if _late_ending else -0.16) * eased
+		if _late_ending:
+			_heli.rotation.y = -0.12 * eased
 
 
 func _update_subtitles() -> void:

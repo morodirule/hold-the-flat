@@ -8,7 +8,6 @@ extends RefCounted
 
 const DARK := Color(0.13, 0.1, 0.06)
 
-
 static func make_overlay() -> Control:
 	const Data := preload("res://assets/scripts/credits_data.gd")
 	var overlay := Control.new()

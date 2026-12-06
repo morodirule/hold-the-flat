@@ -63,11 +63,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="MenuLayer" type="CanvasLayer" parent="." unique_id=3140500050]
+[node name="MenuLayer" type="CanvasLayer" parent="." unique_id=-1154467246]
 layer = 50
 
 [node name="Background" type="TextureRect" parent="MenuLayer" unique_id=266549979]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -76,62 +75,58 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
-stretch_mode = 0
 
 [node name="GrajButton" type="TextureButton" parent="MenuLayer/Background" unique_id=2136273305]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.05416667
-anchor_top = 0.40555556
+anchor_top = 0.40555555
 anchor_right = 0.3
-anchor_bottom = 0.54722222
-offset_right = 0.0
-offset_bottom = 0.0
+anchor_bottom = 0.5472222
 grow_horizontal = 2
 grow_vertical = 2
-ignore_texture_size = true
-stretch_mode = 0
 texture_normal = ExtResource("3_graj")
 texture_pressed = ExtResource("3_graj")
 texture_hover = ExtResource("3_graj")
 texture_focused = ExtResource("3_graj")
+ignore_texture_size = true
+stretch_mode = 0
 
 [node name="UstawieniaButton" type="TextureButton" parent="MenuLayer/Background" unique_id=2060810605]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.0546875
-anchor_top = 0.56388889
-anchor_right = 0.45677083
+anchor_top = 0.5638889
+anchor_right = 0.45677084
 anchor_bottom = 0.70555556
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-ignore_texture_size = true
-stretch_mode = 0
 texture_normal = ExtResource("4_ust")
 texture_pressed = ExtResource("4_ust")
 texture_hover = ExtResource("4_ust")
 texture_focused = ExtResource("4_ust")
+ignore_texture_size = true
+stretch_mode = 0
 
 [node name="WyjscieButton" type="TextureButton" parent="MenuLayer/Background" unique_id=433950262]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.05416667
-anchor_top = 0.72222222
+anchor_top = 0.7222222
 anchor_right = 0.3484375
-anchor_bottom = 0.86388889
-offset_right = 0.0
-offset_bottom = 0.0
+anchor_bottom = 0.8638889
 grow_horizontal = 2
 grow_vertical = 2
-ignore_texture_size = true
-stretch_mode = 0
 texture_normal = ExtResource("5_wyj")
 texture_pressed = ExtResource("5_wyj")
 texture_hover = ExtResource("5_wyj")
 texture_focused = ExtResource("5_wyj")
+ignore_texture_size = true
+stretch_mode = 0
 
 [node name="SettingsOverlay" type="Control" parent="MenuLayer" unique_id=1462568668]
 visible = false
-layout_mode = 1
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

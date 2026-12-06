@@ -94,7 +94,11 @@ func show_result(stats: Dictionary) -> void:
 	if not dead_names.is_empty():
 		_dead_label.text = "Nie przeżyli: %s" % ", ".join(PackedStringArray(dead_names))
 
-	_credits_button.grab_focus.call_deferred()
+	_credits_button.visible = _credits_enabled()
+	if _credits_enabled():
+		_credits_button.grab_focus.call_deferred()
+	else:
+		_menu_button.grab_focus.call_deferred()
 
 
 # ------------------------------------------------------------------ budowa UI
@@ -366,6 +370,8 @@ func _scale() -> float:
 # ------------------------------------------------------------------ przyciski
 
 func _on_credits_pressed() -> void:
+	if not _credits_enabled() or _credits == null:
+		return
 	_result.visible = false
 	_credits.visible = true
 	if _credits_back != null:
@@ -375,7 +381,15 @@ func _on_credits_pressed() -> void:
 func _on_credits_back() -> void:
 	_credits.visible = false
 	_result.visible = true
-	_credits_button.grab_focus()
+	if _credits_button.visible:
+		_credits_button.grab_focus()
+	else:
+		_menu_button.grab_focus()
+
+
+## Włącznik z CreditsData.ENABLED — false chowa przycisk NAPISY.
+func _credits_enabled() -> bool:
+	return CreditsData.ENABLED
 
 
 func _on_menu_pressed() -> void:
