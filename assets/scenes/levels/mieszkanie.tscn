@@ -17,6 +17,9 @@
 [ext_resource type="Script" uid="uid://byyxpcijs8r2n" path="res://assets/modules/drzwi_kol.gd" id="15_wn8w3"]
 [ext_resource type="Script" uid="uid://dddei6b5ug3ie" path="res://assets/scripts/evening_sleep_sequence.gd" id="16_evening"]
 [ext_resource type="PackedScene" uid="uid://dhire35pd0cjs" path="res://assets/models/mieszkanie_collider.glb" id="17_collider"]
+[ext_resource type="PackedScene" uid="uid://bblmo14wafkta" path="res://assets/models/dowod.glb" id="18_fok3s"]
+[ext_resource type="PackedScene" uid="uid://bf5akfeajijvf" path="res://assets/models/apteczka.glb" id="19_hvfru"]
+[ext_resource type="PackedScene" uid="uid://blarwfxws1m57" path="res://assets/models/butelka.glb" id="20_eu86y"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_yqdgo"]
 sky_top_color = Color(0.35, 0.55, 0.95, 1)
@@ -166,7 +169,6 @@ script = ExtResource("9_intro")
 [node name="EveningSleepSequence" type="Node" parent="UI" unique_id=1234567892]
 script = ExtResource("16_evening")
 
-
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3175001, 0.63263416, -2.3054304)
 
@@ -218,3 +220,12 @@ open_angle = 80.0
 max_interaction_distance = 0.0
 prompt_text = ""
 open_on_signal = "OpenFridge"
+
+[node name="dowod" parent="." unique_id=1071902192 instance=ExtResource("18_fok3s")]
+transform = Transform3D(0.040215, -0.9506477, 0.30765525, 0.99910647, 0.04226494, 0, -0.01300303, 0.30738035, 0.9514979, -4.6029434, 0.789611, 2.3189929)
+
+[node name="apteczka" parent="." unique_id=1557184428 instance=ExtResource("19_hvfru")]
+transform = Transform3D(0.2794851, -0.08742773, -0.24558036, 0.011652394, 0.3226914, -0.16424753, 0.21507993, 0.09612523, 0.32801706, -0.23999843, 0.6060175, 4.0053396)
+
+[node name="butelka" parent="." unique_id=1104703316 instance=ExtResource("20_eu86y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.053670287, 0.0074900985, -0.20462036)
