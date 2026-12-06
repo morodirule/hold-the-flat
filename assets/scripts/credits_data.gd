@@ -8,7 +8,7 @@ const TITLE := "AUTORZY"
 
 ## Główny włącznik napisów: false chowa przycisk NAPISY w menu
 ## i na ekranie końca (bez grzebania w ustawieniach).
-const ENABLED := false
+const ENABLED := true
 
 const SECTIONS: Array = [
 	{
@@ -24,9 +24,8 @@ const SECTIONS: Array = [
 	{
 		"title": "ASSETY",
 		"lines": [
-			"",
-			"",
-			"",
+			"muzyka końcowa - pixabay.com/music/pulses-final-life-sad-ambient-guitar-background-track-174434/",
+			"dzwięk helikoptera - pixabay.com/sound-effects/film-special-effects-helicopter-ambience-353004/"
 		],
 	}
 ]
