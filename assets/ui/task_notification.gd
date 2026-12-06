@@ -149,6 +149,9 @@ func _show_next() -> void:
 		_busy = false
 		_current_id = ""
 		return
+	# Nie przykrywaj karty dnia / pełnoekranowych overlayów.
+	while is_inside_tree() and not get_tree().get_nodes_in_group("day_card_overlay").is_empty():
+		await get_tree().create_timer(0.25).timeout
 	_busy = true
 	var task: Dictionary = _queue.pop_front()
 	_current_id = str(task.get("id", ""))
@@ -190,9 +193,23 @@ func _show_next() -> void:
 	_show_next()
 
 
+func show_notice(header: String, title: String, description: String = "") -> void:
+	var payload := {
+		"id": "__notice__" + str(Time.get_ticks_msec()),
+		"header": header,
+		"title": title,
+		"description": description,
+	}
+	_queue.append(payload)
+	if not _busy:
+		_show_next()
+
+
 func _fill_card(task: Dictionary) -> void:
+	var header := str(task.get("header", "")).strip_edges()
 	var title := str(task.get("title", "")).strip_edges()
 	var description := str(task.get("description", "")).strip_edges()
+	_header.text = header if header != "" else "NOWE ZADANIE"
 	_title.text = title if title != "" else "Nowe zadanie"
 	_desc.text = description
 	_desc.visible = description != ""

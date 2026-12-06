@@ -40,6 +40,7 @@ func setup(day_number: int) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("day_card_overlay")
 	_label.text = "DZIEŃ %d" % _day
 	_root.modulate.a = 0.0
 	_apply_crt_max()

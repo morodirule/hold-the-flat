@@ -4,7 +4,7 @@
 	"lines": {
 		"start": {
 			"type": "if",
-			"condition": "task_granted_d2_lodowka",
+			"condition": "campaign_day >= 2",
 			"next_true": "d2_check",
 			"next_false": "d1_check"
 		},
@@ -30,7 +30,18 @@
 			"type": "if",
 			"condition": "task_completed_d2_lodowka",
 			"next_true": "d2_already",
-			"next_false": "d2_empty"
+			"next_false": "d2_grant"
+		},
+		"d2_grant": {
+			"type": "if",
+			"condition": "task_granted_d2_lodowka",
+			"next_true": "d2_empty",
+			"next_false": "d2_grant_task"
+		},
+		"d2_grant_task": {
+			"text": "",
+			"emit": "GiveQuest:d2_lodowka",
+			"next": "d2_empty"
 		},
 		"d2_empty": {
 			"speaker": "",

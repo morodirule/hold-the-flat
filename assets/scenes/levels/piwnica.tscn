@@ -351,11 +351,6 @@ prompt_text = "[E] Weź krótkofalówkę"
 one_shot = true
 give_item = "radio"
 
-[node name="Bojler" parent="Interactables" unique_id=900300105 instance=ExtResource("6_interact")]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -2.305765, 0.9071665, -2.4370825)
-prompt_text = "[E] Sprawdź bojler"
-set_flag = "bojler_checked"
-
 [node name="WyjscieDoor" parent="Interactables" unique_id=900300106 instance=ExtResource("7_drzwi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7028214, 0.021084487, 0.7600062)
 SignalName = "ExitToStair"

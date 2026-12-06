@@ -21,17 +21,17 @@
 			"next_false": "locked_basement"
 		},
 		"locked_regulamin": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Za wcześnie na wyprawę. Najpierw muszę spisać i wywiesić regulamin na recepcji.",
 			"end": true
 		},
 		"locked_spis": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Jeszcze nie. Muszę skończyć spis mieszkańców i zgłosić go na recepcji.",
 			"end": true
 		},
 		"locked_basement": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Zanim wyjdę, muszę zejść do piwnicy i sprawdzić agregat. Bez tego nie wiem, czego naprawdę brakuje.",
 			"end": true
 		},
@@ -60,7 +60,7 @@
 			"next_false": "start"
 		},
 		"blocked_expedition": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Na dziś ekspedycja już była. Lepiej nie wychodzić znowu.",
 			"end": true
 		},
@@ -71,7 +71,7 @@
 			"next_false": "locked_mask"
 		},
 		"locked_mask": {
-			"speaker": "Adam (myśli)",
+			"speaker": "",
 			"text": "Za niebezpiecznie, żeby wychodzić bez ochrony. Muszę znaleźć coś, co ochroni mnie przed chorobą.",
 			"end": true
 		}

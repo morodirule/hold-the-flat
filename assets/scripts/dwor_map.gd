@@ -187,6 +187,13 @@ func _register_expedition_used() -> void:
 		return
 	var flags: Dictionary = dm.get("flags")
 	flags["expedition_left_today"] = true
+	# Mały milestone czasu za wyjście na ekspedycję (D2: mniejsze kroki).
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm != null and cm.has_method("advance_hours"):
+		var key := "expedition_left_time_day_%d" % int(cm.get("day"))
+		if not bool(flags.get(key, false)):
+			flags[key] = true
+			cm.call("advance_hours", 2.0)
 
 
 func _on_back_pressed() -> void:

@@ -94,6 +94,10 @@ func enter_shop(shop_id: String) -> bool:
 		return false
 	visited_shop_today = shop_id
 	visited_day = current_day
+	# Milestone czasu ekspedycji: ten sam koszt dla wszystkich sklepów (raz na dzień).
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm != null and cm.has_method("register_expedition_milestone"):
+		cm.call("register_expedition_milestone")
 	shop_entered.emit(shop_id)
 	_play_click()
 	var scene_path: String = str(SHOPS[shop_id].get("scene", "res://assets/scenes/levels/sklep_%s.tscn" % shop_id))

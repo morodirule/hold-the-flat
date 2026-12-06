@@ -143,6 +143,48 @@ func end_day() -> void:
 	_show_day_card(day)
 
 
+func register_expedition_milestone() -> void:
+	# Ten sam koszt ekspedycji dla wszystkich sklepów, raz na dzień.
+	if not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	var key := "expedition_time_day_%d" % day
+	if bool(flags.get(key, false)):
+		return
+	flags[key] = true
+	# Stały koszt ekspedycji (taki sam dla wszystkich sklepów).
+	advance_hours(4.0)
+
+
+func _apply_flag_milestone(flag_name: String, value: Variant) -> void:
+	if not bool(value):
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return
+	var flags: Dictionary = dm.get("flags")
+	var once_key := "milestone_hours_" + str(flag_name)
+	if bool(flags.get(once_key, false)):
+		return
+	var hours := 0.0
+	match str(flag_name):
+		"kasjusz_water_incident":
+			hours = 2.0
+		"kasjusz_day1_talked":
+			hours = 1.0
+		"expedition_report_shown":
+			hours = 2.0
+		_:
+			hours = 0.0
+	if hours <= 0.0:
+		return
+	flags[once_key] = true
+	advance_hours(hours)
+
+
 func _apply_day_story_hooks() -> void:
 	# Dzień 2: Marek potrzebuje insuliny, jeśli nie dostał zapasu w dniu 1.
 	if day == 2:
@@ -154,6 +196,11 @@ func _apply_day_story_hooks() -> void:
 func _apply_day2_story_hooks() -> void:
 	var dm := get_node_or_null("/root/DialogManager")
 	var flags: Dictionary = dm.get("flags") if dm != null else {}
+	# Mały milestone poranka D2 (czas mija po pobudce/ogarnięciu się).
+	if dm != null and not bool(flags.get("milestone_day2_morning", false)):
+		flags["milestone_day2_morning"] = true
+		advance_hours(2.0)
+		flags = dm.get("flags")
 	var tm := get_node_or_null("/root/TaskManager")
 
 	# Dzień 2: pierwszy task po przebudzeniu — sprawdź lodówkę (pusta).
@@ -174,12 +221,68 @@ func _apply_day2_story_hooks() -> void:
 
 ## Dzień 3: opcjonalna rozmowa z Kasjuszem pod drzwiami 116.
 func _apply_day3_story_hooks() -> void:
+	_notify_evacuation_ready()
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null or not tm.has_method("grant_task"):
 		return
 	if tm.has_method("is_granted") and bool(tm.call("is_granted", "d3_kasjusz")):
 		return
 	tm.call("grant_task", "d3_kasjusz")
+
+
+func _notify_evacuation_ready() -> void:
+	# Pilne powiadomienie + SMS: eskortę/ewakuację można już przeprowadzić.
+	if not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	var flags: Dictionary = dm.get("flags") if dm != null else {}
+	if bool(flags.get("evacuation_notice_sent", false)):
+		return
+	if dm != null:
+		flags["evacuation_notice_sent"] = true
+		flags["evacuation_started"] = true
+
+	var tn := get_node_or_null("/root/TaskNotification")
+	if tn != null and tn.has_method("show_notice"):
+		tn.call("show_notice", "PILNE OSTRZEŻENIE", "Można udać się po eskortę", "Punkt ewakuacyjny jest gotowy. Udaj się na dach po eskortę.")
+
+	_send_evacuation_sms()
+
+
+func _send_evacuation_sms() -> void:
+	# Dodaj SMS do telefonu (jeśli UI telefonu istnieje w scenie).
+	var phone := _find_phone_screen()
+	if phone == null:
+		return
+	var msg := {
+		"sender": "RCB",
+		"time": "07:00",
+		"text": "PILNE: Punkt ewakuacyjny aktywny. Możecie udać się na dach po eskortę. Nie zwlekajcie.",
+		"outgoing": false
+	}
+	if phone.has_method("open_chat"):
+		phone.call("open_chat", "RCB")
+	if phone.has_method("add_message"):
+		phone.call("add_message", msg, false)
+
+
+func _find_phone_screen() -> Node:
+	# Szukamy ekranu telefonu w aktywnej scenie (PlayerUi/PhoneScreen).
+	if not is_inside_tree():
+		return null
+	var root := get_tree().current_scene
+	if root == null:
+		return null
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node == null:
+			continue
+		if node.name == "PhoneScreen" and node.has_method("add_message"):
+			return node
+		for child in node.get_children():
+			stack.append(child)
+	return null
 
 
 func _clear_day_flags() -> void:
@@ -302,7 +405,9 @@ func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String
 		var flag_name := parts[1].strip_edges()
 		if flag_name == "":
 			return
-		_set_flag(flag_name, _parse_value(parts[2].strip_edges()))
+		var parsed_value: Variant = _parse_value(parts[2].strip_edges())
+		_set_flag(flag_name, parsed_value)
+		_apply_flag_milestone(flag_name, parsed_value)
 	elif base == "AddHours" and parts.size() >= 2:
 		var value_text := parts[1].strip_edges()
 		if value_text.is_valid_float():
@@ -334,14 +439,39 @@ func _connect_task_signals() -> void:
 		tm.connect("task_failed", _on_task_failed)
 
 
-## Każde ukończone zadanie zajmuje czas dnia.
+## Zadania nie przesuwają już czasu automatycznie (Opcja 1: milestone time).
+## Czas dają tylko jawne milestone'y (AddHours / flagi / ekspedycja).
 func _on_task_completed(task_id: String) -> void:
-	var tm := get_node_or_null("/root/TaskManager")
-	var hours := 0.0
-	if tm != null and tm.has_method("get_task_hours"):
-		hours = float(tm.call("get_task_hours", task_id))
-	advance_hours(hours)
 	_apply_task_completion_reward(task_id)
+	_apply_task_milestone_hours(task_id)
+
+
+## Małe milestone'y czasowe za kluczowe taski (bez automatycznego hours-per-task).
+func _apply_task_milestone_hours(task_id: String) -> void:
+	var hours := 0.0
+	match str(task_id):
+		# Dzień 1
+		"d1_zapasy":
+			hours = 1.0
+		"d1_regulamin":
+			hours = 1.0
+		"d1_piwnica":
+			hours = 2.0
+		"d1_spis":
+			hours = 1.0
+		"d1_ekspedycja":
+			hours = 1.0
+		"d1_dostawa":
+			hours = 2.0
+		# Dzień 2 (mniejsze milestone'y)
+		"d2_lodowka":
+			hours = 2.0
+		"d2_marek_insulina":
+			hours = 1.0
+		_:
+			hours = 0.0
+	if hours > 0.0:
+		advance_hours(hours)
 
 
 ## P1: brak terminu, ale ukończenie daje mały bonus (więcej zaufania, mniej paniki).
@@ -360,16 +490,21 @@ func _apply_task_completion_reward(task_id: String) -> void:
 ## P3 (krytyczne): śmierć przypisanego NPC + duże kary (panic/trust/infection).
 ## P2: duże kary statów, bez śmierci.
 ## P1: bez terminu (nie powinno odpadać przez sweep).
+## Kasjusz jest main-story NPC: nigdy nie odpada i nie umiera.
 func _on_task_failed(task_id: String) -> void:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null:
 		return
 	var definition: Dictionary = tm.call("get_task_definition", task_id)
 	var priority := int(definition.get("priority", 2))
+	var npc_id := str(definition.get("npc", ""))
+	var is_kasjusz := npc_id == "kasjusz" or str(task_id).begins_with("d1_kasjusz") or str(task_id).begins_with("d3_kasjusz")
+	if is_kasjusz:
+		# Kasjusz: story NPC — brak śmierci, brak odpadnięcia z fabuły.
+		return
 	match priority:
 		3:
 			# Krytyczne: śmierć NPC (przestaje odpowiadać na pukanie) + duże kary.
-			var npc_id := str(definition.get("npc", ""))
 			if npc_id != "":
 				kill_resident(npc_id) # kill_resident: panic+20, trust-15, infection+40, bad_ending
 			else:
@@ -421,7 +556,12 @@ func _sync_flags() -> void:
 	flags["campaign_day"] = day
 	flags["campaign_phase"] = phase
 	flags["campaign_hours_left"] = int(ceil(hours_left))
-	flags["day_is_late"] = day_elapsed() >= 14.0
+	var evening_ready := bool(flags.get("day_evening_ready", false)) or bool(flags.get("day%d_evening_ready" % day, false))
+	var expedition_done := bool(flags.get("expedition_time_day_%d" % day, false))
+	# Bezpiecznik: po ekspedycji (ten sam koszt dla wszystkich sklepów) + trochę postępu
+	# dzień może się skończyć, żeby zły sklep/brak itemów nie robił soft-locka.
+	var late_by_story := expedition_done and day_elapsed() >= 10.0
+	flags["day_is_late"] = day_elapsed() >= 14.0 or evening_ready or late_by_story
 	flags["campaign_panic"] = panic
 	flags["campaign_trust"] = trust
 	flags["campaign_infection"] = infection_risk

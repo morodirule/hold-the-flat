@@ -403,7 +403,7 @@
 			"dialog_id": "Kasjusz_konfrontacja_na_recepcji",
 			"title": "Woda dla Kasjusza (116)",
 			"description": "Po ekspedycji zanieś wodę do mieszkania 116",
-			"priority": 2,
+			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
@@ -415,7 +415,9 @@
 					"amount": 1
 				}
 			],
-			"npc": "kasjusz"
+			"npc": "kasjusz",
+			"hours": 1.0,
+			"critical": false
 		},
 		{
 			"id": "cukierek_dla_sasiada",
@@ -461,7 +463,7 @@
 			"dialog_id": "Dialog116Kasjusz",
 			"title": "Kasjusz (opcjonalnie)",
 			"description": "Porozmawiaj z Kasjuszem z mieszkania 116 przed ewakuacją.",
-			"priority": 3,
+			"priority": 1,
 			"day": 3,
 			"stars_max": 1,
 			"npc": "kasjusz",
@@ -473,7 +475,8 @@
 					"target": "kasjusz",
 					"amount": 1
 				}
-			]
+			],
+			"critical": false
 		},
 		{
 			"id": "d1_antonina_leki",

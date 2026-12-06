@@ -10,12 +10,12 @@
 		},
 		"day1_start": {
 			"speaker": "Adam",
-			"text": "Na dzisiaj wystarczy. Udało się zdobyć potrzebne rzeczy. Powinno wystarczyć na jakiś czas.",
+			"text": "Na dzisiaj wystarczy. Zrobiłem, co mogłem. Reszta będzie musiała poczekać.",
 			"next": "lista"
 		},
 		"lista": {
 			"speaker": "",
-			"text": "Sprawdzam listę... wszyscy odhaczeni. Jutro ewakuacja coraz bliżej.",
+			"text": "Sprawdzam listę... nie wszystko wyszło, ale dzień się kończy. Jutro też będzie ciężko.",
 			"emit": "TaskObjective:d1_wieczor:sen:1",
 			"next": "sms"
 		},
@@ -26,7 +26,7 @@
 		},
 		"generic_start": {
 			"speaker": "Adam",
-			"text": "Późno już. Trzeba się przespać.",
+			"text": "Późno już. Trzeba się przespać, jutro będzie kolejny dzień.",
 			"next": "zakoncz_dzien"
 		},
 		"zakoncz_dzien": {
