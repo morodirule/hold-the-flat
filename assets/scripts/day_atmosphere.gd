@@ -31,6 +31,11 @@ func _ready() -> void:
 		var light := node as Light3D
 		if light == null:
 			continue
+		# Latarka gracza (SpotLight3D pod Player) nie jest lampą sceny.
+		# Bez tego blackout ustawiał jej light_energy = 0 i latarka
+		# „przestawała działać”, a pora dnia dodatkowo ściemniała snop.
+		if _is_player_light(light):
+			continue
 		if light is DirectionalLight3D and _sun == null:
 			_sun = light
 			_sun_base_energy = light.light_energy
@@ -57,6 +62,18 @@ func _ready() -> void:
 	if dm != null and dm.has_signal("signal_requested"):
 		dm.connect("signal_requested", _on_dialog_signal)
 	_apply(false)
+
+
+## Czy światło należy do gracza (latarka telefonu)? Sprawdza przodków, bo
+## `Player` dodaje się do grupy „player” dopiero w swoim `_ready()`, a kolejność
+## `_ready` rodzeństwa nie jest gwarantowana.
+func _is_player_light(light: Light3D) -> bool:
+	var node := light.get_parent()
+	while node != null:
+		if node.is_in_group("player") or node.name == "Player":
+			return true
+		node = node.get_parent()
+	return false
 
 
 func _on_hours_changed(_hours: int) -> void:
