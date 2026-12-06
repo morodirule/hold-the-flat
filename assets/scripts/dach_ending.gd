@@ -36,6 +36,7 @@ var _elapsed := 0.0
 var _subtitle_index := -1
 var _camera_keys: Array[Dictionary] = []
 var _subtitles: Array[Dictionary] = []
+var _end_music: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -111,6 +112,9 @@ func _start_cutscene() -> void:
 	_subtitle_index = -1
 	_set_flag("evacuation_started", true)
 	_set_flag("ending_1_reached", true)
+
+	if not _late_ending:
+		_play_end_music()
 
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm != null and dm.has_method("clear_prompt"):
@@ -282,3 +286,16 @@ func _set_flag(flag_name: String, value: Variant) -> void:
 		return
 	var flags: Dictionary = dm.get("flags")
 	flags[flag_name] = value
+
+func _play_end_music() -> void:
+	if _end_music != null:
+		return
+	var stream := load("res://assets/sounds/endmusic.mp3") as AudioStream
+	if stream == null:
+		return
+	_end_music = AudioStreamPlayer.new()
+	_end_music.name = "EndMusic"
+	_end_music.stream = stream
+	_end_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_end_music)
+	_end_music.play()
