@@ -165,6 +165,7 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.281473, 0.6465367, 
 dialog_json_path = "res://assets/dialogs/ReceptionDesk.json"
 dialog_id = "ReceptionDesk"
 prompt_text = "[E] Recepcja"
+appear_node = NodePath("../../KartkaRegulamin")
 appear_when_task_completed = "d1_regulamin"
 
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
