@@ -49,6 +49,10 @@ const DAY1_TALKED_FLAG := "kasjusz_day1_talked"
 @export var walk_speed: float = 1.3
 ## Jak blisko drzwi 116 podejść, zanim „wejdzie do środka" (zniknie).
 @export var walk_stop_distance: float = 0.6
+## Opcjonalny kontener ze ścieżką marszu (Marker3D jako dzieci, po nazwie).
+## Gdy istnieje — Kasjusz idzie po markerach zamiast po wbudowanych
+## schodach. Pozwala poprawić trasę bez grzebania w kodzie.
+@export var walk_path_node_path: NodePath = ^"../../WalkPath_Kasjusz"
 
 var _model: Node3D = null
 var _collision: CollisionShape3D = null
@@ -61,6 +65,9 @@ var _player_in_area: bool = false
 ## dopiero pod drzwiami.
 var _walking: bool = false
 var _walk_target: Vector3 = Vector3.ZERO
+## Kolejka punktów trasy do drzwi 116 (schodami, nie przez ściany).
+var _walk_points: PackedVector3Array = PackedVector3Array()
+var _walk_index: int = 0
 
 
 func _ready() -> void:
@@ -97,11 +104,20 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _walking:
 		return
-	var to := _walk_target - global_position
-	var dist := to.length()
-	if dist <= walk_stop_distance:
+	if _walk_index >= _walk_points.size():
 		_walking = false
 		_refresh()
+		return
+	var target: Vector3 = _walk_points[_walk_index]
+	var is_last := _walk_index == _walk_points.size() - 1
+	var stop_dist := walk_stop_distance if is_last else 0.4
+	var to := target - global_position
+	var dist := to.length()
+	if dist <= stop_dist:
+		_walk_index += 1
+		if _walk_index >= _walk_points.size():
+			_walking = false
+			_refresh()
 		return
 	var dir := to / maxf(dist, 0.0001)
 	global_position += dir * walk_speed * delta
@@ -343,17 +359,22 @@ func _should_walk_home() -> bool:
 
 
 ## Start marszu do drzwi 116: koniec zaczepiania i kolizji, animacja chodu.
-## Cel = okolica drzwi 116 (drzwi stoją na poziomie podłogi piętra, więc
-## samo y drzwi to poziom stóp). Bez drzwi w scenie — natychmiastowe schowanie.
+## Idzie po schodach (łamana przez półpiętro), nie po linii prostej —
+## prosta przecinała strop i ściany korytarza. Bez drzwi w scenie —
+## natychmiastowe schowanie.
 func _start_walk_home() -> void:
-	var target := global_position
 	var door := get_parent().get_node_or_null("Door_Kasjusz116") as Node3D
 	if door == null:
 		_refresh()
 		return
 	var dp := door.global_position
-	target = Vector3(dp.x - 0.5, dp.y, dp.z + 0.7)
-	_walk_target = target
+	var front := Vector3(dp.x - 0.5, dp.y, dp.z + 0.7)
+	_walk_target = front
+	_walk_points = _build_walk_path(front)
+	if _walk_points.is_empty():
+		_refresh()
+		return
+	_walk_index = 0
 	_walking = true
 	if _collision != null:
 		_collision.disabled = true
@@ -365,3 +386,38 @@ func _start_walk_home() -> void:
 		if dm != null and dm.has_method("clear_prompt"):
 			dm.call("clear_prompt", _interactable)
 	play_walk()
+
+
+## Trasa recepcja -> schody -> półpiętro -> piętro -> drzwi 116.
+## Najpierw próbuje markery z WalkPath_Kasjusz (edytowalne w scenie),
+## inaczej wraca do wbudowanej łamanej wyznaczonej z koliderów korytarza:
+## parter ~(-15.3, -29.1), rampa wschodnia ~(-15.9, -28.1),
+## półpiętro ~(-15.3, -29.1, y 1.2), rampa zachodnia ~(-18.0, -27.7),
+## piętro ~(-15.3, -29.1, y 2.6). Y interpolujemy między startem (stopy
+## na parterze) a frontem drzwi 116 (stopy na piętrze), żeby nie ciąć stropu.
+func _build_walk_path(front: Vector3) -> PackedVector3Array:
+	var custom := get_node_or_null(walk_path_node_path)
+	if custom != null:
+		var markers: Array[Node] = []
+		for child in custom.get_children():
+			if child is Marker3D:
+				markers.append(child)
+		markers.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+		if not markers.is_empty():
+			var pts := PackedVector3Array()
+			for m in markers:
+				pts.append((m as Node3D).global_position)
+			pts.append(front)
+			return pts
+	var gy := global_position.y
+	var ty := front.y
+	var hy := lerpf(gy, ty, 0.45)
+	return PackedVector3Array([
+		Vector3(-16.3, gy, -29.8),
+		Vector3(-15.9, gy + 0.1, -28.3),
+		Vector3(-15.5, hy, -28.3),
+		Vector3(-17.8, hy, -28.0),
+		Vector3(-16.0, ty, -28.6),
+		Vector3(-15.3, ty, -29.6),
+		front,
+	])

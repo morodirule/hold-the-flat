@@ -171,6 +171,27 @@ appear_when_task_completed = "d1_regulamin"
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
 transform = Transform3D(-0.86161995, 0, -0.0067833313, 0, 0.86164653, 0, 0.0067833313, 0, -0.86161995, -17.188807, -0.12299484, -31.115355)
 
+[node name="WalkPath_Kasjusz" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Step01_Corridor" type="Marker3D" parent="WalkPath_Kasjusz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, -0.1, -29.8)
+
+[node name="Step02_StairFoot" type="Marker3D" parent="WalkPath_Kasjusz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9, 0.0, -28.3)
+
+[node name="Step03_HalfLanding" type="Marker3D" parent="WalkPath_Kasjusz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 1.3, -28.3)
+
+[node name="Step04_HalfCross" type="Marker3D" parent="WalkPath_Kasjusz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 1.35, -28.0)
+
+[node name="Step05_StairTop" type="Marker3D" parent="WalkPath_Kasjusz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 2.7, -28.6)
+
+[node name="Step06_Floor1" type="Marker3D" parent="WalkPath_Kasjusz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 2.7, -29.6)
+
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
 dialog_json_path = "res://assets/dialogs/DoorToHome.json"
