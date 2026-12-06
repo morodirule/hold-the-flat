@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://di8ctcdsoyc8x" path="res://assets/scripts/roof_door.gd" id="14_roofdoor"]
 [ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="15_kartka"]
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/kasjusz_npc.tscn" id="16_kasjusz"]
+[ext_resource type="PackedScene" uid="uid://c18r6ff2jg18t" path="res://assets/models/ladalenia.glb" id="17_0wxpd"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -165,7 +166,7 @@ appear_node = NodePath("../../KartkaRegulamin")
 appear_when_task_completed = "d1_regulamin"
 
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.1, 0, -29.6)
+transform = Transform3D(-0.44895875, 0, 0.8935525, 0, 1, 0, -0.8935525, 0, -0.44895875, -25.688644, 0, -24.858667)
 
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
@@ -342,23 +343,23 @@ script = ExtResource("12_atmosfera")
 [node name="Node" type="Node" parent="." unique_id=1097910344]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Node" unique_id=1450610800]
-transform = Transform3D(83.31325, 0, 47.025497, 0, 95.668655, 0, -47.025497, 0, 83.31325, -16.919613, 3.4009748, -1027.6831)
+transform = Transform3D(83.31325, 0, 47.025497, 0, 95.668655, 0, -47.025497, 0, 83.31325, -16.919613, 292.41916, -1027.6831)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="Node" unique_id=1265452628]
-transform = Transform3D(80.95108, 0, -50.984474, 0, 95.66865, 0, 50.984474, 0, 80.95108, -16.919613, 3.4009748, -1027.6831)
+transform = Transform3D(80.95108, 0, -50.984474, 0, 95.66865, 0, 50.984474, 0, 80.95108, -16.919613, 292.41916, -1027.6831)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="Node" unique_id=1930863377]
-transform = Transform3D(-83.31325, -7.283474e-06, 47.025505, 8.3636205e-06, -95.668655, -2.2737368e-13, 47.025505, 4.111099e-06, 83.31325, -16.919516, 1266.5962, -1027.6831)
+transform = Transform3D(-83.31325, -7.283474e-06, 47.025505, 8.3636205e-06, -95.668655, -2.2737368e-13, 47.025505, 4.111099e-06, 83.31325, -16.919516, 1555.6144, -1027.6831)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D4" type="MeshInstance3D" parent="Node" unique_id=1526967799]
-transform = Transform3D(-80.95108, -7.0769665e-06, -50.984467, 8.3636205e-06, -95.66865, -4.5474735e-13, -50.984467, -4.457203e-06, 80.95107, -16.919611, 1266.5231, -1027.6831)
+transform = Transform3D(-80.95108, -7.0769665e-06, -50.984467, 8.3636205e-06, -95.66865, -4.5474735e-13, -50.984467, -4.457203e-06, 80.95107, -16.919611, 1555.5413, -1027.6831)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D5" type="MeshInstance3D" parent="Node" unique_id=1245161470]
-transform = Transform3D(95.66414, 0.65856427, -0.6585643, 5.9604645e-08, 67.64796, 67.647964, 0.9313507, -67.64475, 67.64476, -15.45863, -246.50854, -1230.3877)
+transform = Transform3D(95.66414, 0.65856427, -0.65856445, -0.21408935, 81.38591, 50.286957, 0.9064105, -50.283104, 81.383545, -15.45863, 155.89606, -1037.6838)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=374765840]
@@ -376,3 +377,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, -0.44935894, -31.
 [node name="KartkaRegulamin" parent="." unique_id=517767745 instance=ExtResource("15_kartka")]
 transform = Transform3D(-1.3113417e-08, 0.3, -1.3113417e-08, 0, -1.3113417e-08, -0.3, -0.3, -1.3113417e-08, 5.7320567e-16, -18.84109, 1.4165848, -31.33)
 visible = false
+
+[node name="ladalenia" parent="." unique_id=1576468382 instance=ExtResource("17_0wxpd")]
+transform = Transform3D(0.5486905, 0, 0, 0, 0.5486905, 0, 0, 0, 0.5486905, -18.156034, 0.14470354, -32.312546)

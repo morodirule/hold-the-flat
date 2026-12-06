@@ -300,11 +300,13 @@ func _try_activate() -> void:
 		if _manager != null and _manager.has_method("start_dialog"):
 			var ok: bool = bool(_manager.call("start_dialog", dialog_json_path.strip_edges()))
 			if ok:
+				_play_activation_sound()
 				_waiting_dialog = true
 				activated.emit()
 				return
 	# Brak dialogu albo start nieudany — nagrody od razu.
 	_apply_rewards()
+	_play_activation_sound()
 	_after_activation()
 
 
@@ -347,6 +349,7 @@ func _go_to_scene() -> void:
 	var path := target_scene.strip_edges()
 	if path == "":
 		return
+	_play_door_sound()
 	# Odczekaj koniec dialogu / klatkę, żeby prompt zdążył zniknąć.
 	await get_tree().process_frame
 	# Wskaż spawn przy drzwiach, z których wychodzimy (jeśli scena je ma).
@@ -445,6 +448,28 @@ func _parse_value(text: String) -> Variant:
 	if t.is_valid_float():
 		return t.to_float()
 	return t
+
+
+## Dźwięk aktywacji: kartka dla papieru/regulaminu/raportu, w przeciwnym
+## razie drzwi tylko gdy interakcja zmienia scenę (przejście). Bez sceny
+## i bez papieru — cisza (dialogy głosowe grają własne blipy).
+func _play_activation_sound() -> void:
+	if _is_paper_dialog():
+		var am := get_node_or_null("/root/AudioManager")
+		if am != null and am.has_method("play_paper"):
+			am.call("play_paper")
+
+
+func _play_door_sound() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_door_open"):
+		am.call("play_door_open")
+
+
+## Ścieżki papieru: PaperRegulamin / ReceptionBoard / ReceptionReport (+ warianty).
+func _is_paper_dialog() -> bool:
+	var p := dialog_json_path.strip_edges().to_lower()
+	return p.contains("paper") or p.contains("regulamin") or p.contains("board") or p.contains("report")
 
 
 func _is_player(body: Node) -> bool:

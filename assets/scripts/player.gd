@@ -18,6 +18,10 @@ var phone_open: bool = false
 ## Opcja dostępności: odwrócenie osi Y (z SettingsManager).
 var invert_y: bool = false
 
+## Kroki (assets/sounds/kroki.wav): odstęp między odtworzeniami w ruchu.
+var _step_timer: float = 0.0
+const STEP_INTERVAL := 0.38
+
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $SpotLight3D
 
@@ -137,6 +141,21 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 
 	move_and_slide()
+	_update_footsteps(delta, direction.length() > 0.1)
+
+
+## Prawy analog (look_*): pełna obsługa pada. Martwa strefa z InputMap.
+func _update_footsteps(delta: float, moving: bool) -> void:
+	if not moving or not is_on_floor():
+		_step_timer = 0.0
+		return
+	_step_timer += delta
+	if _step_timer < STEP_INTERVAL:
+		return
+	_step_timer = 0.0
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_footstep"):
+		am.call("play_footstep")
 
 
 ## Prawy analog (look_*): pełna obsługa pada. Martwa strefa z InputMap.
