@@ -38,9 +38,6 @@ albedo_color = Color(0.23, 0.24, 0.25, 1)
 metallic = 0.7
 roughness = 0.45
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_reception"]
-size = Vector3(2.4, 1.4, 1.0)
-
 [sub_resource type="BoxMesh" id="BoxMesh_ladder_rail"]
 material = SubResource("StandardMaterial3D_ladder")
 size = Vector3(0.06, 3.4, 0.06)
@@ -48,9 +45,6 @@ size = Vector3(0.06, 3.4, 0.06)
 [sub_resource type="BoxMesh" id="BoxMesh_ladder_rung"]
 material = SubResource("StandardMaterial3D_ladder")
 size = Vector3(0.05, 0.06, 0.72)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_reception"]
-size = Vector3(2.6, 1.6, 1.2)
 
 [sub_resource type="PrismMesh" id="PrismMesh_mohgs"]
 flip_faces = true
@@ -73,6 +67,9 @@ backlight = Color(0.737193, 0.7371929, 0.7371929, 1)
 lightmap_size_hint = Vector2i(146, 68)
 material = SubResource("StandardMaterial3D_k50j0")
 size = Vector2(28.995, 13.225)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_reception"]
+size = Vector3(2.6, 1.6, 1.2)
 
 [node name="KlatkaSchodowa" type="Node3D" unique_id=1313762771]
 
@@ -180,8 +177,8 @@ dialog_json_path = "res://assets/dialogs/DoorToHome.json"
 dialog_id = "DoorToHome"
 prompt_text = "[E] Wróć do mieszkania"
 target_scene = "res://assets/scenes/levels/mieszkanie.tscn"
-target_spawn = "klatka"
 require_signal = "EnterHouse"
+target_spawn = "klatka"
 
 [node name="RoofDoor-dowymiany-namodel" type="Area3D" parent="Interactables" unique_id=900400121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.12, 6.9, -31.8)
@@ -225,15 +222,6 @@ mesh = SubResource("BoxMesh_ladder_rung")
 [node name="LadderRung6" type="MeshInstance3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 mesh = SubResource("BoxMesh_ladder_rung")
-
-[node name="RoofSign" type="Label3D" parent="Interactables/RoofDoor-dowymiany-namodel" unique_id=900400131]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.12, 2.05, 0)
-pixel_size = 0.004
-modulate = Color(0.85, 0.82, 0.7, 1)
-outline_modulate = Color(0.05, 0.04, 0.03, 1)
-text = "DACH"
-font_size = 72
-outline_size = 8
 
 [node name="drzwi" parent="Interactables" unique_id=1789091589 instance=ExtResource("4_mohgs")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -14.780235, 5.5879655, -30.34086)
@@ -315,6 +303,11 @@ surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
 
 [node name="DoorMaskMesh2" type="MeshInstance3D" parent="." unique_id=1345531740]
 transform = Transform3D(8.4446825e-08, -1.6300218, -3.7668332e-07, 0, 7.125052e-08, -8.61751, -1.9319181, -7.125052e-08, -1.6465351e-14, -19.989426, 3.5871882, -29.767076)
+mesh = SubResource("PrismMesh_mohgs")
+surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
+
+[node name="DoorMaskMesh5" type="MeshInstance3D" parent="." unique_id=1490593688]
+transform = Transform3D(-1.5816337e-07, 5.5158875e-08, 1.3086569, -3.6183558, 3.6405755e-08, -5.7203216e-08, -9.673253e-09, -0.68442035, 1.2500102e-07, -16.911253, 0.21289337, -33.696934)
 mesh = SubResource("PrismMesh_mohgs")
 surface_material_override/0 = SubResource("StandardMaterial3D_8xv8w")
 
@@ -425,9 +418,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.156034, 0.7, -31.97802)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ReceptionCollision" unique_id=1576468384]
 shape = SubResource("BoxShape3D_reception")
 
-[node name="ReceptionCollision" type="StaticBody3D" parent="." unique_id=900400200]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.156034, 0.8, -31.97802)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ReceptionCollision" unique_id=900400201]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="ReceptionCollision" unique_id=900400201]
 shape = SubResource("BoxShape3D_reception")
 
+[node name="ReceptionCollision2" type="StaticBody3D" parent="." unique_id=900400200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.156034, 0.8, -31.97802)

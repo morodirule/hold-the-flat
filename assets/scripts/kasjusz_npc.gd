@@ -2,13 +2,12 @@ extends Node3D
 ## Kasjusz przy recepcji (model Kasjusz.glb).
 ##
 ## Widoczność zależy od dnia kampanii:
-##   Dzień 1 — pojawia się dopiero po całym obchodzie: regulamin wisi,
-##             gracz rozmawiał z 113/114/115/118, zapukał do 116 i sprawdził
-##             piwnicę (d1_piwnica przy wejściu LUB d1_agregat po obchodzie —
-##             oba liczą się jako "piwnica zaliczona"). Po rozmowie IDZIE do
-##             mieszkania 116 z animacją chodu i znika dopiero pod drzwiami
-##             (flaga kasjusz_day1_talked; wodę dostarcza się pod drzwi 116
-##             po ekspedycji).
+## Dzień 1 — JEDEN warunek: regulamin wisi na ścianie recepcji
+## (zadanie d1_regulamin ukończone). Kasjusz pojawia się, gdy gracz
+## WYJDZIE z piwnicy (flaga left_basement — player stawia ją przy
+## spawnie „piwnica", czyli wejściu na klatkę od strony piwnicy).
+## Po rozmowie idzie do mieszkania 116 (flaga kasjusz_day1_talked;
+## wodę dostarcza się pod drzwi 116 po ekspedycji).
 ##   Dzień 2 — stoi przy recepcji od wejścia do sceny; rozmowa o wodzie
 ##             startuje sama, gdy gracz podejdzie (raz). Po konfrontacji też
 ##             wraca do mieszkania 116 NA PIECHOTĘ (flagi
@@ -23,11 +22,11 @@ extends Node3D
 ## Skrypt przełącza też kolizję i strefę interakcji, żeby ukryty NPC nie
 ## blokował korytarza i nie pokazywał promptu.
 
-const DAY1_TASKS := ["d1_regulamin"]
-## Wejście do piwnicy (d1_piwnica) albo ukończony obchód agregatu
-## (d1_agregat) — wystarczy jedno z nich.
-const DAY1_PIWNICA_TASKS := ["d1_piwnica", "d1_agregat"]
-const DAY1_FLAGS := ["visited_113", "visited_114", "visited_115", "visited_118", "kasjusz_door_knocked"]
+const DAY1_REGULAMIN_TASK := "d1_regulamin"
+## Flaga stawiana przez gracza przy wejściu na klatkę od strony piwnicy.
+const DAY1_BASEMENT_FLAG := "left_basement"
+## Flaga po rozmowie z Kasjuszem Dnia 1 — po niej wraca do mieszkania 116.
+const DAY1_TALKED_FLAG := "kasjusz_day1_talked"
 
 @export var model_path: NodePath = ^"Model"
 @export var body_collision_path: NodePath = ^"Body/CollisionShape3D"
@@ -85,6 +84,10 @@ func _ready() -> void:
 
 	_refresh()
 	_play_idle()
+	# Odroczone odświeżenie: gracz stawia flagę left_basement w swoim
+	# _ready (spawn „piwnica"), a ten _ready leci wcześniej (drzewo sceny),
+	# więc pierwsze sprawdzenie musi poczekać na gotowość całej sceny.
+	call_deferred("_refresh")
 
 
 func _process(delta: float) -> void:
@@ -150,26 +153,17 @@ func _should_show() -> bool:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null:
 		return false
-	for task_id in DAY1_TASKS:
-		if not bool(tm.call("has_completed", task_id)):
-			return false
-	# Piwnica zaliczona wejściem (d1_piwnica) albo obchodem agregatu (d1_agregat).
-	var piwnica_done := false
-	for task_id in DAY1_PIWNICA_TASKS:
-		if bool(tm.call("has_completed", task_id)):
-			piwnica_done = true
-			break
-	if not piwnica_done:
+	# JEDYNY warunek merytoryczny: regulamin wisi na ścianie recepcji.
+	if not bool(tm.call("has_completed", DAY1_REGULAMIN_TASK)):
 		return false
-
 	if dm == null:
 		return false
 	# Po rozmowie Kasjusz wraca do mieszkania — przy recepcji go nie ma.
-	if bool(flags.get("kasjusz_day1_talked", false)):
+	if bool(flags.get(DAY1_TALKED_FLAG, false)):
 		return false
-	for flag_name in DAY1_FLAGS:
-		if not bool(flags.get(flag_name, false)):
-			return false
+	# …ale dopiero gdy gracz wyszedł z piwnicy.
+	if not bool(flags.get(DAY1_BASEMENT_FLAG, false)):
+		return false
 	return true
 
 

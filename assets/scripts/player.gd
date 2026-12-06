@@ -49,6 +49,14 @@ func _apply_spawn_point() -> void:
 		return
 	global_position = marker.global_position
 	global_rotation.y = marker.global_rotation.y
+	# Historia przybycia: wejście na klatkę od strony piwnicy (spawn
+	# "piwnica") znaczy, że gracz właśnie wyszedł z piwnicy. Kasjusz
+	# Dnia 1 czeka na to + regulamin na ścianie recepcji.
+	if spawn_id == "piwnica":
+		var dm := get_node_or_null("/root/DialogManager")
+		if dm != null:
+			var flags: Dictionary = dm.get("flags")
+			flags["left_basement"] = true
 
 
 func _on_settings_changed(_key: String) -> void:

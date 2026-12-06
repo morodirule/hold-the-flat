@@ -152,6 +152,29 @@ func _update_appear() -> void:
 		(target as Node3D).visible = show
 	elif target is CanvasItem:
 		(target as CanvasItem).visible = show
+	# Schowany = nieaktywny: samo visible=false na Area3D NIE wyłącza
+	# kolizji, więc strefa łapałaby gracza i pokazywała prompt (np. plecak
+	# D3 widoczny na Dniu 1). Gdy cel to my sami, gasimy też monitoring.
+	# Gdy cel to osobny węzeł (np. kartka na recepcji), sama strefa działa dalej.
+	if target == self:
+		set_deferred("monitoring", show)
+		set_deferred("monitorable", show)
+		if not show:
+			_hold_timer = 0.0
+			if _manager != null:
+				if _manager.has_method("clear_prompt"):
+					_manager.call("clear_prompt", self)
+				if _manager.has_method("clear_hold_progress"):
+					_manager.call("clear_hold_progress", self)
+
+
+## Strażnik wejścia/aktywacji: dopóki warunek pojawienia się nie jest
+## spełniony (np. plecak przed flagą day3_started), strefa jest martwa —
+## także gdy gracz stał w środku w chwili schowania.
+func _appear_allows() -> bool:
+	if not _has_appear_config():
+		return true
+	return _appear_condition_met()
 
 
 func _get_appear_target() -> Node:
@@ -208,6 +231,8 @@ func _hide_pickup() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _player_in_range or (_used and one_shot):
 		return
+	if not _appear_allows():
+		return
 	if _manager != null and bool(_manager.get("is_active")):
 		return
 	if hold_seconds > 0.0:
@@ -218,6 +243,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _player_in_range or (_used and one_shot):
+		_hold_timer = 0.0
+		return
+	if not _appear_allows():
 		_hold_timer = 0.0
 		return
 	if _manager == null or bool(_manager.get("is_active")):
@@ -254,6 +282,8 @@ func _on_body_entered(body: Node3D) -> void:
 	if not _is_player(body):
 		return
 	_player_in_range = true
+	if not _appear_allows():
+		return
 	if _used and one_shot:
 		return
 	if _manager != null and bool(_manager.get("is_active")):
@@ -293,7 +323,11 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 
 
 ## Zapamiętuje wymagany sygnał z własnego dialogu (bramka require_signal).
+## Niezależnie od tego odświeża widoczność (SetFlag potrafi przestawić
+## appear_when_flag w trakcie sceny — np. day3_started pokazuje plecak).
 func _on_signal_requested(signal_name: String, dialog_id: String, _line_id: String) -> void:
+	if _has_appear_config():
+		_update_appear()
 	if require_signal.strip_edges() == "":
 		return
 	if signal_name != require_signal.strip_edges():
@@ -313,6 +347,9 @@ func _effective_dialog_id() -> String:
 
 
 func _try_activate() -> void:
+	# Strefa schowana bramką appear (np. plecak przed Dniem 3) — nic nie rób.
+	if not _appear_allows():
+		return
 	# Podczas fade-out scena zaraz znika — nie konsumuj przedmiotów, nie
 	# przyznawaj nagród i nie zaczynaj dialogu na starym UI.
 	if _manager != null and _manager.has_method("is_scene_transitioning") and bool(_manager.call("is_scene_transitioning")):
