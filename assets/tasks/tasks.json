@@ -221,49 +221,77 @@
 				}
 			],
 			"unlocks": [
-				"d1_dostawa"
+				"d1_dostawa_antonina",
+				"d1_dostawa_julia",
+				"d1_dostawa_karolina"
 			]
 		},
 		{
-			"id": "d1_dostawa",
-			"dialog_id": "intro_dostawa",
-			"title": "Dostawa pod drzwi (114, 115, 118)",
-			"description": "Roznieś: Antonina 114, Julia 115, Karolina 118 (+ Kasjusz 116 opcjonalnie)",
+			"id": "d1_dostawa_antonina",
+			"dialog_id": "dostawa_antonina",
+			"title": "Dostawa dla Antoniny (114)",
+			"description": "Zanieś Antoninie przygotowane zapasy.",
 			"priority": 1,
 			"day": 1,
-			"stars_max": 3,
+			"stars_max": 2,
 			"requires": [
 				"d1_ekspedycja"
 			],
 			"objectives": [
 				{
-					"id": "antonina",
+					"id": "dostawa",
 					"text": "Dostarcz: Antonina 114",
 					"type": "deliver",
 					"target": "antonina",
 					"amount": 1
-				},
+				}
+			],
+			"unlocks": [
+				"d1_wieczor"
+			]
+		},
+		{
+			"id": "d1_dostawa_julia",
+			"dialog_id": "dostawa_julia",
+			"title": "Dostawa dla Julii (115)",
+			"description": "Zanieś Julii przygotowane zapasy.",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 2,
+			"requires": [
+				"d1_ekspedycja"
+			],
+			"objectives": [
 				{
-					"id": "julia",
+					"id": "dostawa",
 					"text": "Dostarcz: Julia 115",
 					"type": "deliver",
 					"target": "julia",
 					"amount": 1
-				},
+				}
+			],
+			"unlocks": [
+				"d1_wieczor"
+			]
+		},
+		{
+			"id": "d1_dostawa_karolina",
+			"dialog_id": "dostawa_karolina",
+			"title": "Dostawa dla Karoliny i Marka (118)",
+			"description": "Zanieś Karolinie i Markowi przygotowane zapasy.",
+			"priority": 1,
+			"day": 1,
+			"stars_max": 2,
+			"requires": [
+				"d1_ekspedycja"
+			],
+			"objectives": [
 				{
-					"id": "karolina",
+					"id": "dostawa",
 					"text": "Dostarcz: Karolina i Marek 118",
 					"type": "deliver",
 					"target": "karolina",
 					"amount": 1
-				},
-				{
-					"id": "kasjusz_extra",
-					"text": "Dodatkowo: Kasjusz (116, opcjonalnie)",
-					"type": "deliver",
-					"target": "kasjusz",
-					"amount": 1,
-					"optional": true
 				}
 			],
 			"unlocks": [
@@ -279,7 +307,9 @@
 			"day": 1,
 			"stars_max": 2,
 			"requires": [
-				"d1_dostawa"
+				"d1_dostawa_antonina",
+				"d1_dostawa_julia",
+				"d1_dostawa_karolina"
 			],
 			"objectives": [
 				{
@@ -573,27 +603,6 @@
 					"text": "Wstań i przeczytaj alert",
 					"type": "interact",
 					"target": "bed",
-					"amount": 1
-				}
-			],
-			"unlocks": [
-				"d2_telefon"
-			]
-		},
-		{
-			"id": "d2_telefon",
-			"dialog_id": "DomofonStranger",
-			"title": "Dzień 2 — domofon (recepcja)",
-			"description": "Recepcja: nieznajomy dzwoni domofonem — zdecyduj zgodnie z regulaminem",
-			"priority": 1,
-			"day": 2,
-			"stars_max": 2,
-			"objectives": [
-				{
-					"id": "decyzja",
-					"text": "Podejmij decyzję przy domofonie",
-					"type": "talk",
-					"target": "domofon",
 					"amount": 1
 				}
 			],

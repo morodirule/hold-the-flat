@@ -83,7 +83,7 @@
 		"d2_hub": {
 			"type": "if",
 			"condition": "task_completed_d2_pobudka",
-			"next_true": "d2_tel_state",
+			"next_true": "d2_zas_state",
 			"next_false": "d2_wake"
 		},
 		"d2_wake": {
@@ -95,51 +95,6 @@
 		"d2_wake_done": {
 			"text": "",
 			"emit": "CompleteTask:d2_pobudka",
-			"next": "d2_tel_state"
-		},
-		"d2_tel_state": {
-			"type": "if",
-			"condition": "task_completed_d2_telefon",
-			"next_true": "d2_zas_state",
-			"next_false": "d2_intercom"
-		},
-		"d2_intercom": {
-			"speaker": "",
-			"text": "Dzwonek domofonu. Ktoś marznie przed wejściem i prosi o wpuszczenie.",
-			"next": "d2_intercom_choice"
-		},
-		"d2_intercom_choice": {
-			"speaker": "Adam",
-			"text": "Regulamin zakazuje wpuszczania obcych. Decyzja należy do mnie.",
-			"choices": [
-				{
-					"text": "Odmów: nie ryzykuję zdrowia mieszkańców.",
-					"next": "d2_tel_obj"
-				},
-				{
-					"text": "Wpuść nieznajomego (złam zasady).",
-					"next": "d2_let_in"
-				}
-			]
-		},
-		"d2_let_in": {
-			"text": "",
-			"emit": "SetFlag:stranger_let_in:true",
-			"next": "d2_let_in2"
-		},
-		"d2_let_in2": {
-			"text": "",
-			"emit": "ChangeInfection:40",
-			"next": "d2_tel_obj"
-		},
-		"d2_tel_obj": {
-			"text": "",
-			"emit": "TaskObjective:d2_telefon:decyzja:1",
-			"next": "d2_tel_done"
-		},
-		"d2_tel_done": {
-			"text": "",
-			"emit": "CompleteTask:d2_telefon",
 			"next": "d2_zas_state"
 		},
 		"d2_zas_state": {

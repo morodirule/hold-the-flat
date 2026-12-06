@@ -181,7 +181,6 @@
 		},
 		"d1_home_dostawa": {
 			"text": "",
-			"emit": "TaskObjective:d1_dostawa:kasjusz_extra:1",
 			"next": "d1_home_complete"
 		},
 		"d1_home_complete": {
@@ -191,7 +190,6 @@
 		},
 		"d1_home_dostawa_done": {
 			"text": "",
-			"emit": "CompleteTask:d1_dostawa",
 			"next": "d1_home_thanks"
 		},
 		"d1_home_thanks": {

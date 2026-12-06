@@ -23,7 +23,7 @@ godot --headless --quit
 
 - [x] Wake-up RCB alert + Adam monologue dialog (`assets/dialogs/`)
 - [x] Mateusz SMS chain (phone `sms` app)
-- [x] `mieszkanie.tscn`: fridge (`FridgeEmpty.json` → `d1_zapasy` + `d1_uzupelnij`), paper hold-E (`PaperRegulamin.json`, 7 rules), pre-exit thought merged into the door (`DoorToStairs.json`: `!preexit_done` → thought once, then exit choice), bed (`EveningSleep.json`, requires `d1_dostawa`, sets `day1_complete`)
+- [x] `mieszkanie.tscn`: fridge (`FridgeEmpty.json` → `d1_zapasy` + `d1_uzupelnij`), paper hold-E (`PaperRegulamin.json`, 7 rules), pre-exit thought merged into the door (`DoorToStairs.json`: `!preexit_done` → thought once, then exit choice), bed (`EveningSleep.json`, follows the individual delivery tasks, sets `day1_complete`)
 - [x] Reception regulamin board (`ReceptionBoard.json`, `d1_regulamin`)
 
 ## Day 1 — piwnica (done)
@@ -36,28 +36,27 @@ godot --headless --quit
 
 - [x] `klatka_schodowa.tscn`: doors Julia 115, Karolina+Marek 118, Mateusz 113 (`Mateusz113.json`), Kasjusz 116 (knock, no count) + reception confrontation
 - [x] `klatka_schodowa.tscn`: reception board + report (`ReceptionReport.json`) + basement/dwor/home routing (`Interactable.target_scene`)
-- [x] `DialogJulia115.json` + `_active/_completed` (GiveQuest, Take food/water/pads, Complete `d1_julia` + `d1_dostawa:julia`)
-- [x] Karolina/Marek 118 + `_active/_completed` (GiveQuest, Take water/paper/sugar, Complete `d1_karolina` + `d1_dostawa:karolina`)
+- [x] `DialogJulia115.json` + `_active/_completed` (GiveQuest, Take food/water/pads, Complete `d1_julia` + `d1_dostawa_julia`)
+- [x] Karolina/Marek 118 + `_active/_completed` (GiveQuest, Take water/paper/sugar, Complete `d1_karolina` + `d1_dostawa_karolina`)
 - [x] Mateusz 113 (GiveQuest, spis +1, Complete `d1_mateusz`)
 - [x] Kasjusz 116 knock (flavor, `kasjusz_door_knocked`) + confrontation (GiveQuest, spis +1 → `d1_kasjusz`)
 - [x] Kasjusz model (`assets/scenes/prefabs/kasjusz_npc.tscn` + `assets/scripts/kasjusz_npc.gd`): recepcja, zaloopowane animacje z glTF (`idle_001` w pętli, fallback `idle`, `chodzenie` przez `play_animation`, rekurencyjne szukanie AnimationPlayer + wznawianie idle przy pokazaniu) + kapsuła kolizji na Body; Dzień 1: JEDEN warunek — regulamin wisi (d1_regulamin) + gracz wyszedł z piwnicy (flaga `left_basement` ze spawnu „piwnica"), po rozmowie idzie do 116 na piechotę (`kasjusz_day1_talked` + marsz, znika pod drzwiami), Dzień 2 od razu, po konfrontacji marsz do domu (`kasjusz_water_incident` + `kasjusz_back_home_116`), Dzień 3 ukryty
-- [x] Kasjusz woda po ekspedycji: `d1_kasjusz` (wymagana, nie opcjonalna) dostarcza się pod drzwi 116 po `d1_ekspedycja` — gałąź w `Dialog116Kasjusz.json` (za wcześnie / brak wody / oddanie + `d1_dostawa:kasjusz_extra`), bramka wodna `has_water` → `count_water >= 1`
-- [x] `assets/tasks/tasks.json`: full Day 1 chain (`d1_zapasy→d1_uzupelnij`, `d1_regulamin`, `d1_piwnica→d1_paliwo`, `d1_spis→d1_ekspedycja→d1_dostawa→d1_wieczor`, residents) with `day/objectives/stars_max/requires/unlocks`
+- [x] Kasjusz woda po ekspedycji: `d1_kasjusz` — osobne zadanie dostawy pod drzwi 116 po `d1_ekspedycja` (za wcześnie / brak wody / oddanie), bramka wodna `has_water` → `count_water >= 1`
+- [x] `assets/tasks/tasks.json`: full Day 1 chain with individual delivery tasks for Antonina, Julia and Karolina/Marek, all required before `d1_wieczor`
 
 ## Day 1 — expedition + evening (done, no timer per decision)
 
 - [x] One-shop limit enforced by `ShopManager`; no timer (decision: 1 shop/day is the only limit)
 - [x] `dwor_map.gd`: pojedynczy wybór „Gotowy? Tak/Nie” w `DoorToDwor.json` na klatce (tekst z dawnego `ExpeditionIntro.json` scalony w gałąź „Tak”, plik usunięty), `d1_ekspedycja` grant/report/complete przy prawdziwym wejściu do sklepu, supply auto-complete
 - [x] `shop_interior.gd`: stock aligned to game.md (Stonka needs crowbar from basement; crowbar removed from `stonka_dialog`), supply auto-complete on pickup
-- [x] Door-to-door delivery loop (TakeItem + CompleteTask in `_active` dialogs + `CompleteTask:d1_dostawa` attempts)
+- [x] Door-to-door delivery loop (TakeItem + CompleteTask in `_active` dialogs; deliveries tracked as separate tasks)
 - [x] Evening: bed → `EveningSleep.json` → `day1_complete`, stay in apartment with banner (decision: no scene change, no EndDay yet)
 
 ## Day 2 (spec complete in `game.md`, audit B1–B13)
 
 - [x] 7:30 wake + evacuation-tomorrow RCB alert (`SetFlag`, `RCBAlert`) — `Day2Wakeup.json` + `CampaignManager._send_day2_rcb_alert()` (flaga `day2_rcb_sent`, SMS RCB 07:30, tekst z game.md) przy wejściu w Dzień 2
-- [x] Reception intercom stranger choice dialog (let in vs refuse) — `DomofonStranger.json` + skrót w `ReceptionDesk.json` hub D2 (flaga `stranger_let_in`, `ChangeInfection:40`)
-- [x] Infection path: let in → infection → death → game-over — `EveningSleep.json` gałąź `stranger_let_in` + `D3Evacuation.json` gałąź infected → `GameOver:ending_3` (obsługa w `CampaignManager`), `bad_ending` + zapis do wczytania przez `SaveManager.load_game()`
-- [x] Kasjusz confrontation: oskarżenie o zatrutą wodę TYLKO po faktycznej dostawie (`task_completed_d1_kasjusz` / `task_obj_d1_dostawa_kasjusz_extra` / `has_water`, łańcuch IF), inaczej ogólna niechęć bez oskarżenia; 2 gałęzie (calm vs confront) — `Kasjusz_konfrontacja_na_recepcji.json`, auto-start po podejściu, `ChangePanic`/`ChangeTrust`, flagi `kasjusz_water_*` + `kasjusz_back_home_116` (po konfrontacji NPC wraca do 116, Dzień 3 tylko głos zza drzwi)
+- [x] Removed the discarded Day 2 stranger/intercom story beat and its infection/game-over branches.
+- [x] Kasjusz confrontation: oskarżenie o zatrutą wodę TYLKO po faktycznej dostawie (`task_completed_d1_kasjusz` / `has_water`), inaczej ogólna niechęć bez oskarżenia; 2 gałęzie (calm vs confront) — `Kasjusz_konfrontacja_na_recepcji.json`, auto-start po podejściu, `ChangePanic`/`ChangeTrust`, flagi `kasjusz_water_*` + `kasjusz_back_home_116` (po konfrontacji NPC wraca do 116, Dzień 3 tylko głos zza drzwi)
 - [x] `day1_shop` flag (apteka/sklep/stonka/galeria) set during Day 1 expedition — **source of truth for Day 2 needs** (audit B7) — `ShopManager.enter_shop()` zapisuje `day1_shop` + `day1_shop_<id>` we flagach
 - [x] Karolina call: two cases (insulin vs baton) driven by the flag, not by inventory — `Day2KarolinaCall.json` (`day1_shop_apteka/galeria` → insulina, inaczej baton; warianty 1/3/4 z game.md)
 - [x] Antonina call: heart meds (if not delivered) else food (apteka route) — batteries only as optional 3★ objective — `Day2AntoninaCall.json` (`task_completed_d1_antonina_leki` rozgałęzia; baterie = P1 opcjonalnie, `unlocks → d2_julia_woda`)
@@ -65,7 +64,7 @@ godot --headless --quit
 - [x] Priority choices: implement only variants 1, 3, 4 (2/5/6 are unreachable — `game.md` „Weryfikacja logiki dnia 2”)
 - [x] Fuel choice warning UI: „Marek nie dotrwa do wieczora” before game over (audit B4) — ostrzeżenie w `Day2Power.json` i hubie recepcji
 - [x] Night: no power = darkness + trust penalty, no game over — flaga `blackout` → `day_atmosphere.gd` wymusza noc + `ChangeTrust:-10`
-- [x] `tasks.json`: Day 2 chain (`d2_pobudka → d2_telefon → d2_zasilanie → d2_wyprawa → d2_dostawa`) with `stars_max` + optional objectives + `d2_antonina_baterie`, `d2_julia_woda`, `d2_marek_insulina`; drzwi 118/114 dopisują `TaskObjective:d2_dostawa:*` przy dostawie
+- [x] `tasks.json`: Day 2 chain (`d2_pobudka → d2_zasilanie → d2_wyprawa → d2_dostawa`) with `stars_max` + optional objectives + `d2_antonina_baterie`, `d2_julia_woda`, `d2_marek_insulina`; drzwi 118/114 dopisują `TaskObjective:d2_dostawa:*` przy dostawie
 - [x] `shop_interior.gd`: Galeria + `sugar_food` + `hearing_batteries` (audit B12) — w `SHOP_DATA` od dawna; dopisano D2/D3 taski do auto-complete przy podniesieniu
 
 ## Day 3 — evacuation (spec complete in `game.md`, payoff open)
@@ -80,7 +79,7 @@ godot --headless --quit
 
 ## Blockers before Day 2 implementation
 
-- [ ] **B1** Day 1 is unwinnable: bed requires `d1_dostawa` = all 3 deliveries, impossible with one shop (Antonina needs food+meds; paper only in Sklep). Fix gate to `d1_ekspedycja` (or make deliveries optional/star-based).
+- [ ] **B1** Day 1 is unwinnable: bed requires all three resident deliveries, which may be impossible with one shop (Antonina needs food+meds; paper only in Sklep). Revisit the bed gate or make deliveries optional/star-based.
 - [ ] **B2** Antonina: food + heart meds never in one shop (apteka has no food).
 - [ ] **B3** `toilet_paper` only in Sklep — keep it and treat as canon (required by Karolina).
 - [ ] **B5** Timeline: Day 1 = 13.12, Day 2 = 14.12, Day 3 = 15.12; change premise „96 godzin” → „72 godziny”.

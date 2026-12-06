@@ -149,12 +149,6 @@
 			"type": "if",
 			"condition": "task_completed_d1_kasjusz",
 			"next_true": "day2_1",
-			"next_false": "day2_water_check2"
-		},
-		"day2_water_check2": {
-			"type": "if",
-			"condition": "task_obj_d1_dostawa_kasjusz_extra",
-			"next_true": "day2_1",
 			"next_false": "day2_water_check3"
 		},
 		"day2_water_check3": {

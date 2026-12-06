@@ -568,54 +568,6 @@ Dodatkowe informacje zostaną przekazane w kolejnych komunikatach.
 
 Z po przebudzeniu i ogarnięciu się schodzisz na recepcję. 
 
-Planując dzisiejszy dzień, nagle dobiega Cię dzwonek domofonu. 
-
-Adam: 
-
-- Słucham? Kto tam?
-
-Nieznajomy:
-
-- Proszę wpuść mnie. Na dworze jest zimno, a ja mam tylko bluzę... 
-
-Adam: 
-
-- Dlaczego nie jesteś u siebie? Wiesz jak jest niebezpiecznie na dworze?\! 
-
-Nieznajomy: 
-
-- Wyszedłem po zapasy i szukałem tak długo aż się zgubiłem. Proszę wpuść mnie. 
-
-Adam (decyzja)
-
-- Wpuść nieznajomego i złam zasady.  
-- Przestrzegaj zasad i odmów. 
-
-Adam (odmowa)
-
-- Nie będę ryzykował życia swoich przyjaciół. Niestety nie mogę Cię wpuścić. 
-
-Nieznajomy
-
-- Ale przecież nie jestem zarażony.
-
-Adam (zaproszenie)
-
-- Jesteś w potrzebie. Zapraszam do środka, mam trochę zapasów w mieszkaniu. 
-
-Adam (wybór)
-
-- Nie ma na to dowodów. Ten wirus jest niebezpieczny. Nie ryzykuję.  
-- Wsumie racja. Wybacz zbyt pochopnie cię oceniłem. W swoim mieszkaniu mam trochę zapasów nr 117\. Zapraszam do środka.
-
-—------------------------------------------------------------------------------------------------------------------------
-
-Jeśli adam otworzy nieznajomemu drzwi to się zarazi i wkrótce umrze, to skutkuje końcem gry i rozpoczęciem jej od ostatniego save.  Rozmywa się ekran i w ogóle. 
-
-—------------------------------------------------------------------------------------------------------------------------
-
-Jeśli nie otworzy to gra toczy się dalej
-
 —------------------------------------------------------------------------------------------------------------------------
 
 Do recepcji przychodzi Kasjusz

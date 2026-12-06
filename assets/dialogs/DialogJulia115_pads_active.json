@@ -49,12 +49,12 @@
 		},
 		"dostawa": {
 			"text": "",
-			"emit": "TaskObjective:d1_dostawa:julia:1",
+			"emit": "TaskObjective:d1_dostawa_julia:dostawa:1",
 			"next": "dostawa2"
 		},
 		"dostawa2": {
 			"text": "",
-			"emit": "CompleteTask:d1_dostawa",
+			"emit": "CompleteTask:d1_dostawa_julia",
 			"next": "zamknij"
 		}
 	}
