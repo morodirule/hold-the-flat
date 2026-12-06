@@ -17,7 +17,6 @@
 [ext_resource type="Script" uid="uid://byyxpcijs8r2n" path="res://assets/modules/drzwi_kol.gd" id="15_wn8w3"]
 [ext_resource type="Script" uid="uid://dddei6b5ug3ie" path="res://assets/scripts/evening_sleep_sequence.gd" id="16_evening"]
 [ext_resource type="PackedScene" uid="uid://dhire35pd0cjs" path="res://assets/models/mieszkanie_collider.glb" id="17_collider"]
-[ext_resource type="Script" uid="uid://b5oa0egvka412" path="res://assets/scripts/d3_backpack_timer.gd" id="18_timer"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_yqdgo"]
 sky_top_color = Color(0.35, 0.55, 0.95, 1)
@@ -167,8 +166,6 @@ script = ExtResource("9_intro")
 [node name="EveningSleepSequence" type="Node" parent="UI" unique_id=1234567892]
 script = ExtResource("16_evening")
 
-[node name="D3BackpackTimer" type="Node" parent="UI" unique_id=1234567893]
-script = ExtResource("18_timer")
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3175001, 0.63263416, -2.3054304)

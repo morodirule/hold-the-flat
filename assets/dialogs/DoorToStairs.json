@@ -1,6 +1,6 @@
 {
 	"id": "DoorToStairs",
-	"start": "check_thought",
+	"start": "d3_gate",
 	"lines": {
 		"check_thought": {
 			"type": "if",
@@ -34,12 +34,29 @@
 		"linia": {
 			"text": "",
 			"end": true
+		},
+		"d3_gate": {
+			"type": "if",
+			"condition": "d3_packing_ready",
+			"next_true": "d3_gate2",
+			"next_false": "check_thought"
+		},
+		"d3_gate2": {
+			"type": "if",
+			"condition": "backpack_ready",
+			"next_true": "check_thought",
+			"next_false": "d3_blocked"
+		},
+		"d3_blocked": {
+			"speaker": "Adam",
+			"text": "Nie mogę teraz wyjść. Muszę zebrać wszystkie rzeczy do plecaka.",
+			"end": true
 		}
 	},
 	"_editor": {
 		"positions": {
 			"__start__": [
-				-531.0813598632813,
+				-531.0813598632812,
 				-204.08953857421875
 			],
 			"check_thought": [
@@ -47,7 +64,7 @@
 				-264.8207702636719
 			],
 			"mysl1": [
-				228.32192993164063,
+				228.32192993164062,
 				-850.5953979492188
 			],
 			"zapamietaj": [
