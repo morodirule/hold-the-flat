@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://7vnh345dutud" path="res://assets/scenes/prefabs/dialog_trigger.tscn" id="8_trigger"]
 [ext_resource type="PackedScene" uid="uid://1hsr4fokw6t" path="res://assets/models/lom.glb" id="10_asmp5"]
 [ext_resource type="Script" uid="uid://wbxjswy568yq" path="res://assets/scripts/basement_entry.gd" id="10_entry"]
+[ext_resource type="PackedScene" uid="uid://7r0uofmll1ws" path="res://assets/models/maska.glb" id="11_jwlxj"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_asmp5"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -814,10 +815,10 @@ surface_material_override/0 = SubResource("StandardMaterial3D_r3n7l")
 script = ExtResource("10_entry")
 
 [node name="lom" parent="." unique_id=1174883430 instance=ExtResource("10_asmp5")]
-transform = Transform3D(-0.008069673, 0, -0.3523925, 0, 0.98120975, 0, 0.3531704, 0, -0.008051897, 0.875824, 1.008655, -0.041792512)
+transform = Transform3D(0.119249925, 0, -0.6040847, 0, 1.1112756, 0, 0.7036602, 0, 0.10237477, 0.875824, 1.0472522, -0.35861742)
 
 [node name="Lom" parent="lom" unique_id=900300103 instance=ExtResource("6_interact")]
-transform = Transform3D(-0.025865486, 0, 1.1320069, 0, 0.40766007, 0, -1.1345056, 0, -0.025922585, -0.4492603, -0.56124604, 0.65943456)
+transform = Transform3D(-0.00911722, 0, 0.39989614, 0, 0.40000007, 0, -0.39989612, 0, -0.009117216, -0.43547225, -0.56124616, 0.5646639)
 prompt_text = "[E] Weź łom"
 one_shot = true
 complete_task_id = "d1_lom"
@@ -827,3 +828,12 @@ disappear_node = NodePath("..")
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=797654364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8324435, 2.7095613, -1.0564983)
 light_energy = 0.256
+
+[node name="maska" parent="." unique_id=1416480556 instance=ExtResource("11_jwlxj")]
+transform = Transform3D(-0.0036313178, -0.26911157, 0, 0.31364465, -0.0031157224, 0, 0, 0, 0.3353664, -0.36549997, 0.5903527, -2.5252745)
+
+[node name="Maska" parent="maska" unique_id=900300102 instance=ExtResource("6_interact")]
+transform = Transform3D(-0.014763534, 1.2751578, 0, -1.4861733, -0.01720663, 0, 0, 0, 1.1927255, -0.4630078, 0.42972636, 0.26008415)
+prompt_text = "[E] Weź maskę"
+one_shot = true
+give_item = "mask"

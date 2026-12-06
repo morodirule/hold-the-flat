@@ -238,6 +238,36 @@ outline_size = 8
 [node name="drzwi" parent="Interactables" unique_id=1789091589 instance=ExtResource("4_mohgs")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -14.780235, 5.5879655, -30.34086)
 
+[node name="Label3D" type="Label3D" parent="Interactables/drzwi" unique_id=384826142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38783073, 1.703598, 0.33434868)
+modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
+text = "117"
+
+[node name="Label3D4" type="Label3D" parent="Interactables/drzwi" unique_id=2106633929]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.38783073, 1.703598, 4.034834)
+modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
+text = "118"
+
+[node name="Label3D5" type="Label3D" parent="Interactables/drzwi" unique_id=1714354314]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.38783073, -1.297801, 4.034834)
+modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
+text = "115"
+
+[node name="Label3D6" type="Label3D" parent="Interactables/drzwi" unique_id=1863737143]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.38783073, -3.9117684, 4.034834)
+modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
+text = "113"
+
+[node name="Label3D2" type="Label3D" parent="Interactables/drzwi" unique_id=1503655136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38783073, -1.1860857, 0.33434868)
+modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
+text = "116"
+
+[node name="Label3D3" type="Label3D" parent="Interactables/drzwi" unique_id=1401366349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38783073, -4.045777, 0.33434868)
+modulate = Color(0.21116823, 0.10806104, 0.01129583, 1)
+text = "114"
+
 [node name="ExitDworDoor" parent="." unique_id=900400119 instance=ExtResource("4_mohgs")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -17.475271, -0.49116245, -33.49539)
 SignalName = "ExitToDwor"
