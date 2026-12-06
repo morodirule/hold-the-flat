@@ -117,6 +117,7 @@ func _start_cutscene() -> void:
 
 	if not _late_ending:
 		_play_end_music()
+		_fade_out_rotor_sound()
 
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm != null and dm.has_method("clear_prompt"):
@@ -315,3 +316,10 @@ func _play_rotor_sound() -> void:
 	add_child(_rotor_sound)
 	_rotor_sound.finished.connect(_rotor_sound.play)
 	_rotor_sound.play()
+
+func _fade_out_rotor_sound(duration: float = 2.5) -> void:
+	if _rotor_sound == null:
+		return
+	var tween := create_tween()
+	tween.tween_property(_rotor_sound, "volume_db", -40.0, maxf(0.1, duration)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_rotor_sound.stop)
