@@ -12,7 +12,12 @@
 			"type": "if",
 			"condition": "task_completed_d1_zapasy",
 			"next_true": "already_checked",
-			"next_false": "d1_empty"
+			"next_false": "d1_open"
+		},
+		"d1_open": {
+			"text": "",
+			"emit": "OpenFridge",
+			"next": "d1_empty"
 		},
 		"d1_empty": {
 			"speaker": "",

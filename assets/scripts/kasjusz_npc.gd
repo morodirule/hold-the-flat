@@ -51,6 +51,8 @@ const DAY1_TALKED_FLAG := "kasjusz_day1_talked"
 @export var walk_stop_distance: float = 0.6
 ## Edytowalna Path3D do mieszkania 116.
 @export var walk_path_node_path: NodePath = ^"../../WalkPath_Kasjusz"
+## Korekta kierunku, gdy osie modelu nie zgadzają się z kierunkiem ścieżki.
+@export var walk_facing_offset_degrees: float = 90.0
 
 var _model: Node3D = null
 var _collision: CollisionShape3D = null
@@ -116,8 +118,8 @@ func _process(delta: float) -> void:
 	var ahead := curve_transform * curve.sample_baked(minf(_walk_distance + 0.15, _walk_length))
 	var direction := ahead - global_position
 	if direction.length_squared() > 0.0001:
-		# The model faces local +Z; yaw follows the curve's tangent.
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), clampf(delta * 8.0, 0.0, 1.0))
+		var target_yaw := atan2(direction.x, direction.z) + deg_to_rad(walk_facing_offset_degrees)
+		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * 8.0, 0.0, 1.0))
 	if _walk_distance >= _walk_length - walk_stop_distance:
 		_walking = false
 		_refresh()
