@@ -48,7 +48,13 @@ func SwitchScene() -> void:
 
 func toggle_door() -> void:
 	is_open = !is_open
-	
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null:
+		if is_open and am.has_method("play_door_open"):
+			am.call("play_door_open")
+		elif not is_open and am.has_method("play_door_close"):
+			am.call("play_door_close")
+
 	if tween:
 		tween.kill()
 		

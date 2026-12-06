@@ -70,6 +70,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _manager != null and _manager.has_method("start_dialog"):
 			var ok: bool = bool(_manager.call("start_dialog", _resolve_dialog_path()))
+			if ok:
+				_play_knock()
 			if ok and one_shot:
 				_used = true
 
@@ -258,3 +260,10 @@ func _is_player(body: Node) -> bool:
 		return true
 	# Fallback dla sceny bez grupy: Player to CharacterBody3D z kamerą.
 	return body is CharacterBody3D and body.get_node_or_null("Camera3D") != null
+
+
+## Pukanie do drzwi sąsiada przy starcie rozmowy (assets/sounds/pukanie.wav).
+func _play_knock() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_knock"):
+		am.call("play_knock")

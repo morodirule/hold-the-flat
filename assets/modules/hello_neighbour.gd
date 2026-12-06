@@ -30,10 +30,21 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 func toggle_door() -> void:
 	print("Opening")
 	is_open = !is_open
-	
+	_play_door_sound()
+
 	if tween:
 		tween.kill()
-		
+
 	tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var target_angle = closed_rotation + open_angle if is_open else closed_rotation
 	tween.tween_property(self, "rotation_degrees:y", target_angle, rotation_duration)
+
+
+func _play_door_sound() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am == null:
+		return
+	if is_open and am.has_method("play_door_open"):
+		am.call("play_door_open")
+	elif not is_open and am.has_method("play_door_close"):
+		am.call("play_door_close")
