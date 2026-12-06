@@ -1,0 +1,128 @@
+{
+	"id": "Day2Power",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d2_zasilanie",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Adam",
+			"text": "Agregat ogarnięty. Wracam do zadań.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "blackout"
+		},
+		"blackout": {
+			"speaker": "",
+			"text": "Światła gasną w całym budynku. Cholera! Jeszcze tego mi brakowało.",
+			"next": "check_poured"
+		},
+		"check_poured": {
+			"type": "if",
+			"condition": "fuel_poured",
+			"next_true": "poured_ok",
+			"next_false": "check_has_fuel"
+		},
+		"poured_ok": {
+			"speaker": "Adam",
+			"text": "Agregat został zalany wczoraj. Po chwili prąd wraca. Uff.",
+			"next": "flag_power"
+		},
+		"flag_power": {
+			"text": "",
+			"emit": "SetFlag:power_restored:true",
+			"next": "obj"
+		},
+		"check_has_fuel": {
+			"type": "if",
+			"condition": "has_fuel",
+			"next_true": "choice_fuel",
+			"next_false": "no_fuel"
+		},
+		"choice_fuel": {
+			"speaker": "Adam",
+			"text": "Mam paliwo. Ale Karolina czeka na insulinę... Marek nie dotrwa do wieczora bez pomocy!",
+			"choices": [
+				{
+					"text": "Priorytet: apteka / potrzeby Marka. Nie ociągam się.",
+					"next": "prio_shop"
+				},
+				{
+					"text": "Najpierw zaleję agregat, potem sklep.",
+					"next": "pour_now"
+				}
+			]
+		},
+		"prio_shop": {
+			"speaker": "Adam",
+			"text": "Najpierw sklep, prąd naprawię po powrocie. Blok prześpi noc po ciemku.",
+			"next": "flag_blackout"
+		},
+		"flag_blackout": {
+			"text": "",
+			"emit": "SetFlag:blackout:true",
+			"next": "trust_down"
+		},
+		"trust_down": {
+			"text": "",
+			"emit": "ChangeTrust:-10",
+			"next": "obj"
+		},
+		"pour_now": {
+			"speaker": "Adam",
+			"text": "Dolewam paliwo do agregatu.",
+			"next": "take"
+		},
+		"take": {
+			"text": "",
+			"emit": "TakeItem:fuel:1",
+			"next": "flag_poured"
+		},
+		"flag_poured": {
+			"text": "",
+			"emit": "SetFlag:fuel_poured:true",
+			"next": "flag_power2"
+		},
+		"flag_power2": {
+			"text": "",
+			"emit": "SetFlag:power_restored:true",
+			"next": "after_pour"
+		},
+		"after_pour": {
+			"speaker": "",
+			"text": "Agregat mruczy. Światła wracają.",
+			"next": "obj"
+		},
+		"no_fuel": {
+			"speaker": "Adam",
+			"text": "Nie mam paliwa. Idę prosto do sklepu. Dziś blok prześpi noc po ciemku, ale nikt przez to nie umrze.",
+			"next": "flag_blackout2"
+		},
+		"flag_blackout2": {
+			"text": "",
+			"emit": "SetFlag:blackout:true",
+			"next": "trust_down2"
+		},
+		"trust_down2": {
+			"text": "",
+			"emit": "ChangeTrust:-10",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_zasilanie:agregat:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_zasilanie",
+			"end": true
+		}
+	}
+}

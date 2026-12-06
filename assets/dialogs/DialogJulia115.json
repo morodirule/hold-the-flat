@@ -67,12 +67,12 @@
 		},
 		"linia_7": {
 			"speaker": "Julia",
-			"text": "Przydałoby się jedzenie i woda. Nie robiłam większych zakupów przed tym wszystkim.",
+			"text": "Przydałoby się jedzenie, woda, jedzenie i podpaski. Nie robiłam większych zakupów przed tym wszystkim.",
 			"next": "linia_10"
 		},
 		"linia_8": {
 			"speaker": "Julia",
-			"text": "Przydałoby się jedzenie i woda. Nie robiłam większych zakupów przed tym wszystkim.",
+			"text": "Przydałoby się jedzenie, woda, jedzenie i podpaski. Nie robiłam większych zakupów przed tym wszystkim.",
 			"choices": [
 				{
 					"text": "Czy ma pani jakieś szczególne potrzeby zdrowotne albo potrzebuje leków?",

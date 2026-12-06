@@ -66,6 +66,10 @@ signal activation_blocked(reason: String)
 
 @export_group("Scena")
 @export_file("*.tscn") var target_scene: String = ""
+## Wymagany sygnał z dialogu (emit), bez którego scena się NIE zmieni.
+## Np. BackHome wymaga "EnterHouse", więc wybór "Nie" zostawia gracza.
+## Puste = po dialogu scena zmienia się zawsze (jak dotąd).
+@export var require_signal: String = ""
 ## Nazwa Marker3D w SpawnPoints sceny docelowej (gdzie pojawi się gracz).
 @export var target_spawn: String = ""
 ## Opcjonalny węzeł do ukrycia po użyciu / gdy one-shot jest już zużyty.
@@ -82,6 +86,8 @@ var _used: bool = false
 var _manager: Node = null
 var _hold_timer: float = 0.0
 var _waiting_dialog: bool = false
+## Czy wymagany sygnał (require_signal) padł w bieżącym dialogu.
+var _signal_seen: bool = false
 
 
 func _ready() -> void:
@@ -91,6 +97,8 @@ func _ready() -> void:
 	if _manager != null:
 		if not _manager.is_connected("dialog_finished", _on_dialog_finished):
 			_manager.connect("dialog_finished", _on_dialog_finished)
+		if _manager.has_signal("signal_requested") and not _manager.is_connected("signal_requested", _on_signal_requested):
+			_manager.connect("signal_requested", _on_signal_requested)
 	_connect_task_signals()
 	_maybe_consume_if_owned()
 	_maybe_disappear_if_done()
@@ -214,6 +222,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _manager == null or bool(_manager.get("is_active")):
 		_hold_timer = 0.0
+		if _manager != null and _manager.has_method("clear_hold_progress"):
+			_manager.call("clear_hold_progress", self)
 		return
 	if hold_seconds <= 0.0:
 		# Bezpiecznik promptu jak w DialogTrigger.
@@ -222,17 +232,22 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_pressed(action_name):
 		_hold_timer += delta
-		if _manager.has_method("refresh_prompt_for"):
-			var pct := int(clampf(_hold_timer / hold_seconds, 0.0, 1.0) * 100.0)
-			_manager.call("refresh_prompt_for", self, "%s (%d%%)" % [_display_prompt(), pct])
+		var ratio := clampf(_hold_timer / hold_seconds, 0.0, 1.0)
+		if _manager != null and _manager.has_method("set_hold_progress"):
+			_manager.call("set_hold_progress", self, ratio)
 		if _hold_timer >= hold_seconds:
 			_hold_timer = 0.0
+			if _manager != null and _manager.has_method("clear_hold_progress"):
+				_manager.call("clear_hold_progress", self)
 			_try_activate()
 	else:
 		if _hold_timer > 0.0:
 			_hold_timer = 0.0
-			if _manager.has_method("refresh_prompt_for"):
-				_manager.call("refresh_prompt_for", self, _display_prompt())
+			if _manager != null:
+				if _manager.has_method("refresh_prompt_for"):
+					_manager.call("refresh_prompt_for", self, _display_prompt())
+				if _manager.has_method("clear_hold_progress"):
+					_manager.call("clear_hold_progress", self)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -252,6 +267,8 @@ func _on_body_exited(body: Node3D) -> void:
 		return
 	_player_in_range = false
 	_hold_timer = 0.0
+	if _manager != null and _manager.has_method("clear_hold_progress"):
+		_manager.call("clear_hold_progress", self)
 	if _manager != null and _manager.has_method("clear_prompt"):
 		if not bool(_manager.get("is_active")):
 			_manager.call("clear_prompt", self)
@@ -261,17 +278,38 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 	if not _waiting_dialog:
 		return
 	# Reaguj tylko na własny dialog.
-	if dialog_id.strip_edges() != "" and dialog_id.strip_edges() != _dialog_id:
+	if _effective_dialog_id() != _dialog_id:
 		return
 	_waiting_dialog = false
 	_apply_rewards()
 	_maybe_disappear_if_done()
 	_update_appear()
 	_after_activation()
+	_signal_seen = false
 	# Pokaż prompt ponownie, jeśli gracz dalej stoi w strefie.
 	if _player_in_range and not (_used and one_shot):
 		if _manager != null and _manager.has_method("set_prompt"):
 			_manager.call("set_prompt", _display_prompt(), self)
+
+
+## Zapamiętuje wymagany sygnał z własnego dialogu (bramka require_signal).
+func _on_signal_requested(signal_name: String, dialog_id: String, _line_id: String) -> void:
+	if require_signal.strip_edges() == "":
+		return
+	if signal_name != require_signal.strip_edges():
+		return
+	if _effective_dialog_id() != dialog_id:
+		return
+	_signal_seen = true
+
+
+## Id dialogu: export albo nazwa pliku (jak DialogTrigger).
+func _effective_dialog_id() -> String:
+	if dialog_id.strip_edges() != "":
+		return dialog_id.strip_edges()
+	if dialog_json_path.strip_edges() != "":
+		return dialog_json_path.get_file().get_basename()
+	return ""
 
 
 func _try_activate() -> void:
@@ -298,6 +336,7 @@ func _try_activate() -> void:
 			inv.call("remove_item", require_item.strip_edges(), maxi(require_count, 1))
 	if dialog_json_path.strip_edges() != "":
 		if _manager != null and _manager.has_method("start_dialog"):
+			_signal_seen = false
 			var ok: bool = bool(_manager.call("start_dialog", dialog_json_path.strip_edges()))
 			if ok:
 				_play_activation_sound()
@@ -348,6 +387,10 @@ func _after_activation() -> void:
 func _go_to_scene() -> void:
 	var path := target_scene.strip_edges()
 	if path == "":
+		return
+	# Bramka sygnału: bez wymaganego emit (np. wybór "Nie" w drzwiach)
+	# scena nie może się zmienić — gracz zostaje.
+	if require_signal.strip_edges() != "" and not _signal_seen:
 		return
 	_play_door_sound()
 	# Odczekaj koniec dialogu / klatkę, żeby prompt zdążył zniknąć.

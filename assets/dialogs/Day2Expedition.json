@@ -1,0 +1,42 @@
+{
+	"id": "Day2Expedition",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d2_wyprawa",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Adam",
+			"text": "Dziś już byłem na wyprawie. Limit: jeden sklep dziennie.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "brief"
+		},
+		"brief": {
+			"speaker": "Adam",
+			"text": "Mogę pójść tylko do jednego sklepu. W aptece są leki na serce i insulina, w Galerii paliwo, w sklepie spożywczym jedzenie, a w Stonce produkty, które otworzę łomem.",
+			"next": "warn"
+		},
+		"warn": {
+			"speaker": "Adam",
+			"text": "Jeśli wybiorę paliwo zamiast apteki, a Marek będzie czekał na insulinę, może nie dotrwać do wieczora.",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_wyprawa:sklep:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_wyprawa",
+			"end": true
+		}
+	}
+}

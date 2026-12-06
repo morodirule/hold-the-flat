@@ -94,6 +94,15 @@ func enter_shop(shop_id: String) -> bool:
 		return false
 	visited_shop_today = shop_id
 	visited_day = current_day
+	# Source of truth Dnia 2: flaga day1_shop (+ warianty) w DialogManager.
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null:
+		var flags: Dictionary = dm.get("flags")
+		if int(current_day) == 1:
+			flags["day1_shop"] = shop_id
+			flags["day1_shop_" + shop_id] = true
+		flags["shop_day_%d" % int(current_day)] = shop_id
+		flags["shop_" + shop_id] = true
 	# Milestone czasu ekspedycji: ten sam koszt dla wszystkich sklepów (raz na dzień).
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm != null and cm.has_method("register_expedition_milestone"):

@@ -99,6 +99,21 @@ text = "[E] Rozmawiaj"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="HoldProgress" type="ProgressBar" parent="DialogLayer"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 760.0
+offset_top = -182.0
+offset_right = -760.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+max_value = 100.0
+show_percentage = false
+
 [node name="DialogBox" type="PanelContainer" parent="DialogLayer" unique_id=405661200]
 anchors_preset = 12
 anchor_top = 1.0

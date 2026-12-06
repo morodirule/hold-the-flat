@@ -7,6 +7,7 @@ extends Control
 @export var chars_per_second: float = 45.0
 
 @onready var _prompt: Label = $DialogLayer/PromptLabel
+@onready var _holdbar: ProgressBar = $DialogLayer/HoldProgress
 @onready var _box: PanelContainer = $DialogLayer/DialogBox
 @onready var _speaker: Label = $DialogLayer/DialogBox/VBox/SpeakerLabel
 @onready var _text: RichTextLabel = $DialogLayer/DialogBox/VBox/TextLabel
@@ -40,6 +41,11 @@ func _ready() -> void:
 		_settings.settings_changed.connect(_on_settings_changed)
 	_box.visible = false
 	_prompt.visible = false
+	_holdbar.visible = false
+	_holdbar.min_value = 0.0
+	_holdbar.max_value = 100.0
+	_holdbar.value = 0.0
+	_holdbar.show_percentage = false
 	_arrow.visible = false
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_box.gui_input.connect(_on_box_gui_input)
@@ -110,14 +116,30 @@ func show_prompt(text: String) -> void:
 
 func hide_prompt() -> void:
 	_prompt.visible = false
+	hide_hold_progress()
 
 
 func is_prompt_visible() -> bool:
 	return is_instance_valid(_prompt) and _prompt.visible
 
 
+## Wizualny pasek postępu hold-E (Interactable.hold_seconds).
+## Pokazywany nad promptem, aktualizowany co klatkę podczas przytrzymania.
+func show_hold_progress(ratio: float) -> void:
+	if not is_instance_valid(_holdbar):
+		return
+	_holdbar.visible = true
+	_holdbar.value = clampf(ratio, 0.0, 1.0) * 100.0
+
+
+func hide_hold_progress() -> void:
+	if is_instance_valid(_holdbar):
+		_holdbar.visible = false
+
+
 func show_line(speaker: String, text: String, choices: Array) -> void:
 	hide_prompt()
+	hide_hold_progress()
 	_box.visible = true
 	_auto_time = 0.0
 	_hold_time = 0.0
@@ -175,6 +197,7 @@ func show_line(speaker: String, text: String, choices: Array) -> void:
 func hide_dialog() -> void:
 	_box.visible = false
 	hide_prompt()
+	hide_hold_progress()
 	_typing = false
 	_can_continue = false
 	_arrow.visible = false

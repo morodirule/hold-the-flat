@@ -158,6 +158,39 @@ func refresh_prompt_for(owner: Object, text: String) -> void:
 			ui.call("show_prompt", text)
 
 
+## Wymuszona aktualizacja tekstu własnego promptu.
+## W przeciwieństwie do refresh_prompt_for odświeża też widoczny label.
+func update_prompt(owner: Object, text: String) -> void:
+	if is_active:
+		return
+	if current_prompt_owner != null and current_prompt_owner != owner:
+		if is_instance_valid(current_prompt_owner):
+			return
+	current_prompt_text = text
+	current_prompt_owner = owner
+	if is_instance_valid(ui) and ui.has_method("show_prompt"):
+		ui.call("show_prompt", text)
+
+
+## Wizualny postęp hold-E dla właściciela promptu (0.0–1.0).
+func set_hold_progress(owner: Object, ratio: float) -> void:
+	if is_active:
+		return
+	if current_prompt_owner != null and current_prompt_owner != owner:
+		if is_instance_valid(current_prompt_owner):
+			return
+	if is_instance_valid(ui) and ui.has_method("show_hold_progress"):
+		ui.call("show_hold_progress", ratio)
+
+
+func clear_hold_progress(owner: Object = null) -> void:
+	if owner != null and current_prompt_owner != null and owner != current_prompt_owner:
+		if is_instance_valid(current_prompt_owner):
+			return
+	if is_instance_valid(ui) and ui.has_method("hide_hold_progress"):
+		ui.call("hide_hold_progress")
+
+
 func start_dialog(json_path: String) -> bool:
 	if is_active:
 		return false

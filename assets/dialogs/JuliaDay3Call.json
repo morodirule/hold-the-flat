@@ -1,0 +1,67 @@
+{
+	"id": "JuliaDay3Call",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d3_zapas",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Julia",
+			"text": "Dzięki za wczoraj. Widzimy się na dachu!",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest:d3_zapas",
+			"next": "ring"
+		},
+		"ring": {
+			"speaker": "",
+			"text": "Telefon z mieszkania 115. Julia mówi szybko, jakby się bała.",
+			"next": "julia1"
+		},
+		"julia1": {
+			"speaker": "Julia",
+			"text": "Cześć, Adam. Wszystko, czego chciałam, już dostałam. Dziękuję Ci bardzo. Dzwonię niestety w innej sprawie.",
+			"next": "julia2"
+		},
+		"julia2": {
+			"speaker": "Julia",
+			"text": "Chodzi o sąsiada z 116. Wczoraj słyszałam, jak wychodził chwilę przed zgaśnięciem świateł. Wydało mi się to bardzo podejrzane.",
+			"next": "julia3"
+		},
+		"julia3": {
+			"speaker": "Julia",
+			"text": "Poza tym zasady mówią, żeby nie opuszczać mieszkań. Nie chcę nikogo oskarżać, ale...",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Jasne, rozumiem. Porozmawiam z nim. Dziękuję za informację. Mam nadzieję, że widziałaś alert. Dzisiaj ewakuacja.",
+			"next": "julia4"
+		},
+		"julia4": {
+			"speaker": "Julia",
+			"text": "Tak. Dzięki za troskę.",
+			"next": "kasjusz_note"
+		},
+		"kasjusz_note": {
+			"speaker": "Adam",
+			"text": "Cholera, ten gość naprawdę wydaje się podejrzany. Ale czemu miałby sabotować nasz blok? Sam już nie wiem. Muszę to sprawdzić.",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d3_zapas:julia:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d3_zapas",
+			"end": true
+		}
+	}
+}

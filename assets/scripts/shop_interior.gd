@@ -10,9 +10,11 @@ extends Control
 ## Sceny: res://assets/scenes/levels/sklep_sklep.tscn,
 ##        sklep_apteka.tscn, sklep_stonka.tscn, sklep_galeria.tscn —
 ##        każda ustawia tylko `shop_id`.
-## Towar na półce (klik / Enter / pad A) WYBIERA go na ladę, przycisk
-## "Wziąć" (albo drugie kliknięcie tego samego towaru) dodaje towar
-## do InventoryManager. Powrót → mapa dworu.
+## Klik półki (klik / Enter / pad A) OD RAZU bierze towar do InventoryManager
+## i wraca na mapę dworu. Przycisk "Wziąć" (przycisk wziac.png) robi to samo
+## dla podświetlonego towaru — a gdy nie ma czego wziąć (Stonka bez łomu,
+## pusta półka), działa jak zwykły powrót. Osobnego przycisku "Wróć" nie ma.
+## Esc też wychodzi bez brania.
 ##
 ## Uwaga: limit "1 sklep / dzień" nadal pilnuje ShopManager na mapie dworu.
 ## Ten ekran go nie powtarza — nie dubluj logiki dnia.
@@ -150,8 +152,10 @@ var _selected: Node = null
 var _counter_label: Label = null
 var _take_button: TextureButton = null
 var _feedback: Label = null
-var _back_button: Button = null
 var _accent: Color = Color(0.95, 0.78, 0.40)
+## Po wzięciu towaru (albo wyjściu) od razu wracamy na dwór — blokuje
+## podwójny powrót, gdyby sygnał picked_up przyszedł dwa razy.
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -268,6 +272,8 @@ func _fill_shelf(layer: Control) -> void:
 
 
 ## Leczka: nazwa towaru na froncie lady + przycisk "Wziąć".
+## Przycisk bierze podświetlony towar i wraca na dwór; gdy nie ma czego
+## wziąć (Stonka bez łomu, półka pusta), wraca bez brania jak dawny "Wróć".
 func _build_counter() -> void:
 	_counter_label = Label.new()
 	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -296,14 +302,9 @@ func _build_counter() -> void:
 
 
 ## Minimalny chrome, żeby nie zasłaniać ilustracji.
+## Bez osobnego przycisku "Wróć": wychodzi się towarem (klik/WEŹ),
+## przyciskiem WEŹ na pustej ladzie albo Esc.
 func _build_chrome() -> void:
-	_back_button = Button.new()
-	_back_button.text = "← Wróć"
-	_back_button.add_theme_font_size_override("font_size", 22)
-	_place_rect(_back_button, Rect2(32, 24, 220, 56))
-	_back_button.pressed.connect(_on_back_pressed)
-	add_child(_back_button)
-
 	_feedback = Label.new()
 	_feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_feedback.add_theme_font_size_override("font_size", 22)
@@ -315,7 +316,7 @@ func _build_chrome() -> void:
 	add_child(_feedback)
 
 	var hint := Label.new()
-	hint.text = "Klik / Enter — wybierz · Wziąć — zabierz · Esc — pauza"
+	hint.text = "Klik / Enter — weź i wróć · Esc — wyjdź bez brania"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 18)
@@ -355,22 +356,19 @@ func _on_shelf_pressed(pickup: Node) -> void:
 		return
 	if bool(pickup.get("disabled")):
 		return
-	# Drugie kliknięcie tego samego towaru od razu go bierze.
-	if _selected == pickup and pickup.has_method("pick_up"):
-		pickup.call("pick_up")
-		return
+	# Pierwsze kliknięcie od razu bierze towar i wraca na dwór.
 	_select_pickup(pickup)
-	if pickup is Control:
-		(pickup as Control).grab_focus()
+	if pickup.has_method("pick_up"):
+		pickup.call("pick_up")
 
 
 func _on_take_pressed() -> void:
-	if not is_instance_valid(_selected):
-		return
-	if bool(_selected.get("disabled")):
-		return
-	if _selected.has_method("pick_up"):
-		_selected.call("pick_up")
+	# WEŹ działa jak powrót: bierze podświetlony towar (gdy jest) i wraca.
+	if is_instance_valid(_selected) and not bool(_selected.get("disabled")):
+		if _selected.has_method("pick_up"):
+			_selected.call("pick_up")
+			return
+	_on_back_pressed()
 
 
 func _select_pickup(pickup: Node) -> void:
@@ -388,8 +386,9 @@ func _refresh_counter() -> void:
 		_selected = _first_available_pickup()
 	if not is_instance_valid(_selected):
 		_counter_label.text = ""
-		_take_button.disabled = true
-		_take_button.modulate = Color(0.45, 0.45, 0.45, 1.0)
+		# Pusta lada: WEŹ dalej działa jako wyjście (jak dawny "Wróć").
+		_take_button.disabled = false
+		_take_button.modulate = Color(1, 1, 1, 1)
 		return
 	var display_name := str(_selected.get("item_id"))
 	var inventory := get_node_or_null("/root/InventoryManager")
@@ -413,18 +412,8 @@ func _focus_first() -> void:
 	if first != null and first is Control:
 		_select_pickup(first)
 		(first as Control).grab_focus()
-	elif is_instance_valid(_take_button) and not _take_button.disabled:
+	elif is_instance_valid(_take_button):
 		_take_button.grab_focus()
-	elif is_instance_valid(_back_button):
-		_back_button.grab_focus()
-
-
-func _focus_next() -> void:
-	_refresh_counter()
-	if is_instance_valid(_selected) and _selected is Control:
-		(_selected as Control).grab_focus()
-	elif is_instance_valid(_back_button):
-		_back_button.grab_focus()
 
 
 ## Gratownia w Stonce jest pusta, dopóki gracz nie ma łomu
@@ -517,7 +506,7 @@ func _on_item_picked(item_id: String, count: int) -> void:
 			inventory_undo.call("remove", item_id, count)
 		if is_instance_valid(_feedback):
 			_feedback.text = "Już dziś zabrano ten towar. Wróć jutro."
-		_focus_next()
+		_on_back_pressed()
 		return
 	var display_name := item_id
 	var inventory := get_node_or_null("/root/InventoryManager")
@@ -529,11 +518,15 @@ func _on_item_picked(item_id: String, count: int) -> void:
 			_feedback.text = "Wzięto: %s +%d (półka pusta na dziś)" % [display_name, count]
 		else:
 			_feedback.text = "Wzięto: %s +%d" % [display_name, count]
-	_focus_next()
 	_try_complete_supply_tasks()
+	# Limit 1 sklep / dzień: po wzięciu od razu wracamy na dwór.
+	_on_back_pressed()
 
 
 func _on_back_pressed() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_try_complete_supply_tasks()
 	var fade := get_tree().get_first_node_in_group("fade_overlay")
@@ -549,6 +542,6 @@ func _try_complete_supply_tasks() -> void:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null or not tm.has_method("is_task_ready_to_complete"):
 		return
-	for tid in ["d1_uzupelnij", "d1_paliwo", "d1_antonina", "d1_antonina_leki", "d1_julia", "d1_julia_pads", "d1_karolina", "d1_karolina_insulina"]:
+	for tid in ["d1_uzupelnij", "d1_paliwo", "d1_antonina", "d1_antonina_leki", "d1_julia", "d1_julia_pads", "d1_karolina", "d1_karolina_insulina", "d2_antonina_baterie", "d2_julia_woda", "d2_marek_insulina", "d2_dostawa", "d3_zapas"]:
 		if bool(tm.call("is_task_ready_to_complete", tid)):
 			tm.call("complete_task", tid)

@@ -75,7 +75,7 @@
 		},
 		"linia_28": {
 			"speaker": "Adam",
-			"text": "Zapiszę to jako specjalna potrzebę.",
+			"text": "Zapiszę to jako specjalną potrzebę.",
 			"emit": "GiveQuest",
 			"next": "spis"
 		},

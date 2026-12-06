@@ -10,12 +10,12 @@
 		},
 		"day1_start": {
 			"speaker": "Adam",
-			"text": "Na dzisiaj wystarczy. Zrobiłem, co mogłem. Reszta będzie musiała poczekać.",
+			"text": "Na dzisiaj wystarczy. Sprawdzę listę mieszkańców, zrobię sobie coś do jedzenia i pójdę spać. Miałem ciężki dzień.",
 			"next": "lista"
 		},
 		"lista": {
 			"speaker": "",
-			"text": "Sprawdzam listę... nie wszystko wyszło, ale dzień się kończy. Jutro też będzie ciężko.",
+			"text": "Sprawdzam listę z zapisanymi mieszkańcami i upewniam się, że wszystko jest poprawnie zapisane. Jutro też będzie ciężko.",
 			"emit": "TaskObjective:d1_wieczor:sen:1",
 			"next": "sms"
 		},
@@ -25,9 +25,30 @@
 			"end": true
 		},
 		"generic_start": {
+			"type": "if",
+			"condition": "stranger_let_in",
+			"next_true": "infected",
+			"next_false": "zakoncz_dzien"
+		},
+		"infected": {
+			"speaker": "",
+			"text": "Wieczorem Kacper kaszle w salonie. Z jego ust wydobywa się mleczna wydzielina. Ma halucynacje. To ten wirus.",
+			"next": "infected2"
+		},
+		"infected2": {
 			"speaker": "Adam",
-			"text": "Późno już. Trzeba się przespać, jutro będzie kolejny dzień.",
-			"next": "zakoncz_dzien"
+			"text": "Czyli jednak on był chory...\nO nie... Czyli...\nNie podołałem...\n...\nPopełniłem błąd i nie zweryfikowałem tego gościa...\nMieszkańcy... Oni też mogą już być zarażeni...\nWszystko zepsułem...",
+			"next": "infected_flag"
+		},
+		"infected_flag": {
+			"text": "",
+			"emit": "SetFlag:ending_3_infected:true",
+			"next": "infected_end"
+		},
+		"infected_end": {
+			"text": "",
+			"emit": "GameOver:ending_3",
+			"end": true
 		},
 		"zakoncz_dzien": {
 			"text": "",

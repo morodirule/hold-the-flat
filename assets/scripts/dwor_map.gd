@@ -63,7 +63,6 @@ func _ready() -> void:
 	_ensure_ekspedycja_task()
 	_register_outside_risk()
 	_register_expedition_used()
-	call_deferred("_maybe_play_intro")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -214,20 +213,8 @@ func _check_map_textures() -> void:
 			push_warning("[Dwor] Brak pliku arta (dodaj go do repo): %s" % tex_path)
 
 
-## Day 1: ekspedycja — intro raz + raport wejścia do sklepu.
-func _maybe_play_intro() -> void:
-	var dm := get_node_or_null("/root/DialogManager")
-	if dm == null:
-		return
-	var flags: Dictionary = dm.get("flags")
-	if bool(flags.get("expedition_intro_shown", false)):
-		return
-	if bool(dm.get("is_active")):
-		return
-	await get_tree().process_frame
-	if dm != null and dm.has_method("start_dialog"):
-		if bool(dm.call("start_dialog", "res://assets/dialogs/ExpeditionIntro.json")):
-			flags["expedition_intro_shown"] = true
+## Day 1: ekspedycję raportuje wejście do sklepu (bez osobnego intra —
+## tekst z dawnego ExpeditionIntro jest w gałęzi „Tak" w DoorToDwor).
 
 
 func _ensure_ekspedycja_task() -> void:
@@ -249,7 +236,7 @@ func _report_ekspedycja() -> void:
 		if bool(tm.call("is_task_ready_to_complete", "d1_ekspedycja")):
 			tm.call("complete_task", "d1_ekspedycja")
 		# Zapasy uzupełnione? Spróbuj domknąć po powrocie ze sklepu.
-		for tid in ["d1_uzupelnij", "d1_paliwo"]:
+		for tid in ["d1_uzupelnij", "d1_paliwo", "d2_wyprawa"]:
 			if tm.has_method("is_task_ready_to_complete"):
 				if bool(tm.call("is_task_ready_to_complete", tid)):
 					tm.call("complete_task", tid)

@@ -4,7 +4,7 @@ extends Control
 ## "phoneout" (F) — pulls the phone out: plays FRAMES_DIR
 ##     (e.g. wyciaganie_telefonu0001.png … 0043.png). Second press plays it
 ##     in reverse (puts the phone down) and hides it at the end.
-## "phoneswitch" (G) — cycles the phone app (LATARKA → SMS → ZADANIA)
+## "phoneswitch" (G) — cycles the phone app (SMS → EKWIPUNEK → ZADANIA)
 ##     and plays FRAMES_SWITCH_DIR ("frames.01", e.g. 0043.png … 0054.png):
 ##     the on-phone swipe gesture. If the phone is hidden, G does a normal
 ##     pull-out instead (no instant pop-in). Spam mid-animation is ignored.
@@ -77,6 +77,15 @@ var _bob_weight: float = 0.0
 var _bob_offset := Vector2.ZERO
 var _bob_roll: float = 0.0
 
+## Podpowiedź sterowania telefonem w lewym dolnym rogu (z dala od promptu
+## na środku i okna dialogowego): widoczna tylko gdy telefon jest wyjęty
+## i nie ma aktywnego dialogu ani intra.
+var _phone_hint: Label = null
+## Własna warstwa nad shaderem RetroNTSC (0), telefonem (5) i dialogami
+## (10), ale pod fade'em (100): nawigacja telefonem jest zawsze ostra
+## i zawsze w lewym dolnym rogu, niezależnie od shadera.
+var _hint_layer: CanvasLayer = null
+
 @onready var screen: Control = get_node_or_null("PhoneLayer/PhoneAnim/PhoneScreen")
 
 
@@ -104,10 +113,16 @@ func _ready() -> void:
 		if not get_viewport().size_changed.is_connected(_fit_anim):
 			get_viewport().size_changed.connect(_fit_anim)
 		_fit_anim()
+	_build_phone_hint()
+	_refresh_phone_hint()
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null and sm.has_signal("settings_changed"):
+		sm.settings_changed.connect(_on_phone_settings_changed)
 
 
 func _process(delta: float) -> void:
 	_update_bob(delta)
+	_refresh_phone_hint()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -125,6 +140,64 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Nawigacja telefonu w lewym dolnym rogu, ZAWSZE widoczna i ZAWSZE nad
+## shaderem CRT (CanvasLayer 30 > RetroNTSC 0). Nie zależy od tego, czy
+## telefon jest wyjęty — tekst dopasowuje się do stanu.
+func _build_phone_hint() -> void:
+	_hint_layer = CanvasLayer.new()
+	_hint_layer.name = "PhoneHintLayer"
+	_hint_layer.layer = 30
+	add_child(_hint_layer)
+	_phone_hint = Label.new()
+	_phone_hint.name = "PhoneHint"
+	_phone_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phone_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_phone_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_phone_hint.add_theme_color_override("font_color", Color(0.93, 0.90, 0.83))
+	_phone_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
+	_phone_hint.add_theme_constant_override("outline_size", 6)
+	_phone_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_phone_hint.anchor_left = 0.0
+	_phone_hint.anchor_top = 1.0
+	_phone_hint.anchor_right = 0.0
+	_phone_hint.anchor_bottom = 1.0
+	_phone_hint.offset_left = 16.0
+	_phone_hint.offset_top = -44.0
+	_phone_hint.offset_right = 900.0
+	_phone_hint.offset_bottom = -12.0
+	_phone_hint.visible = true
+	_hint_layer.add_child(_phone_hint)
+	_apply_phone_hint_settings()
+	_refresh_phone_hint()
+
+
+func _on_phone_settings_changed(_key: String) -> void:
+	_apply_phone_hint_settings()
+
+
+## Rozmiar hintu rośnie z text_scale (jak dialogi i telefon).
+func _apply_phone_hint_settings() -> void:
+	if _phone_hint == null:
+		return
+	var ts := 1.0
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null:
+		ts = clampf(float(sm.get("text_scale")), 1.0, 1.5)
+	_phone_hint.add_theme_font_size_override("font_size", maxi(14, int(16 * ts)))
+
+
+func _refresh_phone_hint() -> void:
+	if _phone_hint == null:
+		return
+	# Zawsze na wierzchu, także w dialogu i intrze — to ściąga do telefonu,
+	# nie część okna dialogowego. Tekst zależy tylko od stanu telefonu.
+	if _phone_visible:
+		_phone_hint.text = "F — schowaj · G — zmień apkę · Q — latarka"
+	else:
+		_phone_hint.text = "F — telefon"
+	_phone_hint.visible = true
+
+
 func _is_dialog_active() -> bool:
 	var manager := get_node_or_null("/root/DialogManager")
 	return manager != null and bool(manager.get("is_active"))
@@ -137,7 +210,7 @@ func toggle_phone() -> void:
 		hide_phone()
 
 
-## Ekran telefonu (aplikacje SMS/LATARKA/ZADANIA) — używany przez intro.
+## Ekran telefonu (aplikacje SMS/EKWIPUNEK/ZADANIA) — używany przez intro.
 func get_phone_screen() -> Control:
 	if screen == null:
 		screen = get_node_or_null("PhoneLayer/PhoneAnim/PhoneScreen") as Control
@@ -177,8 +250,7 @@ func show_phone() -> void:
 
 func hide_phone() -> void:
 	_hide_screen()
-	# Clear phone mode on the F press, not when the reverse animation ends, so
-	# the flashlight goes out immediately.
+	# Tryb telefonu znika od razu po F (nie dopiero po animacji odwrotu).
 	_set_player_phone_mode(false)
 	if _instant_show():
 		_phone_visible = false
@@ -296,8 +368,9 @@ func _hide_screen(reset: bool = true) -> void:
 		screen.call("hide_screen", reset)
 
 
-## While the phone is out walking and camera look stay enabled; the flashlight
-## turns on with the phone. The cursor is never released during play.
+## While the phone is out walking and camera look stay enabled.
+## The cursor is never released during play. Latarka (Q) działa
+## tylko przy wyjętym telefonie — schowanie telefonu ją gasi.
 func _set_player_phone_mode(open: bool) -> void:
 	for player in get_tree().get_nodes_in_group("player"):
 		if "phone_open" in player:

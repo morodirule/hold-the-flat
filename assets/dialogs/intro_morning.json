@@ -7,7 +7,7 @@
 		{
 			"sender": "ALERT RCB",
 			"time": "06:58",
-			"text": "UWAGA! WAŻNY KOMUNIKAT\nW związku z gwałtownym wzrostem zakażeń i przeciążeniem służb wprowadzono nadzwyczajne środki bezpieczeństwa. Możliwe są przerwy w dostawie wody i prądu. Wstrzymano dostawy prowiantu i leków.\n- Pozostań w miejscu zamieszkania.\n- Ogranicz kontakt z innymi osobami.\n- Przygotuj zapasy wody, żywności i leków.\nPlanowana jest ewakuacja budynków. Dalsze informacje w kolejnych komunikatach.",
+			"text": "UWAGA! WAŻNY KOMUNIKAT\nW związku z gwałtownym wzrostem, się śmiertelnej choroby zakaźnej oraz przeciążeniem służb wprowadzono nadzwyczajne środki bezpieczeństwa w wyznaczonym obszarze. Możliwe przerwy w dostawie wody oraz prądu. Na czas nieokreślony zostają wstrzymane także dostawy z prowiantem i lekami.\n- Pozostań w swoim miejscu zamieszkania i nie opuszczaj go (może to skutkować zakażeniem).\n- Ogranicz kontakt z innymi osobami.\n- Przygotuj pozostałe zapasy wody, żywności i niezbędnych leków.\nW niedługim czasie planowana jest ewakuacja budynków. Dalsze informacje zostaną przekazane w kolejnych komunikatach.",
 			"outgoing": false
 		},
 		{
@@ -37,7 +37,7 @@
 		{
 			"sender": "MATEUSZ",
 			"time": "07:06",
-			"text": "Narazie nie. Dzięki za troskę :).",
+			"text": "Na razie nie. Dzięki za troskę :).",
 			"outgoing": false
 		}
 	]

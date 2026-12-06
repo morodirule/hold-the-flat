@@ -1,0 +1,79 @@
+{
+	"id": "Day2KarolinaCall",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d2_dostawa",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Karolina",
+			"text": "Dziękujemy, mamy już wszystko na dziś.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "ring"
+		},
+		"ring": {
+			"speaker": "",
+			"text": "Telefon z mieszkania 118. Karolina brzmi na spanikowaną.",
+			"next": "check_shop"
+		},
+		"check_shop": {
+			"type": "if",
+			"condition": "day1_shop_apteka",
+			"next_true": "case_insulin",
+			"next_false": "check_shop2"
+		},
+		"check_shop2": {
+			"type": "if",
+			"condition": "day1_shop_galeria",
+			"next_true": "case_insulin",
+			"next_false": "case_baton"
+		},
+		"case_insulin": {
+			"speaker": "Karolina",
+			"text": "Pilnie potrzebna jest insulina! Proszę, przynieś mi ją do wieczora, inaczej Marek może dostać kwasicy ketonowej!",
+			"next": "adam_ins"
+		},
+		"adam_ins": {
+			"speaker": "Adam",
+			"text": "Jasne, zrobię to priorytetowo.",
+			"next": "warn_ins"
+		},
+		"warn_ins": {
+			"speaker": "Adam",
+			"text": "(Marek nie dotrwa do wieczora bez insuliny. Apteka to priorytet.)",
+			"next": "obj_k"
+		},
+		"case_baton": {
+			"speaker": "Karolina",
+			"text": "Marek ma spadek cukru! Pilnie potrzebny jest jakiś słodki baton! Proszę, przynieś mi go do wieczora, inaczej mój syn dostanie drgawek albo, co gorsza, zapadnie w śpiączkę!",
+			"next": "adam_bat"
+		},
+		"adam_bat": {
+			"speaker": "Adam",
+			"text": "Jasne, zrobię to priorytetowo.",
+			"next": "obj_k"
+		},
+		"obj_k": {
+			"text": "",
+			"emit": "TaskObjective:d2_dostawa:karolina:1",
+			"next": "obj_a"
+		},
+		"obj_a": {
+			"text": "",
+			"emit": "TaskObjective:d2_dostawa:antonina:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_dostawa",
+			"end": true
+		}
+	}
+}

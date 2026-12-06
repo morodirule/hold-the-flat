@@ -51,7 +51,7 @@
 		},
 		"final": {
 			"speaker": "Sprzedawca",
-			"text": "Działa! Dzięki wielkie. Łomu szukaj w piwnicy — tam zawsze coś leży.",
+			"text": "Działa! Dzięki wielkie. Łomu szukaj w piwnicy, tam zawsze coś leży.",
 			"next": "podzieka"
 		},
 		"podzieka": {

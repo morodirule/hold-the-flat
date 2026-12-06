@@ -1,0 +1,111 @@
+{
+	"id": "DomofonStranger",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d2_telefon",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Adam",
+			"text": "Domofon milczy. Decyzja już zapadła.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "dzwonek"
+		},
+		"dzwonek": {
+			"speaker": "",
+			"text": "Dzwonek domofonu. Ktoś stoi przed wejściem.",
+			"next": "adam1"
+		},
+		"adam1": {
+			"speaker": "Adam",
+			"text": "Słucham? Kto tam?",
+			"next": "str1"
+		},
+		"str1": {
+			"speaker": "Nieznajomy",
+			"text": "Proszę wpuść mnie. Na dworze jest zimno, a ja mam tylko bluzę...",
+			"next": "adam2"
+		},
+		"adam2": {
+			"speaker": "Adam",
+			"text": "Dlaczego nie jesteś u siebie? Wiesz jak jest niebezpiecznie na dworze?!",
+			"next": "str2"
+		},
+		"str2": {
+			"speaker": "Nieznajomy",
+			"text": "Wyszedłem po zapasy i szukałem tak długo, aż się zgubiłem. Proszę, wpuść mnie.",
+			"next": "wybor"
+		},
+		"wybor": {
+			"speaker": "Adam",
+			"text": "Regulamin zakazuje wpuszczania obcych. Ale marznie...",
+			"choices": [
+				{
+					"text": "Odmów: nie ryzykuję zdrowia mieszkańców.",
+					"next": "odmowa"
+				},
+				{
+					"text": "Wpuść nieznajomego (złam zasady).",
+					"next": "wpusc"
+				}
+			]
+		},
+		"odmowa": {
+			"speaker": "Adam",
+			"text": "Nie będę ryzykował życia swoich przyjaciół. Niestety nie mogę Cię wpuścić.",
+			"next": "odmowa2"
+		},
+		"odmowa2": {
+			"speaker": "Nieznajomy",
+			"text": "Ale przecież nie jestem zarażony...",
+			"next": "odmowa3"
+		},
+		"odmowa3": {
+			"speaker": "Adam",
+			"text": "Nie ma na to dowodów. Ten wirus jest niebezpieczny. Nie ryzykuję.",
+			"next": "obj"
+		},
+		"wpusc": {
+			"speaker": "Adam",
+			"text": "Jesteś w potrzebie. Zapraszam do środka, mam trochę zapasów w mieszkaniu 117.",
+			"next": "wpusc_flag"
+		},
+		"wpusc_flag": {
+			"text": "",
+			"emit": "SetFlag:stranger_let_in:true",
+			"next": "wpusc_inf"
+		},
+		"wpusc_inf": {
+			"text": "",
+			"emit": "ChangeInfection:40",
+			"next": "wpusc_panic"
+		},
+		"wpusc_panic": {
+			"text": "",
+			"emit": "ChangePanic:10",
+			"next": "wpusc_note"
+		},
+		"wpusc_note": {
+			"speaker": "Adam",
+			"text": "(Wpuściłem go. Oby to nie był błąd...)",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_telefon:decyzja:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_telefon",
+			"end": true
+		}
+	}
+}

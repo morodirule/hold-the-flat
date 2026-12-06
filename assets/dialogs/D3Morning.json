@@ -1,0 +1,52 @@
+{
+	"id": "D3Morning",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d3_rano",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Adam",
+			"text": "Mateusz już zbiera ludzi. Pakuję się i idę na dach.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "sms"
+		},
+		"sms": {
+			"speaker": "",
+			"text": "Rano dostaję wiadomość od Mateusza.",
+			"next": "m1"
+		},
+		"m1": {
+			"speaker": "Mateusz",
+			"text": "Jak tam? Dziś ewakuacja, pamiętasz?",
+			"next": "a1"
+		},
+		"a1": {
+			"speaker": "Adam",
+			"text": "Tak, zdaję sobie z tego sprawę. Będziesz musiał mi pomóc. Trzeba zebrać ludzi i wyprowadzić ich na dach. Ja zabiorę prowiant zgromadzony w piwnicy i wyjdę na samym końcu.",
+			"next": "m2"
+		},
+		"m2": {
+			"speaker": "Mateusz",
+			"text": "Nie ma problemu, zajmę się tym.",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d3_rano:sms:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d3_rano",
+			"end": true
+		}
+	}
+}

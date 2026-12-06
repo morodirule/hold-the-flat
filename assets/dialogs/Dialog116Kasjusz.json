@@ -102,7 +102,7 @@
 		},
 		"d1_home_too_early": {
 			"speaker": "Kasjusz",
-			"text": "Tak? Czego chcesz? Wróć po ekspedycji — i przynieś mi wtedy wodę.",
+			"text": "Tak? Czego chcesz? Wróć po ekspedycji i przynieś mi wtedy wodę.",
 			"next": "d1_home_too_early_2"
 		},
 		"d1_home_too_early_2": {
@@ -131,6 +131,12 @@
 		"d1_home_water_gate": {
 			"type": "if",
 			"condition": "has_water",
+			"next_true": "d1_home_offer",
+			"next_false": "d1_home_water_count"
+		},
+		"d1_home_water_count": {
+			"type": "if",
+			"condition": "count_water >= 1",
 			"next_true": "d1_home_offer",
 			"next_false": "d1_home_nowater"
 		},

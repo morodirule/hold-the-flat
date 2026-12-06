@@ -1,0 +1,42 @@
+{
+	"id": "Day2JuliaWater",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d2_julia_woda",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Julia",
+			"text": "Dzięki, wodę już mam. Trzymaj się!",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "call"
+		},
+		"call": {
+			"speaker": "Julia",
+			"text": "Adam? Skończyła mi się woda. Mógłbyś przynieść butelkę, kiedy będziesz w sklepie?",
+			"next": "adam"
+		},
+		"adam": {
+			"speaker": "Adam",
+			"text": "Jasne, zapiszę to. Mogę pójść tylko do jednego sklepu, ale postaram się zdobyć wodę.",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_julia_woda:woda:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_julia_woda",
+			"end": true
+		}
+	}
+}

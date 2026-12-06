@@ -1,0 +1,63 @@
+{
+	"id": "D3Evacuation",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "stranger_let_in",
+			"next_true": "infected",
+			"next_false": "gate"
+		},
+		"gate": {
+			"type": "if",
+			"condition": "task_completed_d3_plecak",
+			"next_true": "go",
+			"next_false": "not_packed"
+		},
+		"not_packed": {
+			"speaker": "Adam",
+			"text": "Najpierw muszę spakować plecak w mieszkaniu. Bez tego nie zdążę.",
+			"end": true
+		},
+		"go": {
+			"speaker": "Mateusz",
+			"text": "Ludzie zebrani, idziemy na dach. Sprawdź, czy nikt nie został w mieszkaniach!",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d3_ewakuacja:dach:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d3_ewakuacja",
+			"next": "after"
+		},
+		"after": {
+			"speaker": "Adam",
+			"text": "Idę na dach. Ostatni. Ewakuacja!",
+			"end": true
+		},
+		"infected": {
+			"speaker": "",
+			"text": "Mroczki przed oczami. Źle się czuję... Ten kaszel...",
+			"next": "inf2"
+		},
+		"inf2": {
+			"speaker": "Adam",
+			"text": "Czyli jednak on był chory...\nO nie... Czyli...\nNie podołałem...\n...\nPopełniłem błąd i nie zweryfikowałem tego gościa...\nMieszkańcy... Oni też mogą już być zarażeni...\nWszystko zepsułem...",
+			"next": "inf_flag"
+		},
+		"inf_flag": {
+			"text": "",
+			"emit": "SetFlag:ending_3_infected:true",
+			"next": "inf_end"
+		},
+		"inf_end": {
+			"text": "",
+			"emit": "GameOver:ending_3",
+			"end": true
+		}
+	}
+}

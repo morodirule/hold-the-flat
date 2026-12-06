@@ -48,6 +48,16 @@
 		"dostawa2": {
 			"text": "",
 			"emit": "CompleteTask:d1_dostawa",
+			"next": "d2_obj"
+		},
+		"d2_obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_dostawa:antonina:1",
+			"next": "d2_try"
+		},
+		"d2_try": {
+			"text": "",
+			"emit": "CompleteTask:d2_dostawa",
 			"next": "zamknij"
 		},
 		"idzie": {

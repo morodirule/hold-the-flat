@@ -3,8 +3,8 @@
 		{
 			"id": "d1_zapasy",
 			"dialog_id": "intro_zapasy",
-			"title": "Zapasy",
-			"description": "Sprawdź swoje zapasy",
+			"title": "Mieszkanie: sprawdź lodówkę",
+			"description": "Lodówka (mieszkanie): sprawdź, co zostało z zapasów",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
@@ -25,7 +25,7 @@
 			"id": "d1_uzupelnij",
 			"dialog_id": "intro_fridge",
 			"title": "Uzupełnij zapasy",
-			"description": "Uzupełnij swoje zapasy (jedzenie i woda)",
+			"description": "Jedzenie + woda",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
@@ -35,14 +35,14 @@
 			"objectives": [
 				{
 					"id": "food",
-					"text": "Zdobądź jedzenie",
+					"text": "Jedzenie",
 					"type": "item",
 					"target": "food",
 					"amount": 1
 				},
 				{
 					"id": "water",
-					"text": "Zdobądź wodę",
+					"text": "Woda",
 					"type": "item",
 					"target": "water",
 					"amount": 1
@@ -52,8 +52,8 @@
 		{
 			"id": "d1_regulamin",
 			"dialog_id": "intro_regulamin",
-			"title": "Regulamin",
-			"description": "Napisz regulamin na stole i wywieś go na parterze",
+			"title": "Regulamin (stół → recepcja)",
+			"description": "Spisz regulamin na stole (mieszkanie) i wywieś przy recepcji (parter)",
 			"priority": 1,
 			"day": 1,
 			"order": 1,
@@ -61,14 +61,14 @@
 			"objectives": [
 				{
 					"id": "spisanie",
-					"text": "Spisz zasady bloku",
+					"text": "Spisz zasady bloku (stół)",
 					"type": "interact",
 					"target": "paper",
 					"amount": 1
 				},
 				{
 					"id": "wywieszenie",
-					"text": "Wywieś regulamin przy recepcji",
+					"text": "Wywieś regulamin (recepcja, parter)",
 					"type": "interact",
 					"target": "reception_board",
 					"amount": 1
@@ -78,8 +78,8 @@
 		{
 			"id": "d1_piwnica",
 			"dialog_id": "intro_piwnica",
-			"title": "Piwnica",
-			"description": "Inwentaryzacja piwnicy",
+			"title": "Piwnica: obchód",
+			"description": "Zejdź do piwnicy (klatka) i zrób obchód",
 			"priority": 1,
 			"day": 1,
 			"order": 3,
@@ -97,7 +97,7 @@
 		{
 			"id": "d1_lom",
 			"dialog_id": "intro_lom",
-			"title": "Łom",
+			"title": "Łom [piwnica]",
 			"description": "Weź łom z piwnicy",
 			"priority": 3,
 			"day": 1,
@@ -105,7 +105,7 @@
 			"objectives": [
 				{
 					"id": "lom",
-					"text": "Zabierz łom",
+					"text": "Zabierz łom [piwnica]",
 					"type": "item",
 					"target": "crowbar",
 					"amount": 1
@@ -115,22 +115,22 @@
 		{
 			"id": "d1_agregat",
 			"dialog_id": "intro_agregat",
-			"title": "Agregat",
-			"description": "Sprawdź agregat i zdobądź paliwo",
+			"title": "Agregat [piwnica]",
+			"description": "Piwnica: sprawdź agregat (+ maska i krótkofalówka)",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 3,
 			"objectives": [
 				{
 					"id": "obchod",
-					"text": "Sprawdź agregat w piwnicy",
+					"text": "Sprawdź agregat [piwnica]",
 					"type": "interact",
 					"target": "piwnica",
 					"amount": 1
 				},
 				{
 					"id": "maska",
-					"text": "Zabierz maskę (opcjonalnie)",
+					"text": "Zabierz maskę (opcjonalnie) [piwnica]",
 					"type": "item",
 					"target": "mask",
 					"amount": 1,
@@ -138,7 +138,7 @@
 				},
 				{
 					"id": "radio",
-					"text": "Zabierz krótkofalówkę (opcjonalnie)",
+					"text": "Zabierz krótkofalówkę (opcjonalnie) [piwnica]",
 					"type": "item",
 					"target": "radio",
 					"amount": 1,
@@ -152,8 +152,8 @@
 		{
 			"id": "d1_paliwo",
 			"dialog_id": "intro_paliwo",
-			"title": "Paliwo",
-			"description": "Zdobądź paliwo do agregatu",
+			"title": "Paliwo do agregatu",
+			"description": "Paliwo → agregat (piwnica)",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
@@ -163,7 +163,7 @@
 			"objectives": [
 				{
 					"id": "paliwo",
-					"text": "Przynieś paliwo",
+					"text": "Paliwo → agregat",
 					"type": "item",
 					"target": "fuel",
 					"amount": 1
@@ -173,8 +173,8 @@
 		{
 			"id": "d1_spis",
 			"dialog_id": "intro_spis",
-			"title": "Spis mieszkańców",
-			"description": "Sporządź listę mieszkańców i zgłoś ją na recepcji",
+			"title": "Spis: mieszkania 113–118",
+			"description": "Spisz: Mateusz 113, Antonina 114, Julia 115, Kasjusz 116, Karolina 118 — zgłoś na recepcji",
 			"priority": 1,
 			"day": 1,
 			"order": 2,
@@ -182,14 +182,14 @@
 			"objectives": [
 				{
 					"id": "mieszkancy",
-					"text": "Porozmawiaj z mieszkańcami (113, 114, 115, 116, 118)",
+					"text": "Porozmawiaj: 113, 114, 115, 116, 118",
 					"type": "talk",
 					"target": "mieszkancy",
 					"amount": 5
 				},
 				{
 					"id": "raport",
-					"text": "Zgłoś listę na recepcji",
+					"text": "Zgłoś listę (recepcja, parter)",
 					"type": "interact",
 					"target": "reception_report",
 					"amount": 1
@@ -202,8 +202,8 @@
 		{
 			"id": "d1_ekspedycja",
 			"dialog_id": "intro_ekspedycja",
-			"title": "Ekspedycja",
-			"description": "Wybierz jeden sklep i przynieś zapasy",
+			"title": "Ekspedycja: jeden sklep",
+			"description": "Jeden sklep dziennie [dwór]",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
@@ -214,7 +214,7 @@
 			"objectives": [
 				{
 					"id": "sklep",
-					"text": "Wejdź do jednego sklepu",
+					"text": "Wejdź do jednego sklepu [dwór]",
 					"type": "interact",
 					"target": "dwor",
 					"amount": 1
@@ -227,8 +227,8 @@
 		{
 			"id": "d1_dostawa",
 			"dialog_id": "intro_dostawa",
-			"title": "Dostawa",
-			"description": "Roznieś zapasy pod drzwi mieszkańców",
+			"title": "Dostawa pod drzwi (114, 115, 118)",
+			"description": "Roznieś: Antonina 114, Julia 115, Karolina 118 (+ Kasjusz 116 opcjonalnie)",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 3,
@@ -238,21 +238,21 @@
 			"objectives": [
 				{
 					"id": "antonina",
-					"text": "Dostarcz Antoninie (114)",
+					"text": "Dostarcz: Antonina 114",
 					"type": "deliver",
 					"target": "antonina",
 					"amount": 1
 				},
 				{
 					"id": "julia",
-					"text": "Dostarcz Julii (115)",
+					"text": "Dostarcz: Julia 115",
 					"type": "deliver",
 					"target": "julia",
 					"amount": 1
 				},
 				{
 					"id": "karolina",
-					"text": "Dostarcz Karolinie i Markowi (118)",
+					"text": "Dostarcz: Karolina i Marek 118",
 					"type": "deliver",
 					"target": "karolina",
 					"amount": 1
@@ -273,8 +273,8 @@
 		{
 			"id": "d1_wieczor",
 			"dialog_id": "intro_wieczor",
-			"title": "Wieczór",
-			"description": "Sprawdź listę, zjedz coś i połóż się spać",
+			"title": "Wieczór (łóżko)",
+			"description": "Sprawdź listę, zjedz coś i połóż się spać (mieszkanie)",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
@@ -294,8 +294,8 @@
 		{
 			"id": "d1_antonina",
 			"dialog_id": "starababaantonina114",
-			"title": "Pomoc Antoninie (114)",
-			"description": "Przynieś jedzenie dla Antoniny",
+			"title": "Antonina (114): jedzenie",
+			"description": "Zanieś jedzenie do 114. Leki na serce osobno",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 3,
@@ -314,8 +314,8 @@
 		{
 			"id": "d1_julia",
 			"dialog_id": "DialogJulia115",
-			"title": "Pomoc Julii (115)",
-			"description": "Przynieś jedzenie i wodę dla Julii",
+			"title": "Julia (115): jedzenie + woda",
+			"description": "Zanieś do 115: jedzenie + wodę. Podpaski osobno",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
@@ -341,8 +341,8 @@
 		{
 			"id": "d1_karolina",
 			"dialog_id": "DialogKarolinaMarek118",
-			"title": "Pomoc Karolinie i Markowi (118)",
-			"description": "Przynieś wodę, papier i coś słodkiego dla Marka",
+			"title": "Karolina i Marek (118): woda + papier + słodkie",
+			"description": "Zanieś do 118: wodę, papier i coś słodkiego. Insulina osobno",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 3,
@@ -370,7 +370,7 @@
 				},
 				{
 					"id": "insulin",
-					"text": "Insulina (opcjonalnie, na zapas)",
+					"text": "Insulina — zapas, opcjonalnie",
 					"type": "item",
 					"target": "insulin",
 					"amount": 1,
@@ -383,7 +383,7 @@
 			"id": "d1_mateusz",
 			"dialog_id": "Mateusz113",
 			"title": "Lista: Mateusz (113)",
-			"description": "Wpisz Mateusza na listę mieszkańców",
+			"description": "Wpisz Mateusza na listę mieszkańców (113 — nic nie potrzebuje)",
 			"priority": 3,
 			"day": 1,
 			"stars_max": 2,
@@ -401,15 +401,15 @@
 		{
 			"id": "d1_kasjusz",
 			"dialog_id": "Kasjusz_konfrontacja_na_recepcji",
-			"title": "Woda dla Kasjusza (116)",
-			"description": "Po ekspedycji zanieś wodę do mieszkania 116",
+			"title": "Kasjusz (116): woda po ekspedycji",
+			"description": "Po ekspedycji zanieś wodę do 116",
 			"priority": 1,
 			"day": 1,
 			"stars_max": 2,
 			"objectives": [
 				{
 					"id": "woda",
-					"text": "Zanieś wodę Kasjuszowi (116)",
+					"text": "Woda dla Kasjusza (116)",
 					"type": "item",
 					"target": "water",
 					"amount": 1
@@ -434,14 +434,14 @@
 		{
 			"id": "baterie_do_aparatu",
 			"dialog_id": "stonka_dialog",
-			"description": "Przynieś baterie do aparatu (Stonka)",
+			"description": "Przynieś baterie do aparatu",
 			"priority": 2
 		},
 		{
 			"id": "d2_marek_insulina",
 			"dialog_id": "DialogKarolinaMarek118_insulin_d2",
-			"title": "Insulina dla Marka (118)",
-			"description": "Przynieś insulinę dla Marka, inaczej jego stan się pogorszy.",
+			"title": "Dzień 2 — Marek (118): insulina",
+			"description": "Pilnie: insulina dla Marka (cukrzyca), inaczej jego stan się pogorszy",
 			"priority": 3,
 			"day": 2,
 			"hours": 1.5,
@@ -481,8 +481,8 @@
 		{
 			"id": "d1_antonina_leki",
 			"dialog_id": "starababaantonina114_meds",
-			"title": "Leki dla Antoniny (114)",
-			"description": "Przynieś leki na serce dla Antoniny",
+			"title": "Antonina (114): leki na serce",
+			"description": "Leki na serce → Antonina (114)",
 			"priority": 3,
 			"day": 1,
 			"critical": true,
@@ -502,8 +502,8 @@
 		{
 			"id": "d1_julia_pads",
 			"dialog_id": "DialogJulia115_pads",
-			"title": "Podpaski dla Julii (115)",
-			"description": "Przynieś podpaski dla Julii",
+			"title": "Julia (115): podpaski",
+			"description": "Podpaski → Julia (115)",
 			"priority": 1,
 			"day": 1,
 			"hours": 1.0,
@@ -522,8 +522,8 @@
 		{
 			"id": "d1_karolina_insulina",
 			"dialog_id": "DialogKarolinaMarek118_insulin",
-			"title": "Insulina dla Marka (118)",
-			"description": "Zdobądź insulinę dla Marka",
+			"title": "Marek (118): insulina",
+			"description": "Insulina → Marek (118, cukrzyca)",
 			"priority": 3,
 			"day": 1,
 			"critical": true,
@@ -543,8 +543,8 @@
 		{
 			"id": "d2_lodowka",
 			"dialog_id": "FridgeEmptyDay2",
-			"title": "Pusta lodówka",
-			"description": "Sprawdź lodówkę po przebudzeniu — nic nie zostało",
+			"title": "Dzień 2 — pusta lodówka",
+			"description": "Lodówka (mieszkanie): po przebudzeniu nic nie zostało",
 			"priority": 2,
 			"day": 2,
 			"hours": 0.5,
@@ -555,6 +555,247 @@
 					"text": "Zajrzyj do lodówki",
 					"type": "interact",
 					"target": "fridge",
+					"amount": 1
+				}
+			]
+		},
+		{
+			"id": "d2_pobudka",
+			"dialog_id": "Day2Wakeup",
+			"title": "Dzień 2 — pobudka 7:30",
+			"description": "Łóżko (mieszkanie): alert RCB — ewakuacja jutro (15.12)",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "wstan",
+					"text": "Wstań i przeczytaj alert",
+					"type": "interact",
+					"target": "bed",
+					"amount": 1
+				}
+			],
+			"unlocks": [
+				"d2_telefon"
+			]
+		},
+		{
+			"id": "d2_telefon",
+			"dialog_id": "DomofonStranger",
+			"title": "Dzień 2 — domofon (recepcja)",
+			"description": "Recepcja: nieznajomy dzwoni domofonem — zdecyduj zgodnie z regulaminem",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "decyzja",
+					"text": "Podejmij decyzję przy domofonie",
+					"type": "talk",
+					"target": "domofon",
+					"amount": 1
+				}
+			],
+			"unlocks": [
+				"d2_zasilanie"
+			]
+		},
+		{
+			"id": "d2_zasilanie",
+			"dialog_id": "Day2Power",
+			"title": "Dzień 2 — blackout (piwnica)",
+			"description": "Piwnica: światła gasną — sprawdź agregat; paliwo z Dnia 1",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 3,
+			"objectives": [
+				{
+					"id": "agregat",
+					"text": "Sprawdź agregat [piwnica]",
+					"type": "interact",
+					"target": "piwnica",
+					"amount": 1
+				},
+				{
+					"id": "paliwo",
+					"text": "Zalej paliwo z Dnia 1 (opcjonalnie)",
+					"type": "item",
+					"target": "fuel",
+					"amount": 1,
+					"optional": true
+				}
+			],
+			"unlocks": [
+				"d2_wyprawa"
+			]
+		},
+		{
+			"id": "d2_wyprawa",
+			"dialog_id": "Day2Expedition",
+			"title": "Ekspedycja D2: jeden sklep",
+			"description": "Jeden sklep [dwór]",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "sklep",
+					"text": "Wejdź do jednego sklepu [dwór]",
+					"type": "interact",
+					"target": "dwor",
+					"amount": 1
+				}
+			],
+			"unlocks": [
+				"d2_dostawa"
+			]
+		},
+		{
+			"id": "d2_dostawa",
+			"dialog_id": "Day2KarolinaCall",
+			"title": "Dzień 2 — dostawa (118, 114)",
+			"description": "Roznieś: Karolina/Marek 118 (insulina / baton) + Antonina 114 (leki / baterie)",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 3,
+			"objectives": [
+				{
+					"id": "karolina",
+					"text": "Dostarcz: Karolina i Marek 118",
+					"type": "deliver",
+					"target": "karolina",
+					"amount": 1
+				},
+				{
+					"id": "antonina",
+					"text": "Dostarcz: Antonina 114",
+					"type": "deliver",
+					"target": "antonina",
+					"amount": 1
+				}
+			]
+		},
+		{
+			"id": "d2_antonina_baterie",
+			"dialog_id": "Day2AntoninaCall",
+			"title": "Dzień 2 — Antonina (114): baterie",
+			"description": "Baterie do aparatu → 114 (3★, opcjonalnie)",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 3,
+			"npc": "antonina",
+			"objectives": [
+				{
+					"id": "baterie",
+					"text": "Baterie do aparatu",
+					"type": "item",
+					"target": "hearing_batteries",
+					"amount": 1,
+					"optional": true
+				}
+			],
+			"unlocks": [
+				"d2_julia_woda"
+			]
+		},
+		{
+			"id": "d2_julia_woda",
+			"dialog_id": "Day2JuliaWater",
+			"title": "Dzień 2 — Julia (115): woda",
+			"description": "Woda → Julia (115)",
+			"priority": 1,
+			"day": 2,
+			"stars_max": 2,
+			"npc": "julia",
+			"objectives": [
+				{
+					"id": "woda",
+					"text": "Woda dla Julii",
+					"type": "item",
+					"target": "water",
+					"amount": 1
+				}
+			]
+		},
+		{
+			"id": "d3_rano",
+			"dialog_id": "D3Morning",
+			"title": "Ewakuacja — rano",
+			"description": "Przeczytaj SMS od Mateusza o ewakuacji wieczorem",
+			"priority": 1,
+			"day": 3,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "sms",
+					"text": "Przeczytaj SMS od Mateusza",
+					"type": "talk",
+					"target": "mateusz",
+					"amount": 1
+				}
+			],
+			"unlocks": [
+				"d3_zapas",
+				"d3_plecak"
+			]
+		},
+		{
+			"id": "d3_zapas",
+			"dialog_id": "JuliaDay3Call",
+			"title": "Ostatnie zapasy",
+			"description": "Roznieś resztki i sprawdź prąd; Julia widziała Kasjusza (116)",
+			"priority": 1,
+			"day": 3,
+			"stars_max": 2,
+			"objectives": [
+				{
+					"id": "julia",
+					"text": "Porozmawiaj z Julią (115)",
+					"type": "talk",
+					"target": "julia",
+					"amount": 1
+				}
+			],
+			"unlocks": [
+				"d3_ewakuacja"
+			]
+		},
+		{
+			"id": "d3_plecak",
+			"dialog_id": "D3Backpack",
+			"title": "Spakuj plecak",
+			"description": "Spakuj plecak w mieszkaniu na czas — inaczej spóźnisz się na ewakuację",
+			"priority": 3,
+			"day": 3,
+			"critical": true,
+			"hours": 1.0,
+			"stars_max": 2,
+			"npc": "adam",
+			"objectives": [
+				{
+					"id": "plecak",
+					"text": "Spakuj plecak",
+					"type": "interact",
+					"target": "backpack",
+					"amount": 1
+				}
+			]
+		},
+		{
+			"id": "d3_ewakuacja",
+			"dialog_id": "D3Evacuation",
+			"title": "Na dach",
+			"description": "Sprawdź mieszkania i udaj się na dach",
+			"priority": 1,
+			"day": 3,
+			"stars_max": 3,
+			"objectives": [
+				{
+					"id": "dach",
+					"text": "Udaj się na dach",
+					"type": "interact",
+					"target": "roof",
 					"amount": 1
 				}
 			]

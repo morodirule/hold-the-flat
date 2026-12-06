@@ -40,14 +40,29 @@
 			"choices": [
 				{
 					"text": "Tak",
-					"next": "linia",
-					"emit": "ExitToDwor"
+					"next": "marsz"
 				},
 				{
 					"text": "Nie",
 					"next": "linia"
 				}
 			]
+		},
+		"marsz": {
+			"speaker": "Adam",
+			"text": "Lista zrobiona. Czas, żeby wykorzystać maskę i iść po rzeczy. Nikt inny nie będzie ryzykował.",
+			"next": "jeden"
+		},
+		"jeden": {
+			"speaker": "Adam",
+			"text": "Niestety mam bardzo mało czasu. Mogę pójść tylko do jednego sklepu.",
+			"next": "dobra"
+		},
+		"dobra": {
+			"speaker": "",
+			"text": "Dobra. Jeden sklep, biorę co się da i wracam rozdać.",
+			"emit": "ExitToDwor",
+			"end": true
 		},
 		"linia": {
 			"text": "",

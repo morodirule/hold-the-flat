@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://byyxpcijs8r2n" path="res://assets/modules/drzwi_kol.gd" id="15_wn8w3"]
 [ext_resource type="Script" uid="uid://dddei6b5ug3ie" path="res://assets/scripts/evening_sleep_sequence.gd" id="16_evening"]
 [ext_resource type="PackedScene" uid="uid://dhire35pd0cjs" path="res://assets/models/mieszkanie_collider.glb" id="17_collider"]
+[ext_resource type="Script" uid="uid://b5oa0egvka412" path="res://assets/scripts/d3_backpack_timer.gd" id="18_timer"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_yqdgo"]
 sky_top_color = Color(0.35, 0.55, 0.95, 1)
@@ -101,6 +102,7 @@ prompt_text = "[E] (przytrzymaj) Spisz regulamin"
 hold_seconds = 1.5
 one_shot = true
 disappear_when_task_completed = "d1_regulamin"
+disappear_when_flag = "regulamin_written"
 disappear_node = NodePath("../../kartka_i_dlugopis")
 
 [node name="Bed" parent="Interactables" unique_id=900200104 instance=ExtResource("10_interact")]
@@ -110,6 +112,12 @@ prompt_text = "[E] Połóż się spać"
 locked_prompt = "Jeszcze za wcześnie, żeby spać."
 requires_flag = "day_is_late"
 tired_prompt = "Jesteś zmęczony. Połóż się spać."
+
+[node name="Backpack" parent="Interactables" unique_id=900200105 instance=ExtResource("10_interact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 1, -1.9)
+dialog_json_path = "res://assets/dialogs/D3Backpack.json"
+prompt_text = "[E] Spakuj plecak"
+appear_when_flag = "day3_started"
 
 [node name="InteriorDoor1" parent="Interactables" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -1.4680536, 0.031499922, -1.4437014)
@@ -139,6 +147,9 @@ script = ExtResource("9_intro")
 
 [node name="EveningSleepSequence" type="Node" parent="UI" unique_id=1234567892]
 script = ExtResource("16_evening")
+
+[node name="D3BackpackTimer" type="Node" parent="UI" unique_id=1234567893]
+script = ExtResource("18_timer")
 
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("2_lnbl6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3175001, 0.63263416, -2.3054304)

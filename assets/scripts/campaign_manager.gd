@@ -207,6 +207,17 @@ func _apply_day2_story_hooks() -> void:
 	if tm != null and tm.has_method("is_granted") and tm.has_method("grant_task"):
 		if not bool(tm.call("is_granted", "d2_lodowka")):
 			tm.call("grant_task", "d2_lodowka")
+		# Główny łańcuch D2: pobudka -> domofon -> zasilanie -> wyprawa -> dostawa.
+		if not bool(tm.call("is_granted", "d2_pobudka")):
+			tm.call("grant_task", "d2_pobudka")
+	# Alert RCB Dzień 2 (ewakuacja jutro) — flaga + SMS do telefonu.
+	_send_day2_rcb_alert()
+	# Blackout: brak paliwa zalanego wcześniej = ciemność + kara zaufania, bez game over.
+	if dm != null:
+		var flags2: Dictionary = dm.get("flags")
+		if not bool(flags2.get("fuel_poured", false)) and not bool(flags2.get("blackout", false)) and not bool(flags2.get("power_restored", false)):
+			flags2["blackout"] = true
+			change_trust(-10.0)
 
 	# Dzień 2: Marek potrzebuje insuliny, jeśli nie dostał zapasu w dniu 1.
 	if bool(flags.get("marek_insulin_delivered", false)):
@@ -219,15 +230,21 @@ func _apply_day2_story_hooks() -> void:
 			tm.call("grant_task", "d2_marek_insulina")
 
 
-## Dzień 3: opcjonalna rozmowa z Kasjuszem pod drzwiami 116.
+## Dzień 3: poranny SMS Mateusza + taski finałowe.
 func _apply_day3_story_hooks() -> void:
 	_notify_evacuation_ready()
+	_send_day3_mateusz_sms()
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null:
+		var flags: Dictionary = dm.get("flags")
+		flags["day3_started"] = true
 	var tm := get_node_or_null("/root/TaskManager")
-	if tm == null or not tm.has_method("grant_task"):
-		return
-	if tm.has_method("is_granted") and bool(tm.call("is_granted", "d3_kasjusz")):
-		return
-	tm.call("grant_task", "d3_kasjusz")
+	if tm != null and tm.has_method("grant_task") and tm.has_method("is_granted"):
+		if not bool(tm.call("is_granted", "d3_rano")):
+			tm.call("grant_task", "d3_rano")
+		if tm.has_method("is_granted") and tm.has_method("grant_task"):
+			if not bool(tm.call("is_granted", "d3_kasjusz")):
+				tm.call("grant_task", "d3_kasjusz")
 
 
 func _notify_evacuation_ready() -> void:
@@ -264,6 +281,58 @@ func _send_evacuation_sms() -> void:
 		phone.call("open_chat", "RCB")
 	if phone.has_method("add_message"):
 		phone.call("add_message", msg, false)
+
+
+const DAY2_RCB_TEXT := "UWAGA! W nawiązaniu do ostatniej wiadomości. Ewakuacja odbędzie się jutro pod koniec dnia. Pozostań w swoim miejscu zamieszkania i nie opuszczaj go (może to skutkować zakażeniem) Ogranicz kontakt z innymi osobami Przygotuj pozostałe zapasy wody, żywności i niezbędnych leków. Dodatkowe informacje zostaną przekazane w kolejnych komunikatach."
+
+
+## Alert RCB Dnia 2 (7:30): flaga + SMS do telefonu, raz na run.
+func _send_day2_rcb_alert() -> void:
+	if not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null:
+		var flags: Dictionary = dm.get("flags")
+		if bool(flags.get("day2_rcb_sent", false)):
+			return
+		flags["day2_rcb_sent"] = true
+	trigger_rcb_alert(DAY2_RCB_TEXT)
+	var phone := _find_phone_screen()
+	if phone == null:
+		return
+	var msg := {
+		"sender": "RCB",
+		"time": "07:30",
+		"text": DAY2_RCB_TEXT,
+		"outgoing": false
+	}
+	if phone.has_method("open_chat"):
+		phone.call("open_chat", "RCB")
+	if phone.has_method("add_message"):
+		phone.call("add_message", msg, false)
+
+
+## Poranny SMS Mateusza w Dniu 3 (plan ewakuacji).
+func _send_day3_mateusz_sms() -> void:
+	if not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null:
+		var flags: Dictionary = dm.get("flags")
+		if bool(flags.get("day3_mateusz_sms_sent", false)):
+			return
+		flags["day3_mateusz_sms_sent"] = true
+	var phone := _find_phone_screen()
+	if phone == null:
+		return
+	var msgs := [
+		{"sender": "MATEUSZ", "time": "07:12", "text": "Jak tam? Dziś ewakuacja, pamiętasz?", "outgoing": false},
+		{"sender": "TY", "time": "07:13", "text": "Tak. Pomóż zebrać ludzi na dach. Ja wezmę prowiant z piwnicy i wyjdę na końcu.", "outgoing": true},
+		{"sender": "MATEUSZ", "time": "07:14", "text": "Nie ma problemu, zajmę się tym.", "outgoing": false},
+	]
+	for msg in msgs:
+		if phone.has_method("add_message"):
+			phone.call("add_message", msg, false)
 
 
 func _find_phone_screen() -> Node:
@@ -423,6 +492,15 @@ func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String
 		var trust_text := parts[1].strip_edges()
 		if trust_text.is_valid_float():
 			change_trust(float(trust_text))
+	elif base == "GameOver" and parts.size() >= 2:
+		var ending := parts[1].strip_edges()
+		if ending == "":
+			ending = "ending_3"
+		finish_campaign(ending)
+	elif base == "KillResident" and parts.size() >= 2:
+		var npc := parts[1].strip_edges()
+		if npc != "":
+			kill_resident(npc)
 	elif base == "EndDay":
 		end_day()
 
@@ -467,6 +545,29 @@ func _apply_task_milestone_hours(task_id: String) -> void:
 		"d2_lodowka":
 			hours = 2.0
 		"d2_marek_insulina":
+			hours = 1.0
+		"d2_pobudka":
+			hours = 0.5
+		"d2_telefon":
+			hours = 0.5
+		"d2_zasilanie":
+			hours = 1.5
+		"d2_wyprawa":
+			hours = 1.0
+		"d2_dostawa":
+			hours = 2.0
+		"d2_antonina_baterie":
+			hours = 1.0
+		"d2_julia_woda":
+			hours = 1.0
+		# Dzień 3
+		"d3_rano":
+			hours = 0.5
+		"d3_zapas":
+			hours = 1.0
+		"d3_plecak":
+			hours = 1.0
+		"d3_ewakuacja":
 			hours = 1.0
 		_:
 			hours = 0.0

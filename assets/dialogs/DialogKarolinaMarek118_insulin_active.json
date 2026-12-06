@@ -18,7 +18,7 @@
 		},
 		"oddaj": {
 			"speaker": "Karolina",
-			"text": "Przyniósł pan! Marek, zobacz — pan Adam o nas zadbał.",
+			"text": "Przyniósł pan! Marek, zobacz. Pan Adam o nas zadbał.",
 			"emit": "DoorOpen",
 			"next": "take_insulin"
 		},

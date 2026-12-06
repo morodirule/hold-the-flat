@@ -29,12 +29,12 @@ const ICON_SIZE := 76.0
 ## W trybie półki (shelf_mode) przycisk jest przezroczystą ikoną towaru
 ## leżącą na półce — pasuje do tła z assets/sklepy (patrz przykład
 ## "sklep wnetrze przyklad.png"): brak karty, sam sprite + podświetlenie
-## focus/hover. Kliknięcie wybiera towar (logikę dobierania wykonuje
-## shop_interior.gd przez jawne pick_up()), wzięte znika z półki.
+## focus/hover. Kliknięcie bierze towar (sklep woła jawne pick_up()
+## i od razu wraca na dwór, patrz shop_interior.gd), wzięte znika z półki.
 @export var accent_color: Color = Color(0.95, 0.78, 0.40)
 ## Tryb półki: przezroczyste tło, tylko sprite, brak tekstów.
 ## W tym trybie _on_pressed NIE podnosi sam — robi to sklep
-## (najpierw wybór na ladę, potem przycisk "Wziąć").
+## (pierwszy klik bierze towar i wraca na dwór).
 @export var shelf_mode: bool = false
 
 var _taken: bool = false
@@ -220,9 +220,8 @@ func _make_style(background: Color, border: Color) -> StyleBoxFlat:
 
 
 func _on_pressed() -> void:
-	# W trybie półki kliknięcie tylko WYBIERA towar na ladę —
-	# podniesienie wykonuje sklep jawnie przez pick_up()
-	# (przycisk "Wziąć" albo drugie kliknięcie tego samego towaru).
+	# W trybie półki kliknięcie NIE podnosi samo — sklep woła jawne pick_up()
+	# (pierwszy klik bierze towar i wraca na dwór).
 	if shelf_mode:
 		return
 	pick_up()

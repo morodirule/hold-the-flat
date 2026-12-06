@@ -17,6 +17,16 @@
 			"speaker": "Adam",
 			"text": "Mam paliwo. Dolewam do agregatu.",
 			"emit": "TaskObjective:d1_agregat:obchod:1",
+			"next": "take_fuel"
+		},
+		"take_fuel": {
+			"text": "",
+			"emit": "TakeItem:fuel:1",
+			"next": "flag_poured"
+		},
+		"flag_poured": {
+			"text": "",
+			"emit": "SetFlag:fuel_poured:true",
 			"next": "zalej2"
 		},
 		"zalej2": {
@@ -48,6 +58,21 @@
 		"koniec_z": {
 			"speaker": "",
 			"text": "Agregat zalany. Powinien ruszyć, gdy będzie potrzebny.",
+			"next": "d2_restore"
+		},
+		"d2_restore": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "d2_fix",
+			"next_false": "koniec"
+		},
+		"d2_fix": {
+			"text": "",
+			"emit": "SetFlag:power_restored:true",
+			"next": "koniec"
+		},
+		"koniec": {
+			"text": "",
 			"end": true
 		}
 	}

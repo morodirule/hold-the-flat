@@ -22,7 +22,7 @@
 		},
 		"d1_done": {
 			"speaker": "",
-			"text": "Sklep albo apteka — muszę iść po jedzenie i wodę. Najpierw regulamin i obchód.",
+			"text": "Muszę uzupełnić zapasy. Najpierw regulamin i obchód, potem pójdę do sklepu po jedzenie i wodę.",
 			"emit": "CompleteTask:d1_zapasy",
 			"end": true
 		},

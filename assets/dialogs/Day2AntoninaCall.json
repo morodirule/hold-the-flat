@@ -1,0 +1,68 @@
+{
+	"id": "Day2AntoninaCall",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d2_antonina_baterie",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Antonina",
+			"text": "Dziękuję, kochanie. Aparat już działa.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "check_meds"
+		},
+		"check_meds": {
+			"type": "if",
+			"condition": "task_completed_d1_antonina_leki",
+			"next_true": "case_batteries",
+			"next_false": "case_meds"
+		},
+		"case_meds": {
+			"speaker": "Antonina",
+			"text": "Panie Adamie, serce mi mocniej łomoce. Pilnie potrzebuję leków na serce! Błagam, przynieś je do wieczora!",
+			"next": "adam_meds"
+		},
+		"adam_meds": {
+			"speaker": "Adam",
+			"text": "Już idę do apteki. Leki to priorytet, wytrzymaj pani.",
+			"next": "warn_meds"
+		},
+		"warn_meds": {
+			"speaker": "Adam",
+			"text": "(Leki na serce są najważniejsze. Baterie mogą poczekać.)",
+			"next": "hint"
+		},
+		"case_batteries": {
+			"speaker": "Antonina",
+			"text": "Leki mam, dziękuję. Ale aparat słuchowy milczy. Pilnie potrzebuję baterii!",
+			"next": "adam_bat"
+		},
+		"adam_bat": {
+			"speaker": "Adam",
+			"text": "Zanotowałem. Baterie znajdę w Stonce albo Galerii.",
+			"next": "hint"
+		},
+		"hint": {
+			"speaker": "",
+			"text": "(Baterie to cel opcjonalny. Nie blokują ewakuacji.)",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_antonina_baterie:baterie:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_antonina_baterie",
+			"end": true
+		}
+	}
+}

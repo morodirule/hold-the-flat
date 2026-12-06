@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/phone/telefon bez przyciskow.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://assets/phone/wiadomosci.png" id="3_sms"]
 [ext_resource type="Texture2D" path="res://assets/phone/notatnik.png" id="4_tasks"]
-[ext_resource type="Texture2D" path="res://assets/phone/latarka.png" id="5_flash"]
+[ext_resource type="Texture2D" path="res://assets/itemki/chleb.png" id="5_inv"]
 [ext_resource type="Texture2D" path="res://assets/phone/Masz nową wiadomość!.png" id="6_banner"]
 [ext_resource type="Theme" path="res://assets/ui/phone_theme.tres" id="7_theme"]
 
@@ -168,6 +168,17 @@ icon = ExtResource("3_sms")
 expand_icon = true
 icon_alignment = 1
 
+[node name="BtnInv" type="Button" parent="Margin/VBox/IconBar"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+tooltip_text = "EKWIPUNEK (Q przełącza latarkę)"
+flat = true
+icon = ExtResource("5_inv")
+expand_icon = true
+icon_alignment = 1
+
 [node name="BtnTasks" type="Button" parent="Margin/VBox/IconBar"]
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
@@ -176,17 +187,6 @@ focus_mode = 2
 tooltip_text = "ZADANIA (notatnik)"
 flat = true
 icon = ExtResource("4_tasks")
-expand_icon = true
-icon_alignment = 1
-
-[node name="BtnFlash" type="Button" parent="Margin/VBox/IconBar"]
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 2
-tooltip_text = "LATARKA: Enter / Q przełącza światło"
-flat = true
-icon = ExtResource("5_flash")
 expand_icon = true
 icon_alignment = 1
 

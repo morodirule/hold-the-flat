@@ -1,0 +1,53 @@
+{
+	"id": "Day2Wakeup",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "wake",
+			"next_false": "too_early"
+		},
+		"too_early": {
+			"speaker": "Adam",
+			"text": "Jeszcze nie pora wstawać.",
+			"end": true
+		},
+		"wake": {
+			"speaker": "",
+			"text": "7:30. Telefon wibruje. Przychodzi nowy alert RCB.",
+			"next": "rcb"
+		},
+		"rcb": {
+			"speaker": "ALERT RCB",
+			"text": "UWAGA! W nawiązaniu do ostatniej wiadomości. Ewakuacja odbędzie się w dniu jutrzejszym (15.12.2026) pod koniec dnia.\n- Pozostań w swoim miejscu zamieszkania i nie opuszczaj go (może to skutkować zakażeniem).\n- Ogranicz kontakt z innymi osobami.\n- Przygotuj pozostałe zapasy wody, żywności i niezbędnych leków.\nDodatkowe informacje zostaną przekazane w kolejnych komunikatach.",
+			"emit": "RCBAlert:UWAGA! W nawiązaniu do ostatniej wiadomości. Ewakuacja odbędzie się w dniu jutrzejszym (15.12.2026) pod koniec dnia. Pozostań w swoim miejscu zamieszkania i nie opuszczaj go (może to skutkować zakażeniem). Ogranicz kontakt z innymi osobami. Przygotuj pozostałe zapasy wody, żywności i niezbędnych leków. Dodatkowe informacje zostaną przekazane w kolejnych komunikatach.",
+			"next": "grant"
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:day2_woke:true",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_pobudka:wstan:1",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d2_pobudka",
+			"next": "after"
+		},
+		"after": {
+			"speaker": "Adam",
+			"text": "Ewakuacja jutro wieczorem. Dziś muszę ogarnąć blok. Zejdę na recepcję.",
+			"end": true
+		}
+	}
+}

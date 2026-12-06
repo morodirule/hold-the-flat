@@ -1,0 +1,52 @@
+{
+	"id": "D3Backpack",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "task_completed_d3_plecak",
+			"next_true": "repeat",
+			"next_false": "grant"
+		},
+		"repeat": {
+			"speaker": "Adam",
+			"text": "Plecak spakowany. Teraz czekam na wiadomość od Mateusza.",
+			"end": true
+		},
+		"grant": {
+			"text": "",
+			"emit": "GiveQuest",
+			"next": "check"
+		},
+		"check": {
+			"speaker": "Adam",
+			"text": "Hmm... Mam nadzieję, że wszystko zabrałem. Pakuję plecak na ewakuację.",
+			"next": "timer_note"
+		},
+		"timer_note": {
+			"speaker": "",
+			"text": "(Śmigłowiec nie będzie czekał. Spakuj się na czas, inaczej zostaniesz.)",
+			"next": "obj"
+		},
+		"obj": {
+			"text": "",
+			"emit": "TaskObjective:d3_plecak:plecak:1",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:backpack_packed:true",
+			"next": "done"
+		},
+		"done": {
+			"text": "",
+			"emit": "CompleteTask:d3_plecak",
+			"next": "after"
+		},
+		"after": {
+			"speaker": "Adam",
+			"text": "Spakowane. Teraz czekam na wiadomość od Mateusza.",
+			"end": true
+		}
+	}
+}

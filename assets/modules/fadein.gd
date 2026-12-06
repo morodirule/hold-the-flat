@@ -38,6 +38,7 @@ func fade_in() -> void:
 
 func fade_out() -> void:
 	_fading_out = true
+	_lock_player(true)
 	_kill_tween()
 	_rect.visible = true
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -48,6 +49,9 @@ func fade_out() -> void:
 
 ## Sciemnij ekran i dopiero wtedy zmien scene (uzywane np. przy drzwiach).
 func fade_to_scene(scene_path: String) -> void:
+	# Gracz stoi w miejscu od pierwszej klatki fade-out: żadnego ruchu,
+	# promptów ani dialogów w trakcie zmiany sceny.
+	_lock_player(true)
 	fade_out()
 	await fade_finished
 	var error := get_tree().change_scene_to_file(scene_path)
@@ -81,4 +85,23 @@ func _on_fade_done() -> void:
 	if _rect.color.a <= 0.01:
 		_rect.visible = false
 		_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Koniec fade-in nowej sceny: oddaj sterowanie, chyba że trwa dialog
+		# (np. intro) — wtedy odblokuje go DialogManager przy finish_dialog.
+		if not _fading_out:
+			_lock_player(false)
 	fade_finished.emit()
+
+
+## Blokada ruchu na czas przejścia. Odblokowanie tylko gdy żaden dialog
+## nie trzyma gracza (DialogManager sam ustawia input_locked przy dialogach).
+func _lock_player(locked: bool) -> void:
+	if not locked:
+		var manager := get_node_or_null("/root/DialogManager")
+		if manager != null and bool(manager.get("is_active")):
+			return
+		# Przypadek bez gracza (sceny 2D): nic do odblokowania.
+		if get_tree().get_nodes_in_group("player").is_empty():
+			return
+	for p in get_tree().get_nodes_in_group("player"):
+		if "input_locked" in p:
+			p.set("input_locked", locked)

@@ -143,7 +143,35 @@
 			"type": "if",
 			"condition": "kasjusz_water_incident",
 			"next_true": "day2_repeat",
-			"next_false": "day2_1"
+			"next_false": "day2_water_check"
+		},
+		"day2_water_check": {
+			"type": "if",
+			"condition": "task_completed_d1_kasjusz",
+			"next_true": "day2_1",
+			"next_false": "day2_water_check2"
+		},
+		"day2_water_check2": {
+			"type": "if",
+			"condition": "task_obj_d1_dostawa_kasjusz_extra",
+			"next_true": "day2_1",
+			"next_false": "day2_water_check3"
+		},
+		"day2_water_check3": {
+			"type": "if",
+			"condition": "has_water",
+			"next_true": "day2_1",
+			"next_false": "day2_nowater_1"
+		},
+		"day2_nowater_1": {
+			"speaker": "Kasjusz",
+			"text": "Czego chcesz? Mam swoje sprawy. Trzymaj się ode mnie z daleka.",
+			"next": "day2_nowater_2"
+		},
+		"day2_nowater_2": {
+			"speaker": "Adam",
+			"text": "Spokojnie. Pilnuję tylko, żeby blok dotrwał do ewakuacji.",
+			"next": "day2_thoughts"
 		},
 		"day2_1": {
 			"speaker": "Kasjusz",
@@ -232,6 +260,11 @@
 		"day2_flag": {
 			"text": "",
 			"emit": "SetFlag:kasjusz_water_incident:true",
+			"next": "day2_home"
+		},
+		"day2_home": {
+			"text": "",
+			"emit": "SetFlag:kasjusz_back_home_116:true",
 			"end": true
 		},
 		"day2_repeat": {

@@ -32,7 +32,7 @@
 		"take_water": {"text": "", "emit": "TakeItem:water", "next": "dzieki"},
 		"dzieki": {
 			"speaker": "Julia",
-			"text": "Dziękuję! To mi bardzo pomoże. O podpaski zapytam innym razem...",
+			"text": "Dziękuję! To mi bardzo pomoże. Jeszcze muszę zdobyć podpaski.",
 			"emit": "CompleteTask:d1_julia",
 			"next": "dostawa"
 		},

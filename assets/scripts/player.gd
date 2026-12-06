@@ -13,7 +13,7 @@ const JUMP_VELOCITY = 4.5
 ## Ustawiane przez DialogManager — blokuje ruch i rozglądanie w trakcie dialogu.
 var input_locked: bool = false
 ## Ustawiane przez PlayerUi — telefon jest wyciągnięty. Ruch i rozglądanie
-## działają nadal; latarka jest dostępna wyłącznie z telefonem.
+## działają nadal; latarka (Q) działa tylko przy wyjętym telefonie.
 var phone_open: bool = false
 ## Opcja dostępności: odwrócenie osi Y (z SettingsManager).
 var invert_y: bool = false
@@ -100,12 +100,11 @@ func _apply_look(relative: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	_update_gamepad_look(delta)
-	# Q toggles the flashlight while the phone is out. Putting the phone away
-	# clears phone_open immediately, so the light goes out on the F press.
-	if phone_open:
-		if Input.is_action_just_pressed("flashlight"):
-			flashlight.visible = not flashlight.visible
-	elif flashlight.visible:
+	# Q przełącza latarkę tylko przy wyjętym telefonie (świeci przez telefon).
+	# Schowanie telefonu gasi latarkę, żeby nie świeciła "znikąd".
+	if Input.is_action_just_pressed("flashlight") and phone_open:
+		flashlight.visible = not flashlight.visible
+	if not phone_open and flashlight.visible:
 		flashlight.visible = false
 	# The beam follows the camera pitch/yaw, but keeps its own scene offset
 	# (position) so it looks like it shines out through the phone.

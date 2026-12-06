@@ -1001,7 +1001,7 @@ Adam:
 ENDING 4 (Kiedy ktoś umiera)   
 Mateusz pisze wiadomość, mówi o tym, że pozbierał ludzi i okazało się, że X nie żyje.
 
-Lecz on nie przerywa ewakuacji. 
+Lecz on nie przerywa ewcuakuacji. 
 
 Adam się załamuje. 
 

@@ -3,25 +3,39 @@ extends Node3D
 ##
 ## Widoczność zależy od dnia kampanii:
 ##   Dzień 1 — pojawia się dopiero po całym obchodzie: regulamin wisi,
-##             gracz rozmawiał z 113/114/115/118, zapukał do 116 i zszedł
-##             do piwnicy (d1_piwnica). Po rozmowie wraca do mieszkania 116
-##             (flaga kasjusz_day1_talked chowa NPC — wodę dostarcza się
-##             pod drzwi 116 po ekspedycji).
-##   Dzień 2 — stoi przy recepcji od wejścia do sceny; rozmowa o zatrutej
-##             wodzie startuje sama, gdy gracz podejdzie (raz).
+##             gracz rozmawiał z 113/114/115/118, zapukał do 116 i sprawdził
+##             piwnicę (d1_piwnica przy wejściu LUB d1_agregat po obchodzie —
+##             oba liczą się jako "piwnica zaliczona"). Po rozmowie IDZIE do
+##             mieszkania 116 z animacją chodu i znika dopiero pod drzwiami
+##             (flaga kasjusz_day1_talked; wodę dostarcza się pod drzwi 116
+##             po ekspedycji).
+##   Dzień 2 — stoi przy recepcji od wejścia do sceny; rozmowa o wodzie
+##             startuje sama, gdy gracz podejdzie (raz). Po konfrontacji też
+##             wraca do mieszkania 116 NA PIECHOTĘ (flagi
+##             kasjusz_water_incident oraz kasjusz_back_home_116).
 ##   Dzień 3+ — ukryty (Kasjusz jest w mieszkaniu 116, rozmowa przez drzwi).
+##
+## Po spawnie gra zapętlone `idle_001` (fallback do `idle`, gdyby eksport
+## nie zawierał tej animacji). Animacja jest wznawiana przy każdym
+## ukryciu->pokazaniu, a AnimationPlayer jest szukany rekurencyjnie
+## (w .glb nie zawsze wisi bezpośrednio pod Modelem).
 ##
 ## Skrypt przełącza też kolizję i strefę interakcji, żeby ukryty NPC nie
 ## blokował korytarza i nie pokazywał promptu.
 
-const DAY1_TASKS := ["d1_regulamin", "d1_piwnica"]
+const DAY1_TASKS := ["d1_regulamin"]
+## Wejście do piwnicy (d1_piwnica) albo ukończony obchód agregatu
+## (d1_agregat) — wystarczy jedno z nich.
+const DAY1_PIWNICA_TASKS := ["d1_piwnica", "d1_agregat"]
 const DAY1_FLAGS := ["visited_113", "visited_114", "visited_115", "visited_118", "kasjusz_door_knocked"]
 
 @export var model_path: NodePath = ^"Model"
 @export var body_collision_path: NodePath = ^"Body/CollisionShape3D"
 @export var interactable_path: NodePath = ^"Interactable"
 ## Zapętlona animacja odtwarzana, gdy Kasjusz stoi (recepcja, Dzień 1–2).
-@export var idle_animation: String = "idle"
+@export var idle_animation: String = "idle_001"
+## Zapasowa idle, gdyby eksport .glb nie zawierał `idle_001`.
+@export var idle_fallback_animation: String = "idle"
 ## Animacja chodu na przyszłość (np. droga do mieszkania); API: play_walk().
 @export var walk_animation: String = "chodzenie"
 ## Czas blendingu przy przełączaniu animacji (s).
@@ -30,12 +44,21 @@ const DAY1_FLAGS := ["visited_113", "visited_114", "visited_115", "visited_118",
 @export var day2_auto_dialog: bool = true
 ## Flaga ustawiana przez dialog Dnia 2 — blokuje ponowny automat.
 @export var day2_dialog_flag: String = "kasjusz_water_incident"
+## Powrót do pokoju na piechotę: prędkość marszu (m/s).
+@export var walk_speed: float = 1.3
+## Jak blisko drzwi 116 podejść, zanim „wejdzie do środka" (zniknie).
+@export var walk_stop_distance: float = 0.6
 
 var _model: Node3D = null
 var _collision: CollisionShape3D = null
 var _interactable: Interactable = null
 var _day2_auto_started: bool = false
 var _player_in_area: bool = false
+## Tryb „idzie do domu": po rozmowie D1/D2 Kasjusz nie znika od razu,
+## tylko maszeruje do drzwi 116 (animacja `chodzenie`) i chowa się
+## dopiero pod drzwiami.
+var _walking: bool = false
+var _walk_target: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -54,17 +77,42 @@ func _ready() -> void:
 	if cm != null and cm.has_signal("day_started"):
 		cm.connect("day_started", _on_day_started)
 	var dm := get_node_or_null("/root/DialogManager")
-	if dm != null and dm.has_signal("dialog_finished"):
-		dm.connect("dialog_finished", _on_dialog_finished)
+	if dm != null:
+		if dm.has_signal("dialog_finished"):
+			dm.connect("dialog_finished", _on_dialog_finished)
+		if dm.has_signal("signal_requested"):
+			dm.connect("signal_requested", _on_dialog_signal_flag)
 
-	_play_idle()
 	_refresh()
+	_play_idle()
+
+
+func _process(delta: float) -> void:
+	if not _walking:
+		return
+	var to := _walk_target - global_position
+	var dist := to.length()
+	if dist <= walk_stop_distance:
+		_walking = false
+		_refresh()
+		return
+	var dir := to / maxf(dist, 0.0001)
+	global_position += dir * walk_speed * delta
+	# Model patrzy lokalnie w +Z (przy recepcji stoi frontem do lady),
+	# więc yaw wyliczamy z atan2(dx, dz), nie z konwencji -Z.
+	var flat := Vector2(dir.x, dir.z)
+	if flat.length() > 0.01:
+		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), clampf(delta * 8.0, 0.0, 1.0))
 
 
 # ------------------------------------------------------------------ widoczność
 
 func _refresh() -> void:
+	# W trakcie marszu do domu nic nie chowamy — zniknięcie dopiero pod drzwiami.
+	if _walking:
+		return
 	var show := _should_show()
+	var was := visible
 	visible = show
 	if _model != null:
 		_model.visible = show
@@ -78,14 +126,23 @@ func _refresh() -> void:
 			var dm := get_node_or_null("/root/DialogManager")
 			if dm != null and dm.has_method("clear_prompt"):
 				dm.call("clear_prompt", _interactable)
+	if show and not was:
+		_play_idle()
 
 
 func _should_show() -> bool:
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm == null:
 		return true
+	var dm := get_node_or_null("/root/DialogManager")
+	var flags: Dictionary = dm.get("flags") if dm != null else {}
 	var day := int(cm.get("day"))
 	if day == 2:
+		# Po konfrontacji Kasjusz wraca do mieszkania 116 — przy recepcji go nie ma.
+		if bool(flags.get("kasjusz_water_incident", false)):
+			return false
+		if bool(flags.get("kasjusz_back_home_116", false)):
+			return false
 		return true
 	if day != 1:
 		return false
@@ -96,11 +153,17 @@ func _should_show() -> bool:
 	for task_id in DAY1_TASKS:
 		if not bool(tm.call("has_completed", task_id)):
 			return false
+	# Piwnica zaliczona wejściem (d1_piwnica) albo obchodem agregatu (d1_agregat).
+	var piwnica_done := false
+	for task_id in DAY1_PIWNICA_TASKS:
+		if bool(tm.call("has_completed", task_id)):
+			piwnica_done = true
+			break
+	if not piwnica_done:
+		return false
 
-	var dm := get_node_or_null("/root/DialogManager")
 	if dm == null:
 		return false
-	var flags: Dictionary = dm.get("flags")
 	# Po rozmowie Kasjusz wraca do mieszkania — przy recepcji go nie ma.
 	if bool(flags.get("kasjusz_day1_talked", false)):
 		return false
@@ -158,15 +221,25 @@ func _is_player(body: Node) -> bool:
 
 # ------------------------------------------------------------------ animacja
 #
-# Model ma pełne animacje na kościach DEF (idle 4 s, chodzenie 1.25 s, ...).
-# Eksport nie ustawia im loopów, więc zapętlamy je w kodzie — inaczej Kasjusz
-# zastyga po jednym odtworzeniu. Blend przy przełączeniu (idle <-> chód).
+# Model ma pełne animacje na kościach DEF (idle_001 na postój, idle jako
+# zapas, chodzenie 1.25 s, ...). Eksport nie ustawia im loopów, więc
+# zapętlamy je w kodzie — inaczej Kasjusz zastyga po jednym odtworzeniu.
+# Blend przy przełączeniu (idle_001 <-> chód).
 
 var _anim_player: AnimationPlayer = null
 
 
 func _play_idle() -> void:
-	play_animation(idle_animation)
+	if not visible:
+		return
+	if _anim_player == null:
+		_anim_player = _find_anim_player()
+	if _anim_player == null:
+		return
+	if _anim_player.has_animation(idle_animation):
+		play_animation(idle_animation)
+	elif idle_fallback_animation.strip_edges() != "" and _anim_player.has_animation(idle_fallback_animation):
+		play_animation(idle_fallback_animation)
 
 
 func play_walk() -> void:
@@ -177,7 +250,7 @@ func play_animation(anim_name: String) -> void:
 	if anim_name.strip_edges() == "":
 		return
 	if _anim_player == null:
-		_anim_player = get_node_or_null(^"Model/AnimationPlayer") as AnimationPlayer
+		_anim_player = _find_anim_player()
 	if _anim_player == null:
 		return
 	if not _anim_player.has_animation(anim_name):
@@ -188,10 +261,34 @@ func play_animation(anim_name: String) -> void:
 	_anim_player.play(anim_name, animation_blend)
 
 
+## AnimationPlayer nie zawsze wisi bezpośrednio pod Modelem (zależy od
+## eksportu .glb) — najpierw ścieżka bezpośrednia, potem rekurencja.
+func _find_anim_player() -> AnimationPlayer:
+	var direct := get_node_or_null(^"Model/AnimationPlayer") as AnimationPlayer
+	if direct != null:
+		return direct
+	var model := get_node_or_null(model_path)
+	if model != null:
+		var found := model.find_child("AnimationPlayer", true, false)
+		if found is AnimationPlayer:
+			return found as AnimationPlayer
+	return null
+
+
 # ------------------------------------------------------------------ sygnały
 
 func _on_task_completed(_task_id: String) -> void:
 	_refresh()
+
+
+## Flagi (SetFlag) potrafią zmieniać warunek spawnu poza końcem dialogu
+## (np. pukanie do 116) — odświeżamy, ale nie w trakcie aktywnego dialogu,
+## żeby nie chować NPC rozmówcy w połowie kwestii.
+func _on_dialog_signal_flag(_signal_name: String, _dialog_id: String, _line_id: String) -> void:
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null and bool(dm.get("is_active")):
+		return
+	call_deferred("_refresh")
 
 
 func _on_day_started(_day: int) -> void:
@@ -200,5 +297,53 @@ func _on_day_started(_day: int) -> void:
 
 
 func _on_dialog_finished(_dialog_id: String) -> void:
-	_refresh()
+	if _should_walk_home():
+		_start_walk_home()
+	else:
+		_refresh()
 	_try_day2_auto_start()
+
+
+## Po rozmowie D1 (kasjusz_day1_talked) albo konfrontacji D2 wraca do
+## mieszkania 116 na piechotę zamiast znikać w miejscu.
+func _should_walk_home() -> bool:
+	if not visible or _walking:
+		return false
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null:
+		return false
+	var day := int(cm.get("day"))
+	if day != 1 and day != 2:
+		return false
+	var dm := get_node_or_null("/root/DialogManager")
+	var flags: Dictionary = dm.get("flags") if dm != null else {}
+	if day == 1 and bool(flags.get("kasjusz_day1_talked", false)):
+		return true
+	if day == 2 and (bool(flags.get(day2_dialog_flag, false)) or bool(flags.get("kasjusz_back_home_116", false))):
+		return true
+	return false
+
+
+## Start marszu do drzwi 116: koniec zaczepiania i kolizji, animacja chodu.
+## Cel = okolica drzwi 116 (drzwi stoją na poziomie podłogi piętra, więc
+## samo y drzwi to poziom stóp). Bez drzwi w scenie — natychmiastowe schowanie.
+func _start_walk_home() -> void:
+	var target := global_position
+	var door := get_parent().get_node_or_null("Door_Kasjusz116") as Node3D
+	if door == null:
+		_refresh()
+		return
+	var dp := door.global_position
+	target = Vector3(dp.x - 0.5, dp.y, dp.z + 0.7)
+	_walk_target = target
+	_walking = true
+	if _collision != null:
+		_collision.disabled = true
+	if _interactable != null:
+		_interactable.visible = false
+		_interactable.set_deferred("monitoring", false)
+		_interactable.set_deferred("monitorable", false)
+		var dm := get_node_or_null("/root/DialogManager")
+		if dm != null and dm.has_method("clear_prompt"):
+			dm.call("clear_prompt", _interactable)
+	play_walk()

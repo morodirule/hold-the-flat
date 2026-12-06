@@ -2,13 +2,16 @@ extends Control
 ## Ekran telefonu na assetach z res://assets/phone/.
 ##
 ## Trzy aplikacje (G przełącza, ikony są klikalne):
-##   LATARKA — ekran startowy (tło "telefon bez przyciskow.png").
 ##   SMS — lista kontaktów (tło "lista kontaktow bez kontaktow.png",
 ##     wiersze "kontakt pusty.png" / "kontakt z nowa wiadomoscia.png");
 ##     kontakt otwiera czat (tło "czat.png", dymki składane z 3 pasów
 ##     "chmurka wieksza.png": góra + rozciągany środek + dół z ogonem).
 ##     G / ikona SMS w czacie wraca do listy.
+##   EKWIPUNEK — lista przedmiotów z InventoryManager (nazwy z items.json).
 ##   ZADANIA — tło "zadania tlo.png", karty "zadania chmurka mala/srednia/duza".
+##
+## Latarka NIE jest już aplikacją: Q przełącza SpotLight3D
+## tylko przy wyjętym telefonie (patrz player.gd).
 ##
 ## API (używa tego IntroSequence i PlayerUi — bez zmian):
 ## show_screen / hide_screen / next_app / open_app / current_app /
@@ -18,7 +21,7 @@ extends Control
 signal screen_opened
 signal screen_closed
 
-const APPS := ["flashlight", "sms", "tasks"]
+const APPS := ["sms", "inventory", "tasks"]
 
 const BG_IDLE := "res://assets/phone/telefon bez przyciskow.png"
 const BG_CONTACTS := "res://assets/phone/lista kontaktow bez kontaktow.png"
@@ -55,7 +58,7 @@ const INK := Color(0.05, 0.05, 0.06, 1)
 @onready var _notify: TextureRect = $Margin/VBox/Notify
 @onready var _btn_sms: Button = $Margin/VBox/IconBar/BtnSms
 @onready var _btn_tasks: Button = $Margin/VBox/IconBar/BtnTasks
-@onready var _btn_flash: Button = $Margin/VBox/IconBar/BtnFlash
+@onready var _btn_inv: Button = $Margin/VBox/IconBar/BtnInv
 @onready var _hint: Label = $Margin/VBox/Hint
 
 var _current_index: int = 0
@@ -84,11 +87,12 @@ func _ready() -> void:
 	resized.connect(_update_pivot)
 	_btn_sms.pressed.connect(_on_icon_pressed.bind("sms"))
 	_btn_tasks.pressed.connect(_on_icon_pressed.bind("tasks"))
-	_btn_flash.pressed.connect(_on_icon_pressed.bind("flashlight"))
-	# Ikony tylko myszką; Enter/Space nie może przełączać latarki.
-	for b in [_btn_sms, _btn_tasks, _btn_flash]:
+	_btn_inv.pressed.connect(_on_icon_pressed.bind("inventory"))
+	# Ikony tylko myszką; Enter/Space nie przełącza aplikacji.
+	for b in [_btn_sms, _btn_tasks, _btn_inv]:
 		b.focus_mode = Control.FOCUS_NONE
 	_connect_task_signals()
+	_connect_inventory_signals()
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm != null and sm.has_signal("settings_changed"):
 		sm.settings_changed.connect(_on_settings_changed)
@@ -155,52 +159,45 @@ func _unhandled_input(event: InputEvent) -> void:
 		if scrolled:
 			get_viewport().set_input_as_handled()
 			return
-	elif current_app() == "flashlight" and _app_body.visible:
-		# Latarka nie ma ScrollContainera — długą listę zadań przewija
-		# RichTextLabel (kółko + klawisze).
+	elif current_app() == "inventory" and _app_body.visible:
+		# Ekwipunek to długa lista w RichTextLabel (kółko + klawisze).
 		var moved := true
 		if _scroll_action(event, ["ui_down"]):
-			_scroll_flashlight(3)
+			_scroll_inventory(3)
 		elif _scroll_action(event, ["ui_up"]):
-			_scroll_flashlight(-3)
+			_scroll_inventory(-3)
 		elif _scroll_action(event, ["ui_page_down", "ui_pgdown"]):
-			_scroll_flashlight(_app_body.get_visible_line_count())
+			_scroll_inventory(_app_body.get_visible_line_count())
 		elif _scroll_action(event, ["ui_page_up", "ui_pgup"]):
-			_scroll_flashlight(-_app_body.get_visible_line_count())
+			_scroll_inventory(-_app_body.get_visible_line_count())
 		elif _scroll_action(event, ["ui_home"]):
-			_scroll_flashlight(-1000000)
+			_scroll_inventory(-1000000)
 		elif _scroll_action(event, ["ui_end"]):
-			_scroll_flashlight(1000000)
+			_scroll_inventory(1000000)
 		elif _wheel(event, MOUSE_BUTTON_WHEEL_DOWN):
-			_scroll_flashlight(3)
+			_scroll_inventory(3)
 		elif _wheel(event, MOUSE_BUTTON_WHEEL_UP):
-			_scroll_flashlight(-3)
+			_scroll_inventory(-3)
 		else:
 			moved = false
 		if moved:
 			get_viewport().set_input_as_handled()
 			return
-	# ENTER na aplikacji LATARKA przełącza światło.
-	if current_app() != "flashlight":
-		return
-	if event.is_action_pressed("ui_accept"):
-		_toggle_flashlight()
-		get_viewport().set_input_as_handled()
 
 
 func _wheel(event: InputEvent, button: MouseButton) -> bool:
 	return event is InputEventMouseButton and event.pressed and event.button_index == button
 
 
-## Własny offset przewijania latarki (RichTextLabel nie wystawia gettera).
-var _flashlight_scroll: int = 0
+## Własny offset przewijania ekwipunku (RichTextLabel nie wystawia gettera).
+var _inventory_scroll: int = 0
 
 
-func _scroll_flashlight(delta_lines: int) -> void:
+func _scroll_inventory(delta_lines: int) -> void:
 	var total := _app_body.get_line_count()
 	var shown := maxi(1, _app_body.get_visible_line_count())
-	_flashlight_scroll = clampi(_flashlight_scroll + delta_lines, 0, maxi(0, total - shown))
-	_app_body.scroll_to_line(_flashlight_scroll)
+	_inventory_scroll = clampi(_inventory_scroll + delta_lines, 0, maxi(0, total - shown))
+	_app_body.scroll_to_line(_inventory_scroll)
 
 
 ## ScrollContainer aktualnie widocznej listy (czat / kontakty / zadania).
@@ -287,8 +284,11 @@ func current_app() -> String:
 
 ## Otwiera konkretną aplikację (np. intro wymusza "sms").
 ## SMS otwiera się od razu na najnowszej rozmowie; lista kontaktów jest
-## krok wstecz (G / ikona SMS w czacie).
+## krok wstecz (G / ikona SMS w czacie). "flashlight" to stara nazwa
+## aplikacji ekwipunku — mapowana dla kompatybilności.
 func open_app(app_id: String) -> void:
+	if app_id == "flashlight":
+		app_id = "inventory"
 	var index := APPS.find(app_id)
 	if index < 0:
 		return
@@ -406,10 +406,6 @@ func _on_icon_pressed(app_id: String) -> void:
 	if app_id == "sms" and current_app() == "sms" and _chat_with != "":
 		close_chat()
 		return
-	# Klik w ikonę latarki przy otwartej latarce = pstryczek światła.
-	if app_id == "flashlight" and current_app() == "flashlight":
-		_toggle_flashlight()
-		return
 	open_app(app_id)
 	if visible:
 		_focus_active_control()
@@ -419,8 +415,8 @@ func _focus_active_control() -> void:
 	if not visible:
 		return
 	match current_app():
-		"flashlight":
-			pass # bez fokusu ikon; latarka fizyczna tylko pod Q
+		"inventory":
+			pass # lista tylko do odczytu; Q przełącza latarkę fizycznie
 		"sms":
 			if _chat_with == "":
 				var first := _first_contact_button()
@@ -441,12 +437,12 @@ func _first_contact_button() -> Button:
 
 func _refresh() -> void:
 	var app := current_app()
-	_btn_flash.modulate = ICON_ON if app == "flashlight" else ICON_OFF
+	_btn_inv.modulate = ICON_ON if app == "inventory" else ICON_OFF
 	_btn_sms.modulate = ICON_ON if app == "sms" else ICON_OFF
 	_btn_tasks.modulate = ICON_ON if app == "tasks" else ICON_OFF
 	_apply_text_settings()
-	_clock_big.visible = app == "flashlight"
-	_app_body.visible = app == "flashlight"
+	_clock_big.visible = app == "inventory"
+	_app_body.visible = app == "inventory"
 	_sms_list.visible = app == "sms" and _chat_with == ""
 	_sms_chat.visible = app == "sms" and _chat_with != ""
 	_tasks_list.visible = app == "tasks"
@@ -454,10 +450,10 @@ func _refresh() -> void:
 	# i tak znika sam po czasie (patrz _flash_notify).
 	_notify.visible = _notify.visible and app == "sms"
 	match app:
-		"flashlight":
+		"inventory":
 			_set_bg(BG_IDLE)
-			_app_body.text = _flashlight_text()
-			_flashlight_scroll = 0
+			_app_body.text = _inventory_text()
+			_inventory_scroll = 0
 			_app_body.scroll_to_line(0)
 		"sms":
 			if _chat_with == "":
@@ -928,51 +924,21 @@ func _task_cards(task: Dictionary, state: String = "active") -> Array[Control]:
 	if is_failed:
 		lines.append("(nieudane)")
 	var out: Array[Control] = []
-	# Mniejsze porcje, żeby tekst nie był ucinany w stałej karcie.
-	for group in _group_task_lines(lines):
-		var line_count := group.count("\n") + 1
-		var use_big := group.length() > 35 or line_count >= 2
-		var extra := 18.0 * maxi(0, line_count - 2)
-		var card := _art_card(TASK_BIG if use_big else TASK_MEDIUM, group, 12, 30.0, 8.0, 10.0, 10.0, false, false, false, extra)
-		if is_ready or is_done or is_failed:
-			card.modulate = Color(0.72, 0.72, 0.72, 1)
-		out.append(card)
-	return out
-
-
-## Dzieli linie na grupy, żeby żadna karta nie dostała więcej, niż mieści.
-func _group_lines(lines: Array[String], limit: int) -> Array[String]:
-	var out: Array[String] = []
-	var cur := ""
+	# JEDNA karta na zadanie: opis + wszystkie cele razem. Dzielenie na
+	# mniejsze karty robiło „duplikaty" — każda karta ma w grafice własny
+	# kwadrat-checkox, więc pocięte zadanie wyglądało jak kilka zadań.
+	# Wysokość karty rośnie z szacunkiem zawiniętych linii, żeby nic się
+	# nie ucinało (clip_text = false w _art_card i tak pokazuje całość).
+	var text := "\n".join(lines)
+	var visual := 0
 	for line in lines:
-		var add := line if cur == "" else "\n" + line
-		if cur.length() + add.length() > limit and cur != "":
-			out.append(cur)
-			cur = line
-		else:
-			cur += add
-	if cur != "":
-		out.append(cur)
-	return out
-
-
-func _group_task_lines(lines: Array[String]) -> Array[String]:
-	# Max 2 linie / ~90 znaków na kartę, żeby nic się nie ucinało.
-	var out: Array[String] = []
-	var cur := ""
-	var count := 0
-	for line in lines:
-		var add := line if cur == "" else "\n" + line
-		var would := count + 1
-		if cur != "" and (would > 2 or cur.length() + add.length() > 90):
-			out.append(cur)
-			cur = line
-			count = 1
-		else:
-			cur += add
-			count = would
-	if cur != "":
-		out.append(cur)
+		visual += maxi(1, int(ceil(float(line.length()) / 24.0)))
+	var use_big := text.length() > 35 or lines.size() >= 2
+	var extra := 20.0 * maxi(0, visual - 2)
+	var card := _art_card(TASK_BIG if use_big else TASK_MEDIUM, text, 12, 30.0, 8.0, 10.0, 10.0, false, false, false, extra)
+	if is_ready or is_done or is_failed:
+		card.modulate = Color(0.72, 0.72, 0.72, 1)
+	out.append(card)
 	return out
 
 
@@ -1001,10 +967,23 @@ func _ink_label(text: String, px: int) -> Label:
 
 # ------------------------------------------------------------------ reszta
 
-func _flashlight_text() -> String:
-	if _is_flashlight_on():
-		return "LATARKA: WŁĄCZONA\n\nENTER albo Q — zgaś."
-	return "LATARKA: WYŁĄCZONA\n\nENTER albo Q — zapal."
+## Lista ekwipunku z InventoryManager (nazwy z items.json).
+func _inventory_text() -> String:
+	var lines: Array[String] = ["EKWIPUNEK", ""]
+	var manager := get_node_or_null("/root/InventoryManager")
+	var items: Array = []
+	if manager != null and manager.has_method("get_item_list"):
+		items = manager.call("get_item_list")
+	if items.is_empty():
+		lines.append("Pusto.")
+		lines.append("Zajrzyj do sklepu na ekspedycji.")
+	else:
+		for it in items:
+			var entry: Dictionary = it
+			lines.append("• %s x%d" % [str(entry.get("name", entry.get("id", "?"))), int(entry.get("count", 1))])
+	lines.append("")
+	lines.append("[Q] latarka")
+	return "\n".join(lines)
 
 
 func _flash_notify() -> void:
@@ -1055,21 +1034,16 @@ func _scaled(px: int) -> int:
 	return maxi(px, int(px * _font_scale))
 
 
-func _toggle_flashlight() -> void:
-	for player in get_tree().get_nodes_in_group("player"):
-		var light := player.get_node_or_null("SpotLight3D") as SpotLight3D
-		if light != null:
-			light.visible = not light.visible
-	_refresh()
-	_focus_active_control()
+func _connect_inventory_signals() -> void:
+	var manager := get_node_or_null("/root/InventoryManager")
+	if manager != null and manager.has_signal("inventory_changed"):
+		if not manager.inventory_changed.is_connected(_on_inventory_changed):
+			manager.inventory_changed.connect(_on_inventory_changed)
 
 
-func _is_flashlight_on() -> bool:
-	for player in get_tree().get_nodes_in_group("player"):
-		var light := player.get_node_or_null("SpotLight3D") as SpotLight3D
-		if light != null:
-			return light.visible
-	return false
+func _on_inventory_changed(_item_id: String, _count: int) -> void:
+	if visible and current_app() == "inventory":
+		_refresh()
 
 
 func _connect_task_signals() -> void:

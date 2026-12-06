@@ -107,7 +107,7 @@
 		},
 		"linia_14": {
 			"speaker": "Adam",
-			"text": "Przyniosę pani jedzenie. Proszę na mnie poczekać.",
+			"text": "",
 			"emit": "GiveQuest",
 			"next": "spis"
 		},

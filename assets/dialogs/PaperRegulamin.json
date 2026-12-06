@@ -1,23 +1,33 @@
 {
 	"id": "PaperRegulamin",
-	"start": "start",
+	"start": "regulamin",
 	"lines": {
-		"start": {
-			"speaker": "",
-			"text": "Dobra, spisuję zasady. Siedem punktów, krótko i na temat.",
-			"next": "regulamin"
-		},
 		"regulamin": {
 			"speaker": "REGULAMIN",
-			"text": "1. Całkowity zakaz opuszczania budynku.\n2. Wspólne zapasy podlegają ustalonemu podziałowi.\n3. Zakaz wpuszczania osób z zewnątrz.\n4. Ograniczyć kontakty między mieszkańcami do minimum.\n5. Zakaz rozpowszechniania niepotwierdzonych informacji.\n6. W razie zagrożenia pozostań w mieszkaniu i czekaj na instrukcję.\n7. Zaleca się pozostawanie w mieszkaniach.",
+			"text": "1. Obowiązuje całkowity zakaz opuszczania budynku.\n2. Wspólne zapasy żywności podlegają ustalonemu podziałowi między mieszkańców.\n3. Zakaz wpuszczania do budynku osób z zewnątrz.\n4. Należy ograniczyć kontakty między mieszkańcami do minimum.\n5. Zakaz rozpowszechniania niepotwierdzonych informacji.\n6. W razie zagrożenia należy pozostać w mieszkaniu i oczekiwać na instrukcję.\n7. Zaleca się pozostawanie w mieszkaniach i unikanie przemieszczania się.",
 			"emit": "TaskObjective:d1_regulamin:spisanie:1",
 			"next": "koniec"
 		},
 		"koniec": {
-			"speaker": "",
 			"text": "Gotowe. Teraz wywiesić to przy recepcji na parterze.",
 			"emit": "SetFlag:regulamin_written:true",
 			"end": true
+		}
+	},
+	"_editor": {
+		"positions": {
+			"__start__": [
+				40.0,
+				40.0
+			],
+			"regulamin": [
+				366.0,
+				98.0
+			],
+			"koniec": [
+				873.078857421875,
+				213.0478973388672
+			]
 		}
 	}
 }

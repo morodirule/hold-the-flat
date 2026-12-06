@@ -109,6 +109,12 @@ func _apply(animate: bool) -> void:
 	if cm == null:
 		return
 	var elapsed := float(cm.call("day_elapsed"))
+	# Blackout Dnia 2/3 (brak paliwa): blok śpi po ciemku — wymuś noc.
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null:
+		var flags: Dictionary = dm.get("flags")
+		if bool(flags.get("blackout", false)) and not bool(flags.get("power_restored", false)):
+			elapsed = 15.0
 	var p: Dictionary = _preset_for_elapsed(elapsed)
 
 	if _tween != null and _tween.is_valid():

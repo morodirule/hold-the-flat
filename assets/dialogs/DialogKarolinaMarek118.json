@@ -228,12 +228,12 @@
 		},
 		"linia_28": {
 			"speaker": "Adam",
-			"text": "Dobrze. Zapisałem insulinę w specjalnych potrzebach.",
+			"text": "Zapiszę to jako specjalną potrzebę.",
 			"next": "linia_29"
 		},
 		"linia_29": {
 			"speaker": "Karolina",
-			"text": "Dziękujemy bardzo. Jesteśmy naprawde wdzięczni.",
+			"text": "Dziękujemy bardzo. Jesteśmy naprawdę wdzięczni.",
 			"emit": "GiveQuest",
 			"next": "linia_30"
 		},

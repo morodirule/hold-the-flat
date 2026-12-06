@@ -64,8 +64,221 @@
 			"end": true
 		},
 		"wszystko": {
+			"type": "if",
+			"condition": "campaign_day >= 3",
+			"next_true": "d3_hub",
+			"next_false": "day2_gate"
+		},
+		"day2_gate": {
+			"type": "if",
+			"condition": "campaign_day >= 2",
+			"next_true": "d2_hub",
+			"next_false": "d1_done"
+		},
+		"d1_done": {
 			"speaker": "",
 			"text": "Regulamin wisi, spis zgłoszony.",
+			"end": true
+		},
+		"d2_hub": {
+			"type": "if",
+			"condition": "task_completed_d2_pobudka",
+			"next_true": "d2_tel_state",
+			"next_false": "d2_wake"
+		},
+		"d2_wake": {
+			"speaker": "",
+			"text": "Dzień 2, 7:30. Alert RCB: ewakuacja jutro pod koniec dnia. Schodzę na recepcję.",
+			"emit": "TaskObjective:d2_pobudka:wstan:1",
+			"next": "d2_wake_done"
+		},
+		"d2_wake_done": {
+			"text": "",
+			"emit": "CompleteTask:d2_pobudka",
+			"next": "d2_tel_state"
+		},
+		"d2_tel_state": {
+			"type": "if",
+			"condition": "task_completed_d2_telefon",
+			"next_true": "d2_zas_state",
+			"next_false": "d2_intercom"
+		},
+		"d2_intercom": {
+			"speaker": "",
+			"text": "Dzwonek domofonu. Ktoś marznie przed wejściem i prosi o wpuszczenie.",
+			"next": "d2_intercom_choice"
+		},
+		"d2_intercom_choice": {
+			"speaker": "Adam",
+			"text": "Regulamin zakazuje wpuszczania obcych. Decyzja należy do mnie.",
+			"choices": [
+				{
+					"text": "Odmów: nie ryzykuję zdrowia mieszkańców.",
+					"next": "d2_tel_obj"
+				},
+				{
+					"text": "Wpuść nieznajomego (złam zasady).",
+					"next": "d2_let_in"
+				}
+			]
+		},
+		"d2_let_in": {
+			"text": "",
+			"emit": "SetFlag:stranger_let_in:true",
+			"next": "d2_let_in2"
+		},
+		"d2_let_in2": {
+			"text": "",
+			"emit": "ChangeInfection:40",
+			"next": "d2_tel_obj"
+		},
+		"d2_tel_obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_telefon:decyzja:1",
+			"next": "d2_tel_done"
+		},
+		"d2_tel_done": {
+			"text": "",
+			"emit": "CompleteTask:d2_telefon",
+			"next": "d2_zas_state"
+		},
+		"d2_zas_state": {
+			"type": "if",
+			"condition": "task_completed_d2_zasilanie",
+			"next_true": "d2_calls",
+			"next_false": "d2_power"
+		},
+		"d2_power": {
+			"type": "if",
+			"condition": "fuel_poured",
+			"next_true": "d2_power_ok",
+			"next_false": "d2_power_nofuel"
+		},
+		"d2_power_ok": {
+			"speaker": "",
+			"text": "Agregat został zalany wczoraj. Prąd działa. Idę po zapasy.",
+			"emit": "SetFlag:power_restored:true",
+			"next": "d2_zas_obj"
+		},
+		"d2_power_nofuel": {
+			"type": "if",
+			"condition": "has_fuel",
+			"next_true": "d2_power_choice",
+			"next_false": "d2_blackout"
+		},
+		"d2_power_choice": {
+			"speaker": "Adam",
+			"text": "Mam paliwo, ale Karolina czeka. Marek nie dotrwa do wieczora bez pomocy!",
+			"choices": [
+				{
+					"text": "Priorytet: apteka. Prąd naprawię po powrocie.",
+					"next": "d2_blackout"
+				},
+				{
+					"text": "Najpierw zaleję agregat, potem sklep.",
+					"next": "d2_pour"
+				}
+			]
+		},
+		"d2_pour": {
+			"text": "",
+			"emit": "TakeItem:fuel:1",
+			"next": "d2_pour_flag"
+		},
+		"d2_pour_flag": {
+			"text": "",
+			"emit": "SetFlag:fuel_poured:true",
+			"next": "d2_pour_power"
+		},
+		"d2_pour_power": {
+			"text": "",
+			"emit": "SetFlag:power_restored:true",
+			"next": "d2_zas_obj"
+		},
+		"d2_blackout": {
+			"speaker": "",
+			"text": "Blok prześpi dziś noc po ciemku. Nikt przez to nie umrze, ale zaufanie spada.",
+			"emit": "SetFlag:blackout:true",
+			"next": "d2_blackout_trust"
+		},
+		"d2_blackout_trust": {
+			"text": "",
+			"emit": "ChangeTrust:-10",
+			"next": "d2_zas_obj"
+		},
+		"d2_zas_obj": {
+			"text": "",
+			"emit": "TaskObjective:d2_zasilanie:agregat:1",
+			"next": "d2_zas_done"
+		},
+		"d2_zas_done": {
+			"text": "",
+			"emit": "CompleteTask:d2_zasilanie",
+			"next": "d2_calls"
+		},
+		"d2_calls": {
+			"speaker": "",
+			"text": "Telefon: Karolina (118) i Antonina (114) potrzebują pilnych rzeczy. Jeden sklep dziś: apteka ma insulinę i leki, Galeria paliwo, Sklep jedzenie, Stonka gratownia (łom).",
+			"next": "d2_opt"
+		},
+		"d2_opt": {
+			"type": "if",
+			"condition": "task_granted_d2_antonina_baterie",
+			"next_true": "d2_ready_check",
+			"next_false": "d2_grant_opt"
+		},
+		"d2_grant_opt": {
+			"text": "",
+			"emit": "GiveQuest:d2_antonina_baterie",
+			"next": "d2_ready_check"
+		},
+		"d2_ready_check": {
+			"type": "if",
+			"condition": "task_ready_d2_antonina_baterie",
+			"next_true": "d2_opt_done",
+			"next_false": "d2_julia_check"
+		},
+		"d2_opt_done": {
+			"text": "",
+			"emit": "CompleteTask:d2_antonina_baterie",
+			"next": "d2_julia_check"
+		},
+		"d2_julia_check": {
+			"type": "if",
+			"condition": "task_ready_d2_julia_woda",
+			"next_true": "d2_julia_done",
+			"next_false": "d2_end"
+		},
+		"d2_julia_done": {
+			"text": "",
+			"emit": "CompleteTask:d2_julia_woda",
+			"next": "d2_end"
+		},
+		"d2_end": {
+			"speaker": "Adam",
+			"text": "Dobra. Sklep, potem dostawa pod drzwi 118 i 114. Wieczorem pójdę spać. Jutro Dzień 3.",
+			"end": true
+		},
+		"d3_hub": {
+			"type": "if",
+			"condition": "task_completed_d3_rano",
+			"next_true": "d3_info",
+			"next_false": "d3_sms"
+		},
+		"d3_sms": {
+			"speaker": "Mateusz",
+			"text": "Jak tam? Dziś ewakuacja, pamiętasz? Zbieram ludzi na dach.",
+			"emit": "TaskObjective:d3_rano:sms:1",
+			"next": "d3_sms_done"
+		},
+		"d3_sms_done": {
+			"text": "",
+			"emit": "CompleteTask:d3_rano",
+			"next": "d3_info"
+		},
+		"d3_info": {
+			"speaker": "Adam",
+			"text": "Julia z mieszkania 115 słyszała Kasjusza z mieszkania 116 przed zgaśnięciem świateł. Sprawdzę to. Spakuję plecak w mieszkaniu, a potem pójdę na dach. Śmigłowiec nie będzie czekał.",
 			"end": true
 		}
 	}
