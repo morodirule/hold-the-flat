@@ -123,6 +123,7 @@ prompt_text = "[E] Weź dokumenty"
 one_shot = true
 disappear_when_flag = "packed_docs"
 appear_when_flag = "d3_packing_ready"
+disappear_node = NodePath("../../dowod")
 
 [node name="PackMedkit" parent="Interactables" unique_id=900200107 instance=ExtResource("10_interact")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.592521, 0.48654234, 3.4223413)
@@ -131,6 +132,7 @@ prompt_text = "[E] Weź apteczkę"
 one_shot = true
 disappear_when_flag = "packed_medkit"
 appear_when_flag = "d3_packing_ready"
+disappear_node = NodePath("../../apteczka")
 
 [node name="PackWater" parent="Interactables" unique_id=900200108 instance=ExtResource("10_interact")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.60518587, 0.7190194, -1.8545246)
@@ -139,6 +141,7 @@ prompt_text = "[E] Weź wodę"
 one_shot = true
 disappear_when_flag = "packed_water"
 appear_when_flag = "d3_packing_ready"
+disappear_node = NodePath("../../butelka")
 
 [node name="InteriorDoor1" parent="Interactables" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -1.4680536, 0.031499922, -1.4437014)

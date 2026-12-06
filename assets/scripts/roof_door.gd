@@ -40,6 +40,10 @@ func _is_unlocked() -> bool:
 		# Powrót po finale — dach musi pozostać dostępny.
 		if bool(flags.get("ending_1_reached", false)):
 			return true
+		# Spakowany plecak to dowód kompletnego przygotowania ewakuacji.
+		# (Wymaga Dnia 3 + powiadomień + ekspedycji, więc jest bezpiecznym kluczem.)
+		if bool(flags.get("backpack_packed", false)):
+			return true
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm == null or int(cm.get("day")) < required_day:
 		return false

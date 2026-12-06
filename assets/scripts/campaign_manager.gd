@@ -358,7 +358,7 @@ func _notify_evacuation_ready() -> void:
 
 	var tn := get_node_or_null("/root/TaskNotification")
 	if tn != null and tn.has_method("show_notice"):
-		tn.call("show_notice", "PILNE OSTRZEŻENIE", "Można udać się po eskortę", "Punkt ewakuacyjny jest gotowy. Udaj się na dach po eskortę.")
+		tn.call("show_notice", "PILNE OSTRZEŻENIE", "Ewakuacja gotowa", "Zanim pójdziesz na dach, możesz jeszcze wyjść po zapasy. Potem powiadom mieszkańców i spakuj plecak.")
 
 	_send_evacuation_sms()
 
@@ -371,7 +371,7 @@ func _send_evacuation_sms() -> void:
 	var msg := {
 		"sender": "RCB",
 		"time": "07:00",
-		"text": "PILNE: Punkt ewakuacyjny aktywny. Możecie udać się na dach po eskortę. Nie zwlekajcie.",
+		"text": "PILNE: Punkt ewakuacyjny aktywny. Możecie udać się na dach po eskortę. Zanim wyjdziecie, upewnijcie się, że macie zapasy. Nie zwlekajcie.",
 		"outgoing": false
 	}
 	if phone.has_method("open_chat"):
