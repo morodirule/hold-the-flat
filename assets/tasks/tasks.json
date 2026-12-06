@@ -753,7 +753,7 @@
 			"id": "d3_powiadom",
 			"dialog_id": "Day3Notify",
 			"title": "Powiadom mieszkańców o ewakuacji",
-			"description": "Powiedz o ewakuacji mieszkańcom 113, 114, 115 i 118. Potem wróć z ekspedycji i spakuj plecak.",
+			"description": "Powiedz o ewakuacji mieszkańcom 113, 114, 115, 116 i 118. Potem wróć z ekspedycji i spakuj plecak.",
 			"priority": 1,
 			"day": 3,
 			"stars_max": 3,
@@ -788,11 +788,10 @@
 				},
 				{
 					"id": "r116",
-					"text": "Powiadom Kasjusza (116, opcjonalnie)",
+					"text": "Powiadom Kasjusza (116)",
 					"type": "talk",
 					"target": "kasjusz",
-					"amount": 1,
-					"optional": true
+					"amount": 1
 				}
 			]
 		},

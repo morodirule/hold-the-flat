@@ -42,7 +42,8 @@ const STAGE_SUFFIXES := ["_before", "_active", "_completed"]
 ## ustawiona. Pozwala powiadomić mieszkańca o ewakuacji niezależnie od tego,
 ## na jakim etapie (_before/_active/_completed) są jego zwykłe dialogi.
 @export_file("*.json") var day3_dialog_path: String = ""
-## Flaga, po której wracamy do zwykłych dialogów (np. "notified_115").
+## Flaga powiadomienia o ewakuacji (np. "notified_115"). Po jej ustawieniu
+## mieszkańcy już uciekli — drzwi nie odpowiadają (jak po śmierci NPC).
 @export var day3_flag: String = ""
 
 var _player_in_range: bool = false
@@ -130,7 +131,7 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 
 
 func _display_prompt() -> String:
-	if _is_dead_npc():
+	if _is_dead_npc() or _is_day3_gone():
 		return dead_prompt
 	var block := _block_reason()
 	if block != "":
@@ -155,8 +156,24 @@ func _is_dead_npc() -> bool:
 	return false
 
 
+## Dzień 3: po powiadomieniu mieszkańcy uciekli z bloku. Drzwi zachowują
+## się jak po śmierci NPC — nikt nie odpowiada na pukanie.
+func _is_day3_gone() -> bool:
+	var flag := day3_flag.strip_edges()
+	if flag == "":
+		return false
+	var cm := get_node_or_null("/root/CampaignManager")
+	if cm == null or int(cm.get("day")) < 3:
+		return false
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return false
+	var flags: Dictionary = dm.get("flags")
+	return bool(flags.get(flag, false))
+
+
 func _block_reason() -> String:
-	if _is_dead_npc():
+	if _is_dead_npc() or _is_day3_gone():
 		return dead_prompt
 	if requires_task_completed.strip_edges() == "":
 		return ""

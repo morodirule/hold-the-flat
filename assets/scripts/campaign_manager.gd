@@ -28,8 +28,8 @@ const HOURS_PER_DAY := 24.0
 const PHASES := ["morning", "reception", "expedition", "evening", "night"]
 
 ## Dzień 3: mieszkańcy, których trzeba powiadomić o ewakuacji, zanim
-## plecak w mieszkaniu stanie się dostępny. 118 to Karolina + Marek.
-## 116 (Kasjusz) jest opcjonalny — obsługuje go jego własny dialog.
+## plecak w mieszkaniu stanie się dostępny. 118 to Karolina + Marek,
+## 116 to Kasjusz (story NPC — nie umiera, więc nie blokuje finału).
 const DAY3_NOTIFY_TASK := "d3_powiadom"
 const DAY3_NOTIFIED_FLAG := "d3_residents_notified"
 const DAY3_PACKING_FLAG := "d3_packing_ready"
@@ -37,6 +37,7 @@ const DAY3_NOTIFY_HOUSEHOLDS := {
 	"113": {"objective": "r113", "residents": ["mateusz"]},
 	"114": {"objective": "r114", "residents": ["antonina"]},
 	"115": {"objective": "r115", "residents": ["julia"]},
+	"116": {"objective": "r116", "residents": ["kasjusz"]},
 	"118": {"objective": "r118", "residents": ["karolina", "marek"]},
 }
 
@@ -325,11 +326,6 @@ func _refresh_day3_notifications() -> void:
 				tm.call("report_objective", DAY3_NOTIFY_TASK, str(info.get("objective", "")), 1)
 		else:
 			all_done = false
-
-	# Kasjusz (116) jest opcjonalny: powiadomienie daje trzecią gwiazdkę,
-	# ale nie blokuje plecaka.
-	if bool(flags.get("notified_116", false)) and tm != null and tm.has_method("report_objective"):
-		tm.call("report_objective", DAY3_NOTIFY_TASK, "r116", 1)
 
 	flags[DAY3_NOTIFIED_FLAG] = all_done
 	if all_done and tm != null:

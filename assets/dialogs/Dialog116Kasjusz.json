@@ -209,7 +209,7 @@
 		},
 		"d3_gate": {
 			"type": "if",
-			"condition": "kasjusz_day3_talked",
+			"condition": "notified_116",
 			"next_true": "d3_repeat",
 			"next_false": "d3_knock_prompt"
 		},

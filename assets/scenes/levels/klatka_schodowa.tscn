@@ -163,6 +163,7 @@ dialog_id = "Mateusz113"
 requires_task_completed = "d1_regulamin"
 locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
 day3_dialog_path = "res://assets/dialogs/D3NotifyMateusz.json"
+day3_flag = "notified_113"
 
 [node name="Door_Kasjusz116" parent="Interactables" unique_id=900400107 instance=ExtResource("4_4x8w0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.864341, 2.7921512, -30.32302)
@@ -174,6 +175,7 @@ dialog_json_path = "res://assets/dialogs/Dialog116Kasjusz.json"
 dialog_id = "Dialog116Kasjusz"
 requires_task_completed = "d1_regulamin"
 locked_prompt = "Najpierw muszę wywiesić regulamin na parterze."
+day3_flag = "notified_116"
 
 [node name="ReceptionDesk" parent="Interactables" unique_id=900400109 instance=ExtResource("10_interact")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.281473, 0.6465367, -31.016357)

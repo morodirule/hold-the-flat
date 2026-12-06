@@ -3,10 +3,13 @@ extends Interactable
 ##
 ## Dach jest dostępny dopiero w dniu ewakuacji. Zamiast ukrywać drzwi,
 ## pokazujemy zablokowany prompt, żeby gracz wiedział, że wejście istnieje.
-## Odblokowanie w Dniu 3 wymaga spakowanego plecaka (`backpack_packed`);
-## wcześniej prompt prowadzi gracza krok po kroku (powiadom mieszkańców →
-## spakuj się). Flaga `evacuation_started` (np. ze skryptu finałowego)
-## oraz `ending_1_reached` nadal odblokowują wejście bez tego warunku.
+## Odblokowanie w Dniu 3 wymaga powiadomienia wszystkich żyjących mieszkańców
+## (`d3_residents_notified`) ORAZ spakowanego plecaka (`backpack_packed`).
+## Przed tymi krokami drzwi pokazują unikatowe prompty:
+##   „Zanim wejdę na dach, muszę powiadomić wszystkich o gotowej ewakuacji.”
+##   „Jeszcze sam muszę się spakować.”
+## Flaga `evacuation_started` (np. ze skryptu finałowego) oraz
+## `ending_1_reached` nadal odblokowują wejście bez tych warunków.
 
 @export var required_day: int = 3
 @export var unlock_flag: String = "evacuation_started"
@@ -38,10 +41,13 @@ func _is_unlocked() -> bool:
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm == null or int(cm.get("day")) < required_day:
 		return false
-	# Dzień 3: na dach można wejść dopiero ze spakowanym plecakiem.
-	# (Flagi `evacuation_started` / `ending_1_reached` działają jak dotąd.)
-	if int(cm.get("day")) >= 3 and not bool(flags.get("backpack_packed", false)):
-		return false
+	# Dzień 3: dach dopiero po powiadomieniu wszystkich żyjących mieszkańców
+	# i spakowaniu plecaka.
+	if int(cm.get("day")) >= 3:
+		if not bool(flags.get("d3_residents_notified", false)):
+			return false
+		if not bool(flags.get("backpack_packed", false)):
+			return false
 	return true
 
 
@@ -50,11 +56,10 @@ func _locked_text() -> String:
 	var dm := get_node_or_null("/root/DialogManager")
 	if cm != null and dm != null and int(cm.get("day")) >= required_day:
 		var flags: Dictionary = dm.get("flags")
-		# Najpierw trzeba powiadomić mieszkańców, potem spakować plecak.
 		if not bool(flags.get("d3_residents_notified", false)):
-			return "Najpierw muszę powiadomić mieszkańców o ewakuacji."
+			return "Zanim wejdę na dach, muszę powiadomić wszystkich o gotowej ewakuacji."
 		if not bool(flags.get("backpack_packed", false)):
-			return "Muszę jeszcze się spakować."
+			return "Jeszcze sam muszę się spakować."
 	var text := locked_prompt.strip_edges()
 	if text == "":
 		text = "Dach jest zamknięty do czasu ewakuacji."
