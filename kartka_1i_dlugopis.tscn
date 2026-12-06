@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://rxf3nvccyl5l"]
+
+[ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="1_88rro"]
+
+[node name="kartka_i_dlugopis" unique_id=591906752 instance=ExtResource("1_88rro")]
+
+[node name="Cylinder" parent="." index="0" unique_id=1998731470]
+visible = false

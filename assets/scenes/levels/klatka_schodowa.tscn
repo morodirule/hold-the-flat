@@ -14,9 +14,9 @@
 [ext_resource type="Script" uid="uid://d2fimes1a4kxc" path="res://assets/scripts/day_atmosphere.gd" id="12_atmosfera"]
 [ext_resource type="Texture2D" uid="uid://b8xy5ac0pyjyt" path="res://assets/mapa/kato.png" id="13_fvb5o"]
 [ext_resource type="Script" uid="uid://di8ctcdsoyc8x" path="res://assets/scripts/roof_door.gd" id="14_roofdoor"]
-[ext_resource type="PackedScene" uid="uid://bhgvob7i71sxp" path="res://assets/models/kartka_i_dlugopis.glb" id="15_kartka"]
 [ext_resource type="PackedScene" path="res://assets/scenes/prefabs/kasjusz_npc.tscn" id="16_kasjusz"]
 [ext_resource type="PackedScene" uid="uid://c18r6ff2jg18t" path="res://assets/models/ladalenia.glb" id="17_0wxpd"]
+[ext_resource type="PackedScene" uid="uid://rxf3nvccyl5l" path="res://kartka_1i_dlugopis.tscn" id="17_8a1ul"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8ayim"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -165,7 +165,6 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -17.281473, 0.6465367, 
 dialog_json_path = "res://assets/dialogs/ReceptionDesk.json"
 dialog_id = "ReceptionDesk"
 prompt_text = "[E] Recepcja"
-appear_node = NodePath("../../KartkaRegulamin")
 appear_when_task_completed = "d1_regulamin"
 
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
@@ -405,10 +404,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, 2.311846, -31.229
 [node name="OmniLight3D5" type="OmniLight3D" parent="." unique_id=1595494409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.085295, -0.44935894, -31.22937)
 
-[node name="KartkaRegulamin" parent="." unique_id=517767745 instance=ExtResource("15_kartka")]
-transform = Transform3D(-1.3113417e-08, 0.3, -1.3113417e-08, 0, -1.3113417e-08, -0.3, -0.3, -1.3113417e-08, 5.7320567e-16, -18.735926, 1.4165848, -31.33)
-visible = false
-
 [node name="ladalenia" parent="." unique_id=1576468382 instance=ExtResource("17_0wxpd")]
 transform = Transform3D(0.73874253, 0, 0, 0, 0.73874253, 0, 0, 0, 0.73874253, -18.156034, 0.14470354, -31.97802)
 
@@ -420,3 +415,7 @@ shape = SubResource("BoxShape3D_reception")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="ladalenia/ReceptionCollision" unique_id=900400201]
 shape = SubResource("BoxShape3D_reception")
+
+[node name="KartkaRegulamin" parent="." unique_id=591906752 instance=ExtResource("17_8a1ul")]
+transform = Transform3D(-1.19080505e-05, 0.22377616, -0.0014488482, -0.0014605515, -0.0018244889, -0.17770334, -0.20973825, 0, 0.0012375521, -18.789856, 1.6568013, -31.172806)
+visible = false
