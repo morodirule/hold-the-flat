@@ -128,9 +128,9 @@ func _add_credits_button() -> void:
 	_sync_credits_visibility()
 
 
-## Włącznik z CreditsData.ENABLED — false chowa przycisk NAPISY.
+## Napisy w menu głównym są wyłączone (pokazujemy je na ekranie końcowym).
 func _credits_enabled() -> bool:
-	return CreditsData.ENABLED
+	return false
 
 
 func _sync_credits_visibility() -> void:
