@@ -166,7 +166,7 @@ appear_node = NodePath("../../KartkaRegulamin")
 appear_when_task_completed = "d1_regulamin"
 
 [node name="KasjuszNPC" parent="Interactables" unique_id=900400111 instance=ExtResource("16_kasjusz")]
-transform = Transform3D(-0.44895875, 0, 0.8935525, 0, 1, 0, -0.8935525, 0, -0.44895875, -25.688644, 0, -24.858667)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18.1, 0, -29.6)
 
 [node name="BackHome" parent="Interactables" unique_id=900400114 instance=ExtResource("10_interact")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.911996, 6.956815, -29.51377)
@@ -343,23 +343,19 @@ script = ExtResource("12_atmosfera")
 [node name="Node" type="Node" parent="." unique_id=1097910344]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Node" unique_id=1450610800]
-transform = Transform3D(83.31325, 0, 47.025497, 0, 95.668655, 0, -47.025497, 0, 83.31325, -16.919613, 292.41916, -1027.6831)
+transform = Transform3D(83.31325, 0, 47.025497, 0, 95.668655, 0, -47.025497, 0, 83.31325, -16.919613, 292.41916, -838.7096)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="Node" unique_id=1265452628]
-transform = Transform3D(80.95108, 0, -50.984474, 0, 95.66865, 0, 50.984474, 0, 80.95108, -16.919613, 292.41916, -1027.6831)
+transform = Transform3D(80.95108, 0, -50.984474, 0, 95.66865, 0, 50.984474, 0, 80.95108, -16.919613, 292.41916, -838.7096)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="Node" unique_id=1930863377]
-transform = Transform3D(-83.31325, -7.283474e-06, 47.025505, 8.3636205e-06, -95.668655, -2.2737368e-13, 47.025505, 4.111099e-06, 83.31325, -16.919516, 1555.6144, -1027.6831)
+transform = Transform3D(-83.31325, -7.283474e-06, 47.025505, 8.3636205e-06, -95.668655, -2.2737368e-13, 47.025505, 4.111099e-06, 83.31325, -16.919516, 1555.6144, -838.7096)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="MeshInstance3D4" type="MeshInstance3D" parent="Node" unique_id=1526967799]
-transform = Transform3D(-80.95108, -7.0769665e-06, -50.984467, 8.3636205e-06, -95.66865, -4.5474735e-13, -50.984467, -4.457203e-06, 80.95107, -16.919611, 1555.5413, -1027.6831)
-mesh = SubResource("QuadMesh_gx0c2")
-
-[node name="MeshInstance3D5" type="MeshInstance3D" parent="Node" unique_id=1245161470]
-transform = Transform3D(95.66414, 0.65856427, -0.65856445, -0.21408935, 81.38591, 50.286957, 0.9064105, -50.283104, 81.383545, -15.45863, 155.89606, -1037.6838)
+transform = Transform3D(-80.95108, -7.0769665e-06, -50.984467, 8.3636205e-06, -95.66865, -4.5474735e-13, -50.984467, -4.457203e-06, 80.95107, -16.919611, 1555.5413, -838.7096)
 mesh = SubResource("QuadMesh_gx0c2")
 
 [node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=374765840]

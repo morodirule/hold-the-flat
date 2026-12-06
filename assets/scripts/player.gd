@@ -19,8 +19,6 @@ var phone_open: bool = false
 var invert_y: bool = false
 
 ## Kroki (assets/sounds/kroki.wav): odstęp między odtworzeniami w ruchu.
-var _step_timer: float = 0.0
-const STEP_INTERVAL := 0.38
 
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $SpotLight3D
@@ -129,6 +127,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 		move_and_slide()
+		_set_footsteps(false)
 		return
 
 	var input_dir := Input.get_vector("left", "right", "forwards", "backwards")
@@ -141,21 +140,17 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 
 	move_and_slide()
-	_update_footsteps(delta, direction.length() > 0.1)
+	_set_footsteps(direction.length() > 0.1 and is_on_floor())
 
 
-## Prawy analog (look_*): pełna obsługa pada. Martwa strefa z InputMap.
-func _update_footsteps(delta: float, moving: bool) -> void:
-	if not moving or not is_on_floor():
-		_step_timer = 0.0
-		return
-	_step_timer += delta
-	if _step_timer < STEP_INTERVAL:
-		return
-	_step_timer = 0.0
+func _exit_tree() -> void:
+	_set_footsteps(false)
+
+
+func _set_footsteps(active: bool) -> void:
 	var am := get_node_or_null("/root/AudioManager")
-	if am != null and am.has_method("play_footstep"):
-		am.call("play_footstep")
+	if am != null and am.has_method("set_footsteps"):
+		am.call("set_footsteps", active)
 
 
 ## Prawy analog (look_*): pełna obsługa pada. Martwa strefa z InputMap.

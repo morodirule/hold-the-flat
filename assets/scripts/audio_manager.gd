@@ -26,6 +26,8 @@ var _sfx_bus := 0
 var _pool: Array[AudioStreamPlayer] = []
 var _pool_idx := 0
 var _cache: Dictionary = {}
+## Dedykowany zapętlony odtwarzacz kroków (jeden, bez nakładania się).
+var _step_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -43,6 +45,7 @@ func _ready() -> void:
 	_cache["paper"] = _load_stream(SOUND_PAPER)
 	_cache["footstep"] = _load_stream(SOUND_FOOTSTEP)
 	_cache["knock"] = _load_stream(SOUND_KNOCK)
+	_setup_step_loop()
 
 
 func _load_stream(path: String) -> AudioStream:
@@ -130,13 +133,42 @@ func play_knock() -> void:
 		_play_tone(180.0, 0.12, 0.4)
 
 
-## Kroki: lekko losowa wysokość, żeby nie brzmiało mechanicznie.
+## Kroki: plik to ok. 2 s ciągłego chodu, więc gramy go w pętli na
+## dedykowanym odtwarzaczu (start przy ruchu, stop w bezruchu) zamiast
+## retriggerować co krok — retrigger nakładał kopie na siebie.
 func play_footstep() -> void:
-	var stream: AudioStream = _cache.get("footstep")
-	if stream != null:
-		_play_stream(stream, -8.0, randf_range(0.94, 1.06))
-	else:
-		_play_tone(140.0, 0.05, 0.15)
+	set_footsteps(true)
+
+
+## Włącza/wyłącza pętlę kroków. Bezpieczne do wołania co klatkę.
+func set_footsteps(active: bool) -> void:
+	if _step_player == null:
+		return
+	if active and _muted():
+		active = false
+	if active:
+		if not _step_player.playing:
+			_step_player.play()
+	elif _step_player.playing:
+		_step_player.stop()
+
+
+## Kroki na własnym odtwarzaczu: PAUSABLE (pauza wycisza), zapętlony WAV.
+func _setup_step_loop() -> void:
+	_step_player = AudioStreamPlayer.new()
+	_step_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	_step_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_step_player.volume_db = -8.0
+	add_child(_step_player)
+	var src: AudioStream = _cache.get("footstep")
+	if src is AudioStreamWAV:
+		var looped := (src as AudioStreamWAV).duplicate() as AudioStreamWAV
+		looped.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		looped.loop_begin = 0
+		looped.loop_end = int(looped.get_length() * looped.mix_rate)
+		_step_player.stream = looped
+	elif src != null:
+		_step_player.stream = src
 
 
 # --- proceduralne (bez plików) ------------------------------------------------

@@ -2,20 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by0c45tex7far"
-path="res://.godot/imported/rotor0007.png-28ce008d58776f72405656f467d3a36c.ctex"
+uid="uid://dsb5ddeux6bka"
+path.s3tc="res://.godot/imported/epilogo-sufit_Untitled.png-ce98630130e6d4bdc2f4d0fa5da47980.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "76cde35487daa1430a1595c3d7750974"
 }
 
 [deps]
 
-source_file="res://assets/animations/phone/ROTOR/rotor0007.png"
-dest_files=["res://.godot/imported/rotor0007.png-28ce008d58776f72405656f467d3a36c.ctex"]
+source_file="res://epilogo-sufit_Untitled.png"
+dest_files=["res://.godot/imported/epilogo-sufit_Untitled.png-ce98630130e6d4bdc2f4d0fa5da47980.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
