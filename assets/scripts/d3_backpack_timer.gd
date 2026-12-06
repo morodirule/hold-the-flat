@@ -96,6 +96,10 @@ func _check_armed() -> void:
 		return
 	if _is_on_roof_scene() or _ending_reached():
 		return
+	# Timer startuje dopiero po wejściu do mieszkania (nie w chwili
+	# powrotu z ekspedycji na dworze/klatce).
+	if not _is_in_apartment_scene():
+		return
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm == null:
 		return
@@ -133,6 +137,15 @@ func _is_on_roof_scene() -> bool:
 	if tree == null or tree.current_scene == null:
 		return false
 	return tree.current_scene.scene_file_path == "res://assets/scenes/levels/dach.tscn"
+
+
+func _is_in_apartment_scene() -> bool:
+	if not is_inside_tree():
+		return false
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return false
+	return tree.current_scene.scene_file_path == "res://assets/scenes/levels/mieszkanie.tscn"
 
 
 func _ending_reached() -> bool:
