@@ -1,7 +1,30 @@
 {
 	"id": "DoorToHome",
-	"start": "start",
+	"start": "d3_gate",
 	"lines": {
+		"d3_gate": {
+			"type": "if",
+			"condition": "campaign_day >= 3",
+			"next_true": "d3_notified",
+			"next_false": "start"
+		},
+		"d3_notified": {
+			"type": "if",
+			"condition": "d3_residents_notified",
+			"next_true": "d3_expedition",
+			"next_false": "start"
+		},
+		"d3_expedition": {
+			"type": "if",
+			"condition": "expedition_time_day_3",
+			"next_true": "start",
+			"next_false": "d3_blocked"
+		},
+		"d3_blocked": {
+			"speaker": "Adam",
+			"text": "Najpierw muszę wyjść na dwór po zapasy. Dopiero potem wrócę do mieszkania się spakować.",
+			"end": true
+		},
 		"start": {
 			"text": "Czy chcesz wejść do mieszkania?",
 			"choices": [
