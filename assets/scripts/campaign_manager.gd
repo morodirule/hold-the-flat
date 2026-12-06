@@ -134,6 +134,9 @@ func end_day() -> void:
 
 	day += 1
 	phase = "morning"
+	# Nowy dzień zaczyna się o 07:30 (pełny budżet dnia), niezależnie od
+	# ewentualnego nadmiaru milestone'ów z poprzedniego dnia.
+	hours_left = float(TOTAL_DAYS - day + 1) * HOURS_PER_DAY
 	_clear_day_flags()
 	_sync_flags()
 	_apply_day_story_hooks()
@@ -201,12 +204,14 @@ func _apply_day2_story_hooks() -> void:
 		flags["milestone_day2_morning"] = true
 		advance_hours(2.0)
 		flags = dm.get("flags")
+	if dm != null:
+		dm.get("flags")["fridge_day2_active"] = true
 	var tm := get_node_or_null("/root/TaskManager")
 
 	# Dzień 2: pierwszy task po przebudzeniu — sprawdź lodówkę (pusta).
+	# Zadanie lodówki pojawia się chwilę po pobudce (nie natychmiast).
+	_schedule_d2_fridge_task()
 	if tm != null and tm.has_method("is_granted") and tm.has_method("grant_task"):
-		if not bool(tm.call("is_granted", "d2_lodowka")):
-			tm.call("grant_task", "d2_lodowka")
 		# Główny łańcuch D2: pobudka -> domofon -> zasilanie -> wyprawa -> dostawa.
 		if not bool(tm.call("is_granted", "d2_pobudka")):
 			tm.call("grant_task", "d2_pobudka")
@@ -231,6 +236,29 @@ func _apply_day2_story_hooks() -> void:
 
 
 ## Dzień 3: poranny SMS Mateusza + taski finałowe.
+func _schedule_d2_fridge_task() -> void:
+	_grant_d2_fridge_task_delayed()
+
+
+func _grant_d2_fridge_task_delayed() -> void:
+	if not is_inside_tree():
+		return
+	# Poczekaj aż karta dnia zniknie (prawdziwa "pobudka"), potem daj ~2 s.
+	while is_inside_tree() and not get_tree().get_nodes_in_group("day_card_overlay").is_empty():
+		await get_tree().create_timer(0.2).timeout
+	if not is_inside_tree() or _finished or day != 2:
+		return
+	await get_tree().create_timer(2.0).timeout
+	if not is_inside_tree() or _finished or day != 2:
+		return
+	var tm := get_node_or_null("/root/TaskManager")
+	if tm == null or not tm.has_method("is_granted") or not tm.has_method("grant_task"):
+		return
+	if bool(tm.call("is_granted", "d2_lodowka")):
+		return
+	tm.call("grant_task", "d2_lodowka")
+
+
 func _apply_day3_story_hooks() -> void:
 	_notify_evacuation_ready()
 	_send_day3_mateusz_sms()
@@ -238,6 +266,7 @@ func _apply_day3_story_hooks() -> void:
 	if dm != null:
 		var flags: Dictionary = dm.get("flags")
 		flags["day3_started"] = true
+		flags["fridge_day2_active"] = false
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm != null and tm.has_method("grant_task") and tm.has_method("is_granted"):
 		if not bool(tm.call("is_granted", "d3_rano")):

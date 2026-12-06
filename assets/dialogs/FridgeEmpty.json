@@ -35,12 +35,17 @@
 		"d2_grant": {
 			"type": "if",
 			"condition": "task_granted_d2_lodowka",
-			"next_true": "d2_empty",
+			"next_true": "d2_open",
 			"next_false": "d2_grant_task"
 		},
 		"d2_grant_task": {
 			"text": "",
 			"emit": "GiveQuest:d2_lodowka",
+			"next": "d2_open"
+		},
+		"d2_open": {
+			"text": "",
+			"emit": "OpenFridge",
 			"next": "d2_empty"
 		},
 		"d2_empty": {

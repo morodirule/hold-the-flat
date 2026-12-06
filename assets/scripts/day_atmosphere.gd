@@ -48,13 +48,31 @@ func _ready() -> void:
 				_sky_energy_base = _sky.energy_multiplier
 			break
 	var cm := get_node_or_null("/root/CampaignManager")
-	if cm != null and cm.has_signal("hours_changed"):
-		cm.connect("hours_changed", _on_hours_changed)
+	if cm != null:
+		if cm.has_signal("hours_changed"):
+			cm.connect("hours_changed", _on_hours_changed)
+		if cm.has_signal("day_started"):
+			cm.connect("day_started", _on_day_started)
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm != null and dm.has_signal("signal_requested"):
+		dm.connect("signal_requested", _on_dialog_signal)
 	_apply(false)
 
 
 func _on_hours_changed(_hours: int) -> void:
 	_apply(true)
+
+
+func _on_day_started(_day: int) -> void:
+	# Nowy dzień: wymuś odświeżenie słońca/nieba (nawet gdy czas nie zmienił się dużo).
+	_apply(true)
+
+
+func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String) -> void:
+	# Przywrócenie/przerwa prądu zmienia oświetlenie wnętrz bez zmiany godziny.
+	var raw := signal_name.strip_edges()
+	if raw.begins_with("SetFlag:power_restored") or raw.begins_with("SetFlag:blackout") or raw.begins_with("SetFlag:fuel_poured"):
+		_apply(true)
 
 
 func _preset_for_elapsed(elapsed: float) -> Dictionary:
@@ -109,13 +127,17 @@ func _apply(animate: bool) -> void:
 	if cm == null:
 		return
 	var elapsed := float(cm.call("day_elapsed"))
-	# Blackout Dnia 2/3 (brak paliwa): blok śpi po ciemku — wymuś noc.
+	var blackout := false
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm != null:
 		var flags: Dictionary = dm.get("flags")
-		if bool(flags.get("blackout", false)) and not bool(flags.get("power_restored", false)):
-			elapsed = 15.0
-	var p: Dictionary = _preset_for_elapsed(elapsed)
+		# Blackout: brak prądu w bloku (światła wyłączone), ale na zewnątrz pora dnia zostaje.
+		blackout = bool(flags.get("blackout", false)) and not bool(flags.get("power_restored", false))
+	var p: Dictionary = _preset_for_elapsed(elapsed).duplicate(true)
+	if blackout:
+		p["lamp_ratio"] = 0.0
+		# Lekko przyciemnione wnętrze, bez zmiany słońca/nieba.
+		p["ambient_ratio"] = minf(float(p.get("ambient_ratio", 1.0)), 0.35)
 
 	if _tween != null and _tween.is_valid():
 		_tween.kill()

@@ -11,10 +11,10 @@ extends Control
 ##        sklep_apteka.tscn, sklep_stonka.tscn, sklep_galeria.tscn —
 ##        każda ustawia tylko `shop_id`.
 ## Klik półki (klik / Enter / pad A) bierze towar do InventoryManager
-## i ZOSTAJE w sklepie — można brać kolejne. Wychodzi się dopiero
-## przyciskiem "Wziąć" (przycisk wziac.png) albo Esc: WEŹ to kasa /
-## wyjście na dwór. Gdy nie ma czego wziąć (Stonka bez łomu, pusta
-## półka), WEŹ po prostu wychodzi bez brania. Osobnego "Wróć" nie ma.
+## (można wziąć kilka rzeczy z tego samego sklepu). Przycisk "Wziąć"
+## (przycisk wziac.png) bierze podświetlony towar i wychodzi na mapę dworu;
+## gdy nie ma czego wziąć (Stonka bez łomu, pusta półka), działa jak zwykły
+## powrót. Osobnego przycisku "Wróć" nie ma. Esc wychodzi bez brania.
 ##
 ## Uwaga: limit "1 sklep / dzień" nadal pilnuje ShopManager na mapie dworu.
 ## Ten ekran go nie powtarza — nie dubluj logiki dnia.
@@ -25,8 +25,6 @@ const ITEM_PICKUP_SCENE := "res://assets/scenes/prefabs/item_pickup_2d.tscn"
 const ITEM_ART_DIR := "res://assets/itemki/"
 ## Zapasowe ikony dla towarów bez ręcznego sprite'a.
 const ITEM_ICON_DIR := "res://assets/items/icons/"
-## Przycisk "Wziąć" z przykładu.
-const TAKE_BUTTON_TEXTURE := "res://assets/sklepy/przycisk wziac.png"
 ## ShopManager jest węzłem mapy dworu, więc stan dziennego łupu czytamy
 ## przez klasę skryptu (static vars), tak samo jak robi to debug_overlay.
 const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
@@ -132,10 +130,8 @@ const SHELF_SLOTS: Array = [
 	Vector2(1040, 970),
 ]
 
-## Napis z nazwą towaru na froncie lady (nad przyciskiem).
+## Napis z nazwą towaru na froncie lady.
 const COUNTER_LABEL_RECT := Rect2(1290, 750, 610, 140)
-## Przycisk "Wziąć" na ladzie — pozycja zdjęta z przykładu (pixel w pixel).
-const TAKE_BUTTON_RECT := Rect2(1373, 912, 479, 150)
 
 ## Id przedmiotu odblokowującego przeszukiwanie gratów w Stonce.
 ## Łom leży w piwnicy (game.md: maska, łom, krótkofalówki z piwnicy),
@@ -150,7 +146,6 @@ const CROWBAR_ITEM_ID := "crowbar"
 var _shelf_items: Array = []
 var _selected: Node = null
 var _counter_label: Label = null
-var _take_button: TextureButton = null
 var _feedback: Label = null
 var _accent: Color = Color(0.95, 0.78, 0.40)
 ## Po wzięciu towaru (albo wyjściu) od razu wracamy na dwór — blokuje
@@ -175,13 +170,6 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	# Wracamy do scen 3D (rozglądanie myszą); dwór ustawi to samo u siebie.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	# Bezpiecznik, gdyby scena nie miała PauseMenu (normalnie Esc pauzuje).
-	if event.is_action_pressed("ui_cancel"):
-		_on_back_pressed()
-		get_viewport().set_input_as_handled()
 
 
 # ------------------------------------------------------------------ budowa UI
@@ -271,10 +259,7 @@ func _fill_shelf(layer: Control) -> void:
 				pickup.connect("focus_entered", _on_shelf_focused.bind(pickup))
 
 
-## Leczka: nazwa towaru na froncie lady + przycisk "Wziąć".
-## WEŹ kończy zakupy i wraca na dwór (towary bierze się klikiem w półkę,
-## kilka pod rząd). Gdy nie ma czego wziąć (Stonka bez łomu, półka
-## pusta), WEŹ po prostu wychodzi jak dawny "Wróć".
+## Leczka: nazwa towaru na froncie lady.
 func _build_counter() -> void:
 	_counter_label = Label.new()
 	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -287,24 +272,9 @@ func _build_counter() -> void:
 	_counter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_counter_label)
 
-	_take_button = TextureButton.new()
-	var take_tex := _load_texture(TAKE_BUTTON_TEXTURE)
-	if take_tex != null:
-		_take_button.texture_normal = take_tex
-		_take_button.texture_pressed = take_tex
-		_take_button.texture_hover = take_tex
-		_take_button.texture_focused = take_tex
-		_take_button.texture_disabled = take_tex
-	_take_button.set("expand_mode", 1) # EXPAND_IGNORE_SIZE — przez set(), bo stała enum różni się między wersjami
-	_take_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	_place_rect(_take_button, TAKE_BUTTON_RECT)
-	_take_button.pressed.connect(_on_take_pressed)
-	add_child(_take_button)
-
 
 ## Minimalny chrome, żeby nie zasłaniać ilustracji.
-## Towary bierze się klikiem w półkę (zostajesz w sklepie),
-## wychodzi się przyciskiem WEŹ na ladzie albo Esc.
+## Wyjście tylko kursorem po UI (Esc = menu).
 func _build_chrome() -> void:
 	_feedback = Label.new()
 	_feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -317,7 +287,7 @@ func _build_chrome() -> void:
 	add_child(_feedback)
 
 	var hint := Label.new()
-	hint.text = "Klik / Enter — weź · WEŹ / Esc — wyjdź"
+	hint.text = "Klik / Enter — weź towar"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 18)
@@ -327,6 +297,13 @@ func _build_chrome() -> void:
 	_place_rect(hint, Rect2(992, 992, 896, 56))
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint)
+
+	var back := Button.new()
+	back.text = "Wróć"
+	back.add_theme_font_size_override("font_size", 28)
+	_place_rect(back, Rect2(32, 24, 180, 64))
+	back.pressed.connect(_on_back_pressed)
+	add_child(back)
 
 
 func _place_rect(c: Control, r: Rect2) -> void:
@@ -357,17 +334,12 @@ func _on_shelf_pressed(pickup: Node) -> void:
 		return
 	if bool(pickup.get("disabled")):
 		return
-	# Klik bierze towar, ale ZOSTAJESZ w sklepie (kolejne brania).
-	# Wyjście dopiero przyciskiem WEŹ albo Esc.
+	# Kliknięcie półki bierze towar (można wziąć kilka), wyjście osobno.
 	_select_pickup(pickup)
 	if pickup.has_method("pick_up"):
 		pickup.call("pick_up")
+	_refresh_counter()
 
-
-func _on_take_pressed() -> void:
-	# WEŹ to kasa: kończy zakupy i wraca na dwór (nie dobiera towaru —
-	# towary lądują w ekwipunku klikiem w półkę, kilka pod rząd).
-	_on_back_pressed()
 
 
 func _select_pickup(pickup: Node) -> void:
@@ -376,7 +348,7 @@ func _select_pickup(pickup: Node) -> void:
 
 
 func _refresh_counter() -> void:
-	if _counter_label == null or _take_button == null:
+	if _counter_label == null:
 		return
 	# Posprzątaj martwe zaznaczenie (np. po wzięciu towaru).
 	if is_instance_valid(_selected) and bool(_selected.get("disabled")):
@@ -385,9 +357,6 @@ func _refresh_counter() -> void:
 		_selected = _first_available_pickup()
 	if not is_instance_valid(_selected):
 		_counter_label.text = ""
-		# Pusta lada: WEŹ dalej działa jako wyjście (jak dawny "Wróć").
-		_take_button.disabled = false
-		_take_button.modulate = Color(1, 1, 1, 1)
 		return
 	var display_name := str(_selected.get("item_id"))
 	var inventory := get_node_or_null("/root/InventoryManager")
@@ -395,8 +364,6 @@ func _refresh_counter() -> void:
 		var definition: Dictionary = inventory.call("get_definition", str(_selected.get("item_id")))
 		display_name = str(definition.get("name", display_name))
 	_counter_label.text = display_name
-	_take_button.disabled = false
-	_take_button.modulate = Color(1, 1, 1, 1)
 
 
 func _first_available_pickup() -> Node:
@@ -411,8 +378,6 @@ func _focus_first() -> void:
 	if first != null and first is Control:
 		_select_pickup(first)
 		(first as Control).grab_focus()
-	elif is_instance_valid(_take_button):
-		_take_button.grab_focus()
 
 
 ## Gratownia w Stonce jest pusta, dopóki gracz nie ma łomu
@@ -501,11 +466,10 @@ func _on_item_picked(item_id: String, count: int) -> void:
 	# aktywny (np. podwójny sygnał), cofamy drugie dodanie do ekwipunku.
 	if not _try_claim(item_id):
 		var inventory_undo := get_node_or_null("/root/InventoryManager")
-		if inventory_undo != null and inventory_undo.has_method("remove"):
-			inventory_undo.call("remove", item_id, count)
+		if inventory_undo != null and inventory_undo.has_method("remove_item"):
+			inventory_undo.call("remove_item", item_id, count)
 		if is_instance_valid(_feedback):
 			_feedback.text = "Już dziś zabrano ten towar. Wróć jutro."
-		_refresh_counter()
 		return
 	var display_name := item_id
 	var inventory := get_node_or_null("/root/InventoryManager")
@@ -513,18 +477,9 @@ func _on_item_picked(item_id: String, count: int) -> void:
 		var definition: Dictionary = inventory.call("get_definition", item_id)
 		display_name = str(definition.get("name", item_id))
 	if is_instance_valid(_feedback):
-		if _is_shop_emptied_today():
-			_feedback.text = "Wzięto: %s +%d (półka pusta na dziś)" % [display_name, count]
-		else:
-			_feedback.text = "Wzięto: %s +%d" % [display_name, count]
+		_feedback.text = "Wzięto: %s +%d" % [display_name, count]
 	_try_complete_supply_tasks()
-	# Zostajesz w sklepie: odśwież ladę (następny towar) i przenieś focus,
-	# żeby pad/klawiatura brały dalej bez klikania. Wyjście dopiero WEŹ/Esc.
 	_refresh_counter()
-	if is_instance_valid(_selected) and _selected is Control:
-		(_selected as Control).grab_focus()
-	elif is_instance_valid(_take_button):
-		_take_button.grab_focus()
 
 
 func _on_back_pressed() -> void:

@@ -171,8 +171,12 @@ func _update_appear() -> void:
 ## Strażnik wejścia/aktywacji: dopóki warunek pojawienia się nie jest
 ## spełniony (np. plecak przed flagą day3_started), strefa jest martwa —
 ## także gdy gracz stał w środku w chwili schowania.
+## Gdy appear_node wskazuje na osobny węzeł (np. kartka na recepcji),
+## blokujemy tylko widoczność tamtego węzła, nie samą interakcję.
 func _appear_allows() -> bool:
 	if not _has_appear_config():
+		return true
+	if _get_appear_target() != self:
 		return true
 	return _appear_condition_met()
 

@@ -6,6 +6,8 @@ extends Node3D
 @export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
 @export var max_interaction_distance: float = 1.5 # MAKS ZASIEG
 @export var prompt_text: String = "[E] Otwórz / zamknij drzwi"
+## Opcjonalnie: otwórz drzwi, gdy DialogManager wyemituje ten sygnał.
+@export var open_on_signal: String = ""
 
 var is_open: bool = false
 var closed_rotation: float
@@ -21,6 +23,9 @@ func _ready() -> void:
 	for child in get_children():
 		if child is CSGBox3D:
 			child.position.x = (child.size.x / 2.0) * hinge_side
+
+	if open_on_signal.strip_edges() != "" and _manager != null and _manager.has_signal("signal_requested"):
+		_manager.signal_requested.connect(_on_dialog_signal)
 
 	await get_tree().process_frame
 	var players = get_tree().get_nodes_in_group("player")
@@ -62,6 +67,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if player_in_range and event.is_action_pressed(action_name):
 		toggle_door()
+
+func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String) -> void:
+	if open_on_signal.strip_edges() == "":
+		return
+	if signal_name.strip_edges() != open_on_signal.strip_edges():
+		return
+	open_door()
+
+
+func open_door() -> void:
+	if is_open:
+		return
+	is_open = true
+	if tween:
+		tween.kill()
+	tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(self, "rotation_degrees:y", closed_rotation + open_angle, rotation_duration)
+
+
+func close_door() -> void:
+	if not is_open:
+		return
+	is_open = false
+	if tween:
+		tween.kill()
+	tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(self, "rotation_degrees:y", closed_rotation, rotation_duration)
+
 
 func toggle_door() -> void:
 	is_open = !is_open

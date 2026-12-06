@@ -873,31 +873,44 @@ func _rebuild_tasks() -> void:
 		_snap_top(_tasks_list)
 		return
 	var tasks: Array = manager.call("get_tasks")
-	if tasks.is_empty():
+	var seen: Dictionary = {}
+	var unique: Array = []
+	for task in tasks:
+		var tid := str(task.get("id", "")).strip_edges()
+		if tid != "" and seen.has(tid):
+			continue
+		if tid != "":
+			seen[tid] = true
+		unique.append(task)
+	if unique.is_empty():
 		_tasks_box.add_child(_plain_label("BRAK ZADAŃ\nPogdaj z sąsiadem.\n[J otwiera dziennik]"))
 		_snap_top(_tasks_list)
 		return
-	for task in tasks:
+	for task in unique:
 		for card in _task_cards(task):
 			_tasks_box.add_child(card)
-	var im := get_node_or_null("/root/InventoryManager")
-	if im != null and im.has_method("get_item_list"):
-		var items: Array = im.call("get_item_list")
-		if not items.is_empty():
-			var parts: Array[String] = []
-			for it in items:
-				parts.append("%sx%d" % [str(it.get("name", it.get("id", "?"))), int(it.get("count", 1))])
-			for c in _note_cards("EKWIPUNEK: " + ", ".join(parts)):
-				_tasks_box.add_child(c)
 	# Nieudane i ukończone na dole (ukończone z wypełnionym X, nie znikają).
+	# Deduplikacja po id też tutaj, na wypadek niespójnego stanu.
 	if manager.has_method("get_failed_tasks"):
 		var failed: Array = manager.call("get_failed_tasks")
+		var seen_failed: Dictionary = {}
 		for task in failed:
+			var tid := str(task.get("id", "")).strip_edges()
+			if tid != "" and seen_failed.has(tid):
+				continue
+			if tid != "":
+				seen_failed[tid] = true
 			for card in _task_cards(task, "failed"):
 				_tasks_box.add_child(card)
 	if manager.has_method("get_completed_tasks"):
 		var done: Array = manager.call("get_completed_tasks")
+		var seen_done: Dictionary = {}
 		for task in done:
+			var tid := str(task.get("id", "")).strip_edges()
+			if tid != "" and seen_done.has(tid):
+				continue
+			if tid != "":
+				seen_done[tid] = true
 			for card in _task_cards(task, "completed"):
 				_tasks_box.add_child(card)
 	_snap_top(_tasks_list)

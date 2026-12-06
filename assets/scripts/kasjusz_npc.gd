@@ -31,6 +31,8 @@ const DAY1_TALKED_FLAG := "kasjusz_day1_talked"
 @export var model_path: NodePath = ^"Model"
 @export var body_collision_path: NodePath = ^"Body/CollisionShape3D"
 @export var interactable_path: NodePath = ^"Interactable"
+## Gdy Kasjusz stoi przy recepcji, jego drzwi (116) nie powinny odpowiadać.
+@export var door_trigger_path: NodePath = ^"../Door_Kasjusz116/DialogTrigger_Kasjusz"
 ## Zapętlona animacja odtwarzana, gdy Kasjusz stoi (recepcja, Dzień 1–2).
 @export var idle_animation: String = "idle_001"
 ## Zapasowa idle, gdyby eksport .glb nie zawierał `idle_001`.
@@ -51,6 +53,7 @@ const DAY1_TALKED_FLAG := "kasjusz_day1_talked"
 var _model: Node3D = null
 var _collision: CollisionShape3D = null
 var _interactable: Interactable = null
+var _door_trigger: Node = null
 var _day2_auto_started: bool = false
 var _player_in_area: bool = false
 ## Tryb „idzie do domu": po rozmowie D1/D2 Kasjusz nie znika od razu,
@@ -64,6 +67,7 @@ func _ready() -> void:
 	_model = get_node_or_null(model_path) as Node3D
 	_collision = get_node_or_null(body_collision_path) as CollisionShape3D
 	_interactable = get_node_or_null(interactable_path) as Interactable
+	_door_trigger = get_node_or_null(door_trigger_path)
 
 	if _interactable != null:
 		_interactable.body_entered.connect(_on_interactable_body_entered)
@@ -113,6 +117,7 @@ func _process(delta: float) -> void:
 func _refresh() -> void:
 	# W trakcie marszu do domu nic nie chowamy — zniknięcie dopiero pod drzwiami.
 	if _walking:
+		_set_door_trigger_enabled(false)
 		return
 	var show := _should_show()
 	var was := visible
@@ -129,8 +134,27 @@ func _refresh() -> void:
 			var dm := get_node_or_null("/root/DialogManager")
 			if dm != null and dm.has_method("clear_prompt"):
 				dm.call("clear_prompt", _interactable)
+	# Kasjusz jest przy recepcji -> jego mieszkanie (drzwi 116) nie odpowiada.
+	_set_door_trigger_enabled(not show)
 	if show and not was:
 		_play_idle()
+
+
+func _set_door_trigger_enabled(enabled: bool) -> void:
+	if _door_trigger == null or not is_instance_valid(_door_trigger):
+		_door_trigger = get_node_or_null(door_trigger_path)
+		if _door_trigger == null:
+			return
+	if _door_trigger is Area3D:
+		var area := _door_trigger as Area3D
+		area.set_deferred("monitoring", enabled)
+		area.set_deferred("monitorable", enabled)
+	if _door_trigger is CanvasItem:
+		(_door_trigger as CanvasItem).visible = enabled
+	if not enabled:
+		var dm := get_node_or_null("/root/DialogManager")
+		if dm != null and dm.has_method("clear_prompt"):
+			dm.call("clear_prompt", _door_trigger)
 
 
 func _should_show() -> bool:

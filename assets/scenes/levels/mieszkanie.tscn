@@ -94,6 +94,7 @@ dialog_json_path = "res://assets/dialogs/FridgeEmpty.json"
 prompt_text = "[E] Zajrzyj do lodówki"
 objective_task = "d1_zapasy"
 objective_id = "lodowka"
+appear_when_flag = "fridge_day2_active"
 
 [node name="Paper" parent="Interactables" unique_id=900200102 instance=ExtResource("10_interact")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.448017, 1, 2.224782)
@@ -199,4 +200,6 @@ mesh = SubResource("QuadMesh_xmqj4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2384405, -0.16243398, 3.6789613)
 script = ExtResource("15_wn8w3")
 open_angle = 80.0
-prompt_text = "[E] Otwórz / zamknij lodówkę"
+max_interaction_distance = 0.0
+prompt_text = ""
+open_on_signal = "OpenFridge"
