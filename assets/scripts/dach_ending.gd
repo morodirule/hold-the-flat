@@ -37,6 +37,7 @@ var _subtitle_index := -1
 var _camera_keys: Array[Dictionary] = []
 var _subtitles: Array[Dictionary] = []
 var _end_music: AudioStreamPlayer = null
+var _rotor_sound: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_late_ending = _is_late()
 	_set_flag("dach_reached", true)
 	_subtitles = _build_subtitles(_late_ending)
+	_play_rotor_sound()
 	if _board != null and _board.has_signal("activated"):
 		_board.activated.connect(_on_board_activated)
 	if _late_ending:
@@ -299,3 +301,17 @@ func _play_end_music() -> void:
 	_end_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_end_music)
 	_end_music.play()
+
+func _play_rotor_sound() -> void:
+	if _rotor_sound != null:
+		return
+	var stream := load("res://assets/sounds/helirotor.mp3") as AudioStream
+	if stream == null:
+		return
+	_rotor_sound = AudioStreamPlayer.new()
+	_rotor_sound.name = "HeliRotor"
+	_rotor_sound.stream = stream
+	_rotor_sound.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_rotor_sound)
+	_rotor_sound.finished.connect(_rotor_sound.play)
+	_rotor_sound.play()
