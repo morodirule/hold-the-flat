@@ -5,11 +5,11 @@ const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
 ## Uniwersalna strefa interakcji Day 1: tap / hold E, prompt, opcjonalny dialog,
 ## grant/complete/objective questów, flagi, przedmioty, blokady.
 ##
-## Użycie (przykład — lodówka w mieszkaniu):
-##   Interactable z prompt_text="[E] Zajrzyj do lodówki",
-##   dialog_json_path="res://assets/dialogs/FridgeEmpty.json",
+## Użycie (przykład):
+##   Interactable z prompt_text="[E] Zbadaj",
+##   dialog_json_path="res://assets/dialogs/SomeDialog.json",
 ##   grant_task_id="", complete_task_id="",
-##   objective_task="d1_zapasy", objective_id="lodowka",
+##   objective_task="d1_example", objective_id="step",
 ##   one_shot=false
 ##
 ## Blokady:

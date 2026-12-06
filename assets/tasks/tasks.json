@@ -1,37 +1,13 @@
 {
 	"tasks": [
 		{
-			"id": "d1_zapasy",
-			"dialog_id": "intro_zapasy",
-			"title": "Mieszkanie: sprawdź lodówkę",
-			"description": "Lodówka (mieszkanie): sprawdź, co zostało z zapasów",
-			"priority": 2,
-			"day": 1,
-			"stars_max": 2,
-			"objectives": [
-				{
-					"id": "lodowka",
-					"text": "Zajrzyj do lodówki",
-					"type": "interact",
-					"target": "fridge",
-					"amount": 1
-				}
-			],
-			"unlocks": [
-				"d1_uzupelnij"
-			]
-		},
-		{
 			"id": "d1_uzupelnij",
 			"dialog_id": "intro_fridge",
 			"title": "Uzupełnij zapasy",
-			"description": "Jedzenie + woda",
+			"description": "Zdobądź jedzenie i wodę",
 			"priority": 2,
 			"day": 1,
 			"stars_max": 2,
-			"requires": [
-				"d1_zapasy"
-			],
 			"objectives": [
 				{
 					"id": "food",
@@ -569,25 +545,6 @@
 				}
 			],
 			"npc": "marek"
-		},
-		{
-			"id": "d2_lodowka",
-			"dialog_id": "FridgeEmptyDay2",
-			"title": "Dzień 2 — pusta lodówka",
-			"description": "Lodówka (mieszkanie): po przebudzeniu nic nie zostało",
-			"priority": 2,
-			"day": 2,
-			"hours": 0.5,
-			"stars_max": 1,
-			"objectives": [
-				{
-					"id": "lodowka",
-					"text": "Zajrzyj do lodówki",
-					"type": "interact",
-					"target": "fridge",
-					"amount": 1
-				}
-			]
 		},
 		{
 			"id": "d2_pobudka",

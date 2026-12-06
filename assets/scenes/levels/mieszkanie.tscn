@@ -88,14 +88,6 @@ surface_material_override/0 = SubResource("StandardMaterial3D_gy1pe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5709388, 1, 9.749463)
 prompt_text = "[E] Porozmawiaj z sąsiadem"
 
-[node name="Fridge" parent="Interactables" unique_id=900200101 instance=ExtResource("10_interact")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.111628, 1, 6.6278706)
-dialog_json_path = "res://assets/dialogs/FridgeEmpty.json"
-prompt_text = "[E] Zajrzyj do lodówki"
-objective_task = "d1_zapasy"
-objective_id = "lodowka"
-appear_when_flag = "fridge_day2_active"
-
 [node name="Paper" parent="Interactables" unique_id=900200102 instance=ExtResource("10_interact")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.448017, 1, 2.224782)
 dialog_json_path = "res://assets/dialogs/PaperRegulamin.json"

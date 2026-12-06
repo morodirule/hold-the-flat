@@ -1,7 +1,7 @@
 {
 	"id": "intro_morning",
 	"flag": "intro_played",
-	"task_ids": ["d1_regulamin", "d1_spis", "d1_piwnica"],
+	"task_ids": ["d1_regulamin", "d1_spis", "d1_piwnica", "d1_uzupelnij"],
 	"thoughts_dialog": "res://assets/dialogs/IntroThoughts.json",
 	"messages": [
 		{
