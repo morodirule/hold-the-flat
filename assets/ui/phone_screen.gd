@@ -35,6 +35,9 @@ const TASK_SMALL := "res://assets/phone/zadania chmurka mala.png"
 const TASK_MEDIUM := "res://assets/phone/zadania chmurka srednia.png"
 const TASK_BIG := "res://assets/phone/zadania chmurka duza.png"
 
+## Dzień 3: telefon nie pokazuje już listy zadań — tylko jeden cel ewakuacji.
+const D3_EVAC_OBJECTIVE := "Sprawdź, czy nikt nie został w mieszkaniach, i przygotuj się do ewakuacji."
+
 ## Intro dnia 1 (RCB + SMS od Mateusza) trzymamy w jednym pliku danych.
 ## Telefon czyta z niego domyślny wątek, a IntroSequence odtwarza go krok po kroku.
 const INTRO_DATA_PATH := "res://assets/dialogs/intro_morning.json"
@@ -867,6 +870,13 @@ func _rebuild_tasks() -> void:
 	for child in _tasks_box.get_children():
 		child.queue_free()
 	_tasks_box.add_child(_tasks_header())
+	# Dzień 3: wszystkie (nieukończone) zadania znikają z aplikacji ZADANIA.
+	# Zamiast listy jest jeden stały cel ewakuacji.
+	if _is_evacuation_day():
+		for card in _note_cards(D3_EVAC_OBJECTIVE):
+			_tasks_box.add_child(card)
+		_snap_top(_tasks_list)
+		return
 	var manager := get_node_or_null("/root/TaskManager")
 	if manager == null or not manager.has_method("get_tasks"):
 		_tasks_box.add_child(_plain_label("BRAK ZADAŃ"))
@@ -918,6 +928,12 @@ func _rebuild_tasks() -> void:
 
 func _tasks_header() -> Control:
 	return _art_card(TASK_SMALL, "Zadania", 20, 16.0, 8.0, 16.0, 8.0, true)
+
+
+## Dzień 3 = dzień ewakuacji. Od tego dnia telefon pokazuje tylko jeden cel.
+func _is_evacuation_day() -> bool:
+	var cm := get_node_or_null("/root/CampaignManager")
+	return cm != null and int(cm.get("day")) >= 3
 
 
 func _task_cards(task: Dictionary, state: String = "active") -> Array[Control]:
