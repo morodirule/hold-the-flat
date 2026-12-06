@@ -52,7 +52,7 @@ const DAY1_TALKED_FLAG := "kasjusz_day1_talked"
 ## Edytowalna Path3D do mieszkania 116.
 @export var walk_path_node_path: NodePath = ^"../../WalkPath_Kasjusz"
 ## Korekta kierunku, gdy osie modelu nie zgadzają się z kierunkiem ścieżki.
-@export var walk_facing_offset_degrees: float = 90.0
+@export var walk_facing_offset_degrees: float = -90.0
 
 var _model: Node3D = null
 var _collision: CollisionShape3D = null
