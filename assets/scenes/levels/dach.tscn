@@ -2,11 +2,317 @@
 
 [ext_resource type="PackedScene" uid="uid://n8c2tpaxwrfk" path="res://assets/scenes/prefabs/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://bbetgfht3s5fx" path="res://assets/models/epilogo-sufit.glb" id="2_23bqu"]
+[ext_resource type="ArrayMesh" path="res://assets/models/epilogo_tower.res" id="4_tower"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_noc"]
+sky_top_color = Color(0.008, 0.012, 0.03, 1)
+sky_horizon_color = Color(0.1, 0.13, 0.22, 1)
+ground_horizon_color = Color(0.03, 0.035, 0.05, 1)
+
+[sub_resource type="Sky" id="Sky_noc"]
+sky_material = SubResource("ProceduralSkyMaterial_noc")
+
+[sub_resource type="Environment" id="Environment_noc"]
+background_mode = 2
+sky = SubResource("Sky_noc")
+ambient_light_source = 2
+ambient_light_color = Color(0.13, 0.16, 0.23, 1)
+ambient_light_energy = 0.9
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.06, 0.08, 0.14, 1)
+fog_density = 0.0035
+fog_sky_affect = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gx0c2"]
+albedo_color = Color(0, 0, 0, 1)
+clearcoat_enabled = true
+clearcoat_roughness = 0.0
+anisotropy_enabled = true
+anisotropy = 1.0
+subsurf_scatter_strength = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_hk3cl"]
+material = SubResource("StandardMaterial3D_gx0c2")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_floor"]
+size = Vector3(28, 0.4, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_edge_x"]
+size = Vector3(28, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_edge_z"]
+size = Vector3(0.5, 2, 22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crown"]
+albedo_color = Color(0.17, 0.18, 0.19, 1)
+metallic = 0.62
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_unit"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beacon"]
+albedo_color = Color(1, 0.06, 0.02, 1)
+emission_enabled = true
+emission = Color(1, 0.06, 0.02, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_beacon"]
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 8
 
 [node name="Dach" type="Node3D" unique_id=630708300]
 
+[node name="Environment" type="Node" parent="." unique_id=1716423966]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1068394621]
+environment = SubResource("Environment_noc")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1746230602]
+transform = Transform3D(0.766044, 0, 0.642788, 0.39574, 0.788011, -0.471624, -0.506524, 0.615661, 0.603651, 0, 20, 0)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.55
+shadow_enabled = true
+directional_shadow_max_distance = 260.0
+
 [node name="Player" parent="." unique_id=1011163129 instance=ExtResource("1_player")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 10.010914, 46.751694, 3.757627)
+transform = Transform3D(-0.6194681, 0, 5.415562e-08, 0, 0.6194681, 0, -5.415562e-08, 0, -0.6194681, 10.103957, 46.751694, 3.8014286)
 
 [node name="epilogo-sufit" parent="." unique_id=394503901 instance=ExtResource("2_23bqu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.69038, 37.887024, 12.833719)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1647244495]
+transform = Transform3D(3584.2327, 0, 0, 0, 0, 3584.2327, 0, -3584.2327, 0, 0, 0, 0)
+mesh = SubResource("QuadMesh_hk3cl")
+
+[node name="RoofCollision" type="StaticBody3D" parent="." unique_id=1650000001]
+transform = Transform3D(0.7949303, 0, 0, 0, 1, 0, 0, 0, 0.4564065, 9.006593, 46.45, 6.6091223)
+
+[node name="Floor" type="CollisionShape3D" parent="RoofCollision" unique_id=1650000002]
+shape = SubResource("BoxShape3D_roof_floor")
+
+[node name="NorthEdge" type="CollisionShape3D" parent="RoofCollision" unique_id=1650000003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10.75)
+shape = SubResource("BoxShape3D_roof_edge_x")
+
+[node name="SouthEdge" type="CollisionShape3D" parent="RoofCollision" unique_id=1650000004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 10.75)
+shape = SubResource("BoxShape3D_roof_edge_x")
+
+[node name="WestEdge" type="CollisionShape3D" parent="RoofCollision" unique_id=1650000005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 1, 0)
+shape = SubResource("BoxShape3D_roof_edge_z")
+
+[node name="EastEdge" type="CollisionShape3D" parent="RoofCollision" unique_id=1650000006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 1, 0)
+shape = SubResource("BoxShape3D_roof_edge_z")
+
+[node name="Skyline" type="Node3D" parent="." unique_id=735018711]
+
+[node name="Tower00" type="MeshInstance3D" parent="Skyline" unique_id=344286073]
+transform = Transform3D(-1.807203, 0, 4.876912, 0, 5.200986, 0, -4.876912, 0, -1.807203, -331.3657, 16.670008, -156.95956)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower00Crown" type="MeshInstance3D" parent="Skyline" unique_id=1942439473]
+transform = Transform3D(43.168713, 0, 0, 0, 0.6, 0, 0, 0, 43.168713, -331.3657, 60.833164, -156.95956)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower00Beacon" type="MeshInstance3D" parent="Skyline" unique_id=1624906689]
+transform = Transform3D(1.456276, 0, 0, 0, 1.456276, 0, 0, 0, 1.456276, -331.3657, 62.58944, -156.95956)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower01" type="MeshInstance3D" parent="Skyline" unique_id=1188208110]
+transform = Transform3D(3.600909, 0, -2.305728, 0, 4.275854, 0, 2.305728, 0, 3.600909, 239.08195, 13.704808, -268.843)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower01Crown" type="MeshInstance3D" parent="Skyline" unique_id=902703186]
+transform = Transform3D(35.49002, 0, 0, 0, 0.6, 0, 0, 0, 35.49002, 239.08195, 50.056854, -268.843)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower01Beacon" type="MeshInstance3D" parent="Skyline" unique_id=161863146]
+transform = Transform3D(1.197239, 0, 0, 0, 1.197239, 0, 0, 0, 1.197239, 239.08195, 51.554092, -268.843)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower02" type="MeshInstance3D" parent="Skyline" unique_id=825307326]
+transform = Transform3D(1.659927, 0, -4.08366, 0, 4.408133, 0, 4.08366, 0, 1.659927, -11.885968, 14.128785, 357.15878)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower02Crown" type="MeshInstance3D" parent="Skyline" unique_id=910432611]
+transform = Transform3D(36.587955, 0, 0, 0, 0.6, 0, 0, 0, 36.587955, -11.885968, 51.5977, 357.15878)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower02Beacon" type="MeshInstance3D" parent="Skyline" unique_id=1817246732]
+transform = Transform3D(1.234277, 0, 0, 0, 1.234277, 0, 0, 0, 1.234277, -11.885967, 53.131973, 357.15878)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower03" type="MeshInstance3D" parent="Skyline" unique_id=535755581]
+transform = Transform3D(1.175257, 0, -4.762117, 0, 4.904996, 0, 4.762117, 0, 1.175257, -307.88507, 15.721311, 13.16677)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower03Crown" type="MeshInstance3D" parent="Skyline" unique_id=1517373118]
+transform = Transform3D(40.711967, 0, 0, 0, 0.6, 0, 0, 0, 40.711967, -307.88507, 57.385353, 13.16677)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower03Beacon" type="MeshInstance3D" parent="Skyline" unique_id=956727814]
+transform = Transform3D(1.373399, 0, 0, 0, 1.373399, 0, 0, 0, 1.373399, -307.88507, 59.058754, 13.16677)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower04" type="MeshInstance3D" parent="Skyline" unique_id=110490404]
+transform = Transform3D(-5.056778, 0, -0.862452, 0, 5.129798, 0, 0.862452, 0, -5.056778, -66.10113, 16.44184, -293.70346)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower04Crown" type="MeshInstance3D" parent="Skyline" unique_id=1609894647]
+transform = Transform3D(42.577847, 0, 0, 0, 0.6, 0, 0, 0, 42.577847, -66.10113, 60.003937, -293.70346)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower04Beacon" type="MeshInstance3D" parent="Skyline" unique_id=174404779]
+transform = Transform3D(1.436343, 0, 0, 0, 1.436343, 0, 0, 0, 1.436343, -66.10113, 61.74028, -293.70346)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower05" type="MeshInstance3D" parent="Skyline" unique_id=36302362]
+transform = Transform3D(-4.632357, 0, 0.738588, 0, 4.690868, 0, -0.738588, 0, -4.632357, -205.60632, 15.034998, 216.56139)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower05Crown" type="MeshInstance3D" parent="Skyline" unique_id=1794563625]
+transform = Transform3D(38.934685, 0, 0, 0, 0.6, 0, 0, 0, 38.934685, -205.60632, 54.89111, 216.56139)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower05Beacon" type="MeshInstance3D" parent="Skyline" unique_id=237501066]
+transform = Transform3D(1.313443, 0, 0, 0, 1.313443, 0, 0, 0, 1.313443, -205.60632, 56.504555, 216.56139)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower06" type="MeshInstance3D" parent="Skyline" unique_id=1951598485]
+transform = Transform3D(4.923868, 0, -1.732501, 0, 5.219773, 0, 1.732501, 0, 4.923868, -236.5272, 16.730225, -145.4494)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower06Crown" type="MeshInstance3D" parent="Skyline" unique_id=1303976944]
+transform = Transform3D(43.32465, 0, 0, 0, 0.6, 0, 0, 0, 43.32465, -236.5272, 61.052006, -145.4494)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower06Beacon" type="MeshInstance3D" parent="Skyline" unique_id=157144853]
+transform = Transform3D(1.461537, 0, 0, 0, 1.461537, 0, 0, 0, 1.461537, -236.52719, 62.813545, -145.4494)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower07" type="MeshInstance3D" parent="Skyline" unique_id=1091422448]
+transform = Transform3D(-4.43097, 0, -0.89585, 0, 4.520624, 0, 0.89585, 0, -4.43097, 290.5304, 14.489337, 59.141518)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower07Crown" type="MeshInstance3D" parent="Skyline" unique_id=1801792555]
+transform = Transform3D(37.52164, 0, 0, 0, 0.6, 0, 0, 0, 37.52164, 290.5304, 52.90804, 59.141518)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower07Beacon" type="MeshInstance3D" parent="Skyline" unique_id=86343151]
+transform = Transform3D(1.265775, 0, 0, 0, 1.265775, 0, 0, 0, 1.265775, 290.5304, 54.473812, 59.141514)
+material_override = SubResource("StandardMaterial3D_beacon")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon")
+
+[node name="Tower08" type="MeshInstance3D" parent="Skyline" unique_id=554981493]
+transform = Transform3D(-1.112844, 0, -2.44191, 0, 2.683533, 0, 2.44191, 0, -1.112844, 134.02368, 8.60116, -181.27869)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower09" type="MeshInstance3D" parent="Skyline" unique_id=2131354]
+transform = Transform3D(2.868322, 0, -1.08981, 0, 3.06838, 0, 1.08981, 0, 2.868322, -64.358475, 9.834657, -176.5682)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower10" type="MeshInstance3D" parent="Skyline" unique_id=486663933]
+transform = Transform3D(1.663219, 0, -2.618318, 0, 3.101916, 0, 2.618318, 0, 1.663219, -131.23169, 9.942147, -127.163345)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower11" type="MeshInstance3D" parent="Skyline" unique_id=418305620]
+transform = Transform3D(1.11844, 0, -3.255485, 0, 3.442251, 0, 3.255485, 0, 1.11844, -122.58649, 11.032975, 136.21542)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower11Crown" type="MeshInstance3D" parent="Skyline" unique_id=1583093029]
+transform = Transform3D(28.571033, 0, 0, 0, 0.6, 0, 0, 0, 28.571033, -122.58649, 40.346718, 136.21542)
+material_override = SubResource("StandardMaterial3D_crown")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Tower12" type="MeshInstance3D" parent="Skyline" unique_id=1930660391]
+transform = Transform3D(0.639662, 0, 3.226683, 0, 3.289476, 0, -3.226683, 0, 0.639662, 184.99434, 10.543306, -34.402245)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower13" type="MeshInstance3D" parent="Skyline" unique_id=1561307702]
+transform = Transform3D(1.868888, 0, -2.452089, 0, 3.083096, 0, 2.452089, 0, 1.868888, 171.43593, 9.881826, 30.81818)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower14" type="MeshInstance3D" parent="Skyline" unique_id=1563219001]
+transform = Transform3D(-1.573286, 0, -1.502754, 0, 2.17566, 0, 1.502754, 0, -1.573286, -20.829758, 6.973345, 115.318344)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower15" type="MeshInstance3D" parent="Skyline" unique_id=2069311676]
+transform = Transform3D(0.395653, 0, -2.511486, 0, 2.54246, 0, 2.511486, 0, 0.395653, 107.656975, 8.148998, -32.160336)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower16" type="MeshInstance3D" parent="Skyline" unique_id=1363143448]
+transform = Transform3D(-1.844069, 0, -1.172555, 0, 2.185287, 0, 1.172555, 0, -1.844069, -45.222816, 7.0042, -83.520615)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="Tower17" type="MeshInstance3D" parent="Skyline" unique_id=1632237007]
+transform = Transform3D(1.544756, 0, -2.034425, 0, 2.554438, 0, 2.034425, 0, 1.544756, 100.702995, 8.187391, 55.105797)
+cast_shadow = 0
+mesh = ExtResource("4_tower")
+
+[node name="NavGlow00" type="OmniLight3D" parent="Skyline" unique_id=1557438968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.5304, 54.473812, 59.141514)
+light_color = Color(1, 0.08, 0.03, 1)
+light_energy = 3.0
+omni_range = 25.0
+
+[node name="NavGlow01" type="OmniLight3D" parent="Skyline" unique_id=1826446775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -236.52719, 62.813545, -145.4494)
+light_color = Color(1, 0.08, 0.03, 1)
+light_energy = 3.0
+omni_range = 25.0

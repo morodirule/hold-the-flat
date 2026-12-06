@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://co8t3pullgrl3"]
 
-[ext_resource type="Script" path="res://assets/ui/phone_screen.gd" id="1_screen"]
-[ext_resource type="Texture2D" path="res://assets/phone/telefon bez przyciskow.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/phone/wiadomosci.png" id="3_sms"]
-[ext_resource type="Texture2D" path="res://assets/phone/notatnik.png" id="4_tasks"]
-[ext_resource type="Texture2D" path="res://assets/models/plecak_plecak.png" id="5_inv"]
-[ext_resource type="Texture2D" path="res://assets/phone/Masz nową wiadomość!.png" id="6_banner"]
-[ext_resource type="Theme" path="res://assets/ui/phone_theme.tres" id="7_theme"]
+[ext_resource type="Script" uid="uid://bxmybi1hqaayc" path="res://assets/ui/phone_screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" uid="uid://ckhnl4jrwu4o2" path="res://assets/phone/telefon bez przyciskow.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://lclhlliuwasp" path="res://assets/phone/wiadomosci.png" id="3_sms"]
+[ext_resource type="Texture2D" uid="uid://b00pa7wwgr0wj" path="res://assets/phone/notatnik.png" id="4_tasks"]
+[ext_resource type="Texture2D" uid="uid://brn6in466lru6" path="res://assets/phone/telefon plecak.png" id="5_inv"]
+[ext_resource type="Texture2D" uid="uid://dlthpmy5l5ehu" path="res://assets/phone/Masz nową wiadomość!.png" id="6_banner"]
+[ext_resource type="Theme" uid="uid://cmckokqdhkwtq" path="res://assets/ui/phone_theme.tres" id="7_theme"]
 
-[node name="PhoneScreen" type="Control"]
+[node name="PhoneScreen" type="Control" unique_id=1507309244]
 visible = false
 clip_contents = true
 layout_mode = 3
@@ -22,7 +22,7 @@ pivot_offset = Vector2(112, 250)
 theme = ExtResource("7_theme")
 script = ExtResource("1_screen")
 
-[node name="Bg" type="TextureRect" parent="."]
+[node name="Bg" type="TextureRect" parent="." unique_id=1886962115]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,7 +34,7 @@ texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=213044333]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,102 +47,98 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1404605759]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="TopRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="TopRow" type="HBoxContainer" parent="Margin/VBox" unique_id=1588212960]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Clock" type="Label" parent="Margin/VBox/TopRow"]
+[node name="Clock" type="Label" parent="Margin/VBox/TopRow" unique_id=301128132]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 11
 text = "00:00"
 
-[node name="Spacer" type="Control" parent="Margin/VBox/TopRow"]
+[node name="Spacer" type="Control" parent="Margin/VBox/TopRow" unique_id=26430654]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Battery" type="Label" parent="Margin/VBox/TopRow"]
+[node name="Battery" type="Label" parent="Margin/VBox/TopRow" unique_id=1468776687]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 11
 text = "87%"
 
-[node name="BattPad" type="Control" parent="Margin/VBox/TopRow"]
+[node name="BattPad" type="Control" parent="Margin/VBox/TopRow" unique_id=273366056]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ClockBig" type="Label" parent="Margin/VBox"]
+[node name="ClockBig" type="Label" parent="Margin/VBox" unique_id=308593319]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 38
 text = "00:00"
 horizontal_alignment = 1
 
-[node name="AppBody" type="RichTextLabel" parent="Margin/VBox"]
+[node name="AppBody" type="RichTextLabel" parent="Margin/VBox" unique_id=677979326]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-clip_contents = true
 theme_override_colors/default_color = Color(0.96, 0.96, 0.96, 1)
 theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 13
 bbcode_enabled = true
 text = "sms"
 
-[node name="SmsList" type="ScrollContainer" parent="Margin/VBox"]
+[node name="SmsList" type="ScrollContainer" parent="Margin/VBox" unique_id=980038479]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="ContactsBox" type="VBoxContainer" parent="Margin/VBox/SmsList"]
+[node name="ContactsBox" type="VBoxContainer" parent="Margin/VBox/SmsList" unique_id=679282447]
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="SmsChat" type="ScrollContainer" parent="Margin/VBox"]
+[node name="SmsChat" type="ScrollContainer" parent="Margin/VBox" unique_id=1622509098]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="ChatBox" type="VBoxContainer" parent="Margin/VBox/SmsChat"]
+[node name="ChatBox" type="VBoxContainer" parent="Margin/VBox/SmsChat" unique_id=1462837495]
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="TasksList" type="ScrollContainer" parent="Margin/VBox"]
+[node name="TasksList" type="ScrollContainer" parent="Margin/VBox" unique_id=1373025406]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="TasksBox" type="VBoxContainer" parent="Margin/VBox/TasksList"]
+[node name="TasksBox" type="VBoxContainer" parent="Margin/VBox/TasksList" unique_id=1420379638]
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Notify" type="TextureRect" parent="Margin/VBox"]
+[node name="Notify" type="TextureRect" parent="Margin/VBox" unique_id=869835516]
 modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -151,48 +147,44 @@ texture = ExtResource("6_banner")
 expand_mode = 2
 stretch_mode = 5
 
-[node name="IconBar" type="HBoxContainer" parent="Margin/VBox"]
+[node name="IconBar" type="HBoxContainer" parent="Margin/VBox" unique_id=139118469]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="BtnSms" type="Button" parent="Margin/VBox/IconBar"]
+[node name="BtnSms" type="Button" parent="Margin/VBox/IconBar" unique_id=1566686397]
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 2
 tooltip_text = "SMS"
-flat = true
 icon = ExtResource("3_sms")
-expand_icon = true
+flat = true
 icon_alignment = 1
+expand_icon = true
 
-[node name="BtnInv" type="Button" parent="Margin/VBox/IconBar"]
+[node name="BtnInv" type="Button" parent="Margin/VBox/IconBar" unique_id=1861282922]
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 2
 tooltip_text = "EKWIPUNEK (Q przełącza latarkę)"
-flat = true
 icon = ExtResource("5_inv")
-expand_icon = true
+flat = true
 icon_alignment = 1
+expand_icon = true
 
-[node name="BtnTasks" type="Button" parent="Margin/VBox/IconBar"]
+[node name="BtnTasks" type="Button" parent="Margin/VBox/IconBar" unique_id=1220835601]
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 2
 tooltip_text = "ZADANIA (notatnik)"
-flat = true
 icon = ExtResource("4_tasks")
-expand_icon = true
+flat = true
 icon_alignment = 1
+expand_icon = true
 
-[node name="Hint" type="Label" parent="Margin/VBox"]
+[node name="Hint" type="Label" parent="Margin/VBox" unique_id=109048742]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.75)
 theme_override_font_sizes/font_size = 9
 text = "G ZMIEŃ · F SCHOWAJ"
