@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca3pqc76o5d17"
-path="res://.godot/imported/rotor0008.png-ba880b90cbbfa70caaf1c049b6f7a4b3.ctex"
+uid="uid://bx4yaqukqmb2e"
+path="res://.godot/imported/rotor0002.png-df70d09dc06dd0ef982e46593bdd52bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/animations/phone/ROTOR/rotor0008.png"
-dest_files=["res://.godot/imported/rotor0008.png-ba880b90cbbfa70caaf1c049b6f7a4b3.ctex"]
+source_file="res://assets/animations/ROTOR/rotor0002.png"
+dest_files=["res://.godot/imported/rotor0002.png-df70d09dc06dd0ef982e46593bdd52bc.ctex"]
 
 [params]
 

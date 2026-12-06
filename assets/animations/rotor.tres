@@ -1,0 +1,38 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c5yj32vxosxf"]
+
+[ext_resource type="Texture2D" uid="uid://bx4yaqukqmb2e" path="res://assets/animations/ROTOR/rotor0002.png" id="1_8h6re"]
+[ext_resource type="Texture2D" uid="uid://deofga4h1e44a" path="res://assets/animations/ROTOR/rotor0003.png" id="2_o6nlo"]
+[ext_resource type="Texture2D" uid="uid://ctljdavecordl" path="res://assets/animations/ROTOR/rotor0004.png" id="3_0oix3"]
+[ext_resource type="Texture2D" uid="uid://yxv7tetocbsb" path="res://assets/animations/ROTOR/rotor0005.png" id="4_58mvg"]
+[ext_resource type="Texture2D" uid="uid://cmkjdxl8fe2rs" path="res://assets/animations/ROTOR/rotor0006.png" id="5_u36yi"]
+[ext_resource type="Texture2D" uid="uid://by0c45tex7far" path="res://assets/animations/ROTOR/rotor0007.png" id="6_3gmoh"]
+[ext_resource type="Texture2D" uid="uid://ca3pqc76o5d17" path="res://assets/animations/ROTOR/rotor0008.png" id="7_0o0c7"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_8h6re")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_o6nlo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_0oix3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_58mvg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_u36yi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_3gmoh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_0o0c7")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
