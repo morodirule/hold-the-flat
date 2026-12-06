@@ -10,11 +10,11 @@ extends Control
 ## Sceny: res://assets/scenes/levels/sklep_sklep.tscn,
 ##        sklep_apteka.tscn, sklep_stonka.tscn, sklep_galeria.tscn —
 ##        każda ustawia tylko `shop_id`.
-## Klik półki (klik / Enter / pad A) OD RAZU bierze towar do InventoryManager
-## i wraca na mapę dworu. Przycisk "Wziąć" (przycisk wziac.png) robi to samo
-## dla podświetlonego towaru — a gdy nie ma czego wziąć (Stonka bez łomu,
-## pusta półka), działa jak zwykły powrót. Osobnego przycisku "Wróć" nie ma.
-## Esc też wychodzi bez brania.
+## Klik półki (klik / Enter / pad A) bierze towar do InventoryManager
+## i ZOSTAJE w sklepie — można brać kolejne. Wychodzi się dopiero
+## przyciskiem "Wziąć" (przycisk wziac.png) albo Esc: WEŹ to kasa /
+## wyjście na dwór. Gdy nie ma czego wziąć (Stonka bez łomu, pusta
+## półka), WEŹ po prostu wychodzi bez brania. Osobnego "Wróć" nie ma.
 ##
 ## Uwaga: limit "1 sklep / dzień" nadal pilnuje ShopManager na mapie dworu.
 ## Ten ekran go nie powtarza — nie dubluj logiki dnia.
@@ -272,8 +272,9 @@ func _fill_shelf(layer: Control) -> void:
 
 
 ## Leczka: nazwa towaru na froncie lady + przycisk "Wziąć".
-## Przycisk bierze podświetlony towar i wraca na dwór; gdy nie ma czego
-## wziąć (Stonka bez łomu, półka pusta), wraca bez brania jak dawny "Wróć".
+## WEŹ kończy zakupy i wraca na dwór (towary bierze się klikiem w półkę,
+## kilka pod rząd). Gdy nie ma czego wziąć (Stonka bez łomu, półka
+## pusta), WEŹ po prostu wychodzi jak dawny "Wróć".
 func _build_counter() -> void:
 	_counter_label = Label.new()
 	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -302,8 +303,8 @@ func _build_counter() -> void:
 
 
 ## Minimalny chrome, żeby nie zasłaniać ilustracji.
-## Bez osobnego przycisku "Wróć": wychodzi się towarem (klik/WEŹ),
-## przyciskiem WEŹ na pustej ladzie albo Esc.
+## Towary bierze się klikiem w półkę (zostajesz w sklepie),
+## wychodzi się przyciskiem WEŹ na ladzie albo Esc.
 func _build_chrome() -> void:
 	_feedback = Label.new()
 	_feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -316,7 +317,7 @@ func _build_chrome() -> void:
 	add_child(_feedback)
 
 	var hint := Label.new()
-	hint.text = "Klik / Enter — weź i wróć · Esc — wyjdź bez brania"
+	hint.text = "Klik / Enter — weź · WEŹ / Esc — wyjdź"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 18)
@@ -356,18 +357,16 @@ func _on_shelf_pressed(pickup: Node) -> void:
 		return
 	if bool(pickup.get("disabled")):
 		return
-	# Pierwsze kliknięcie od razu bierze towar i wraca na dwór.
+	# Klik bierze towar, ale ZOSTAJESZ w sklepie (kolejne brania).
+	# Wyjście dopiero przyciskiem WEŹ albo Esc.
 	_select_pickup(pickup)
 	if pickup.has_method("pick_up"):
 		pickup.call("pick_up")
 
 
 func _on_take_pressed() -> void:
-	# WEŹ działa jak powrót: bierze podświetlony towar (gdy jest) i wraca.
-	if is_instance_valid(_selected) and not bool(_selected.get("disabled")):
-		if _selected.has_method("pick_up"):
-			_selected.call("pick_up")
-			return
+	# WEŹ to kasa: kończy zakupy i wraca na dwór (nie dobiera towaru —
+	# towary lądują w ekwipunku klikiem w półkę, kilka pod rząd).
 	_on_back_pressed()
 
 
@@ -506,7 +505,7 @@ func _on_item_picked(item_id: String, count: int) -> void:
 			inventory_undo.call("remove", item_id, count)
 		if is_instance_valid(_feedback):
 			_feedback.text = "Już dziś zabrano ten towar. Wróć jutro."
-		_on_back_pressed()
+		_refresh_counter()
 		return
 	var display_name := item_id
 	var inventory := get_node_or_null("/root/InventoryManager")
@@ -519,8 +518,13 @@ func _on_item_picked(item_id: String, count: int) -> void:
 		else:
 			_feedback.text = "Wzięto: %s +%d" % [display_name, count]
 	_try_complete_supply_tasks()
-	# Limit 1 sklep / dzień: po wzięciu od razu wracamy na dwór.
-	_on_back_pressed()
+	# Zostajesz w sklepie: odśwież ladę (następny towar) i przenieś focus,
+	# żeby pad/klawiatura brały dalej bez klikania. Wyjście dopiero WEŹ/Esc.
+	_refresh_counter()
+	if is_instance_valid(_selected) and _selected is Control:
+		(_selected as Control).grab_focus()
+	elif is_instance_valid(_take_button):
+		_take_button.grab_focus()
 
 
 func _on_back_pressed() -> void:

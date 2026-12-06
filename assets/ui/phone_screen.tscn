@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/phone/telefon bez przyciskow.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://assets/phone/wiadomosci.png" id="3_sms"]
 [ext_resource type="Texture2D" path="res://assets/phone/notatnik.png" id="4_tasks"]
-[ext_resource type="Texture2D" path="res://assets/itemki/chleb.png" id="5_inv"]
+[ext_resource type="Texture2D" path="res://assets/models/plecak_plecak.png" id="5_inv"]
 [ext_resource type="Texture2D" path="res://assets/phone/Masz nową wiadomość!.png" id="6_banner"]
 [ext_resource type="Theme" path="res://assets/ui/phone_theme.tres" id="7_theme"]
 

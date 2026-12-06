@@ -30,7 +30,7 @@ const ICON_SIZE := 76.0
 ## leżącą na półce — pasuje do tła z assets/sklepy (patrz przykład
 ## "sklep wnetrze przyklad.png"): brak karty, sam sprite + podświetlenie
 ## focus/hover. Kliknięcie bierze towar (sklep woła jawne pick_up()
-## i od razu wraca na dwór, patrz shop_interior.gd), wzięte znika z półki.
+## i zostaje w sklepie aż do WEŹ/Esc, patrz shop_interior.gd), wzięte znika z półki.
 @export var accent_color: Color = Color(0.95, 0.78, 0.40)
 ## Tryb półki: przezroczyste tło, tylko sprite, brak tekstów.
 ## W tym trybie _on_pressed NIE podnosi sam — robi to sklep
@@ -221,7 +221,7 @@ func _make_style(background: Color, border: Color) -> StyleBoxFlat:
 
 func _on_pressed() -> void:
 	# W trybie półki kliknięcie NIE podnosi samo — sklep woła jawne pick_up()
-	# (pierwszy klik bierze towar i wraca na dwór).
+	# (klik bierze towar, sklep zostaje otwarty aż do WEŹ/Esc).
 	if shelf_mode:
 		return
 	pick_up()
