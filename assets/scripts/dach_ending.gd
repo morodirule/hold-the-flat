@@ -38,14 +38,33 @@ var _subtitles: Array[Dictionary] = []
 
 func _ready() -> void:
 	_set_flag("dach_reached", true)
-	_subtitles = [
+	_subtitles = _build_subtitles(_is_late())
+	if _board != null and _board.has_signal("activated"):
+		_board.activated.connect(_on_board_activated)
+
+
+func _is_late() -> bool:
+	var dm := get_node_or_null("/root/DialogManager")
+	if dm == null:
+		return false
+	var flags: Dictionary = dm.get("flags")
+	return bool(flags.get("ending_2_late", false)) or bool(flags.get("chopper_left", false))
+
+
+func _build_subtitles(late: bool) -> Array[Dictionary]:
+	if late:
+		return [
+			{"t": 0.7, "text": "Dach. Lądowisko jest puste."},
+			{"t": 3.5, "text": "Śmigłowiec ewakuacyjny odleciał chwilę temu."},
+			{"t": 6.6, "text": "Nie zdążyłeś spakować się na czas."},
+			{"t": 9.6, "text": "Zostałeś sam. Ewakuacja odbyła się bez ciebie."},
+		]
+	return [
 		{"t": 0.7, "text": "Dach. Śmigłowiec ewakuacyjny już czeka."},
 		{"t": 3.5, "text": "Mateusz wyprowadził mieszkańców. Nikt nie został w mieszkaniach."},
 		{"t": 6.6, "text": "Wsiadasz jako ostatni. Ewakuacja przebiegła pomyślnie."},
 		{"t": 9.6, "text": "Udało się uciec."},
 	]
-	if _board != null and _board.has_signal("activated"):
-		_board.activated.connect(_on_board_activated)
 
 
 func _process(delta: float) -> void:
@@ -172,17 +191,19 @@ func _update_subtitles() -> void:
 # ------------------------------------------------------------------ finał
 
 func _finish_sequence() -> void:
-	_set_flag("ending_1_complete", true)
+	var late := _is_late()
+	var ending := "ending_2" if late else "ending_1"
+	_set_flag("ending_2_complete" if late else "ending_1_complete", true)
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm != null and cm.has_method("finish_campaign"):
-		cm.call("finish_campaign", "ending_1")
+		cm.call("finish_campaign", ending)
 	_ending_ui.call("fade_to_black", FADE_SECONDS)
 	await get_tree().create_timer(FADE_SECONDS).timeout
-	_ending_ui.call("show_result", _collect_stats())
+	_ending_ui.call("show_result", _collect_stats(ending))
 	_running = false
 
 
-func _collect_stats() -> Dictionary:
+func _collect_stats(ending: String = "ending_1") -> Dictionary:
 	var tm := get_node_or_null("/root/TaskManager")
 	var cm := get_node_or_null("/root/CampaignManager")
 
@@ -207,9 +228,12 @@ func _collect_stats() -> Dictionary:
 		dead_names.append(_resident_name(str(npc_id)))
 	var total := RESIDENT_NAMES.size()
 	var trust := int(cm.get("trust")) if cm != null else 0
+	var summary := "Ewakuacja przebiegła pomyślnie.\nUdało się uciec."
+	if ending == "ending_2":
+		summary = "Nie zdążyłeś na ewakuację.\nŚmigłowiec odleciał bez ciebie."
 
 	return {
-		"summary": "Ewakuacja przebiegła pomyślnie.\nUdało się uciec.",
+		"summary": summary,
 		"stars": stars,
 		"stars_max": stars_max,
 		"completed": completed,

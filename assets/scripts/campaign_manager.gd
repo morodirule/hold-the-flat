@@ -271,9 +271,10 @@ func _apply_day3_story_hooks() -> void:
 	if tm != null and tm.has_method("grant_task") and tm.has_method("is_granted"):
 		if not bool(tm.call("is_granted", "d3_rano")):
 			tm.call("grant_task", "d3_rano")
-		if tm.has_method("is_granted") and tm.has_method("grant_task"):
-			if not bool(tm.call("is_granted", "d3_kasjusz")):
-				tm.call("grant_task", "d3_kasjusz")
+		if not bool(tm.call("is_granted", "d3_plecak")):
+			tm.call("grant_task", "d3_plecak")
+		if not bool(tm.call("is_granted", "d3_kasjusz")):
+			tm.call("grant_task", "d3_kasjusz")
 
 
 func _notify_evacuation_ready() -> void:

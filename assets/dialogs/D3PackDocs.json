@@ -1,0 +1,27 @@
+{
+	"id": "D3PackDocs",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "packed_docs",
+			"next_true": "done",
+			"next_false": "take"
+		},
+		"take": {
+			"speaker": "Adam",
+			"text": "Dokumenty. Biorę je ze sobą.",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:packed_docs:true",
+			"end": true
+		},
+		"done": {
+			"speaker": "Adam",
+			"text": "Dokumenty już mam.",
+			"end": true
+		}
+	}
+}

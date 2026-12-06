@@ -1,0 +1,27 @@
+{
+	"id": "D3PackMedkit",
+	"start": "start",
+	"lines": {
+		"start": {
+			"type": "if",
+			"condition": "packed_medkit",
+			"next_true": "done",
+			"next_false": "take"
+		},
+		"take": {
+			"speaker": "Adam",
+			"text": "Apteczka. Może się przydać.",
+			"next": "flag"
+		},
+		"flag": {
+			"text": "",
+			"emit": "SetFlag:packed_medkit:true",
+			"end": true
+		},
+		"done": {
+			"speaker": "Adam",
+			"text": "Apteczka już spakowana.",
+			"end": true
+		}
+	}
+}
