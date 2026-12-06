@@ -380,8 +380,10 @@ func _notify_evacuation_ready() -> void:
 	if bool(flags.get("evacuation_notice_sent", false)):
 		return
 	if dm != null:
+		# Tylko powiadomienie + SMS. NIE ustawiamy `evacuation_started`:
+		# ta flaga odblokowywała drabinę na dach z pominięciem wymagań
+		# Dnia 3 (powiadomienia + spakowany plecak).
 		flags["evacuation_notice_sent"] = true
-		flags["evacuation_started"] = true
 
 	var tn := get_node_or_null("/root/TaskNotification")
 	if tn != null and tn.has_method("show_notice"):

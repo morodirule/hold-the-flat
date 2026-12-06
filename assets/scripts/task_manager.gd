@@ -455,6 +455,10 @@ func sync_item_objectives(emit_change: bool = true, inventory: Node = null) -> v
 				continue
 			var required := int(objective.get("amount", 1))
 			var current := clampi(int(inv.call("count", target)), 0, required)
+			# Cel typu "item" nie może się cofać: dialogi zużywają przedmiot
+			# (`TakeItem`) PRZED `CompleteTask`, więc obniżenie wartości po
+			# zabraniu itemu blokowałoby domknięcie zadania u odbiorcy.
+			current = maxi(int(objectives.get(oid, 0)), current)
 			if int(objectives.get(oid, 0)) != current:
 				objectives[oid] = current
 				changed = true

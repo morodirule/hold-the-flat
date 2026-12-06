@@ -55,8 +55,9 @@
 		},
 		"linia_3": {
 			"speaker": "Adam",
-			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  ",
-			"emit": "SetFlag:kasjusz_door_knocked:true"
+			"text": "Cisza. Może jest na dole, przy recepcji… Zejdę i sprawdzę.",
+			"emit": "SetFlag:kasjusz_door_knocked:true",
+			"next": "linia_7"
 		},
 		"linia_4": {
 			"text": "Brak odpowiedzi.",
@@ -69,7 +70,7 @@
 		},
 		"linia_6": {
 			"speaker": "Adam",
-			"text": "Ciekawe kto tam mieszka. No nic… Jutro tu wrócę.  ",
+			"text": "Cisza. Może jest na dole, przy recepcji… Zejdę i sprawdzę.",
 			"emit": "SetFlag:kasjusz_door_knocked:true",
 			"next": "linia_7"
 		},

@@ -497,10 +497,13 @@ func _on_back_pressed() -> void:
 
 
 ## Po podniesieniu zapasów spróbuj domknąć zadania typu item (uzupełnij/paliwo).
+## UWAGA: dostawy (d1_antonina, d1_julia, d1_karolina i ich warianty, d2_*) NIE
+## są tu domykane — kończą się dopiero u odbiorcy (NPC/agregat), inaczej zadanie
+## znikało z dziennika, a przedmiot zostawał w plecaku.
 func _try_complete_supply_tasks() -> void:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null or not tm.has_method("is_task_ready_to_complete"):
 		return
-	for tid in ["d1_uzupelnij", "d1_paliwo", "d1_antonina", "d1_antonina_leki", "d1_julia", "d1_julia_pads", "d1_karolina", "d1_karolina_insulina", "d2_antonina_baterie", "d2_julia_woda", "d2_marek_insulina", "d2_dostawa", "d3_zapas"]:
+	for tid in ["d1_uzupelnij", "d1_paliwo", "d3_zapas"]:
 		if bool(tm.call("is_task_ready_to_complete", tid)):
 			tm.call("complete_task", tid)

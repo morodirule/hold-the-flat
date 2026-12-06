@@ -10,12 +10,11 @@
 		},
 		"day1_start": {
 			"speaker": "Adam",
-			"text": "Na dzisiaj wystarczy. Sprawdzę listę mieszkańców, zrobię sobie coś do jedzenia i pójdę spać. Miałem ciężki dzień.",
-			"next": "lista"
+			"text": "Na dzisiaj wystarczy. Zrobię sobie coś do jedzenia i pójdę spać. Miałem ciężki dzień.",
+			"next": "sen"
 		},
-		"lista": {
-			"speaker": "",
-			"text": "Sprawdzam listę z zapisanymi mieszkańcami i upewniam się, że wszystko jest poprawnie zapisane. Jutro też będzie ciężko.",
+		"sen": {
+			"text": "",
 			"emit": "TaskObjective:d1_wieczor:sen:1",
 			"next": "sms"
 		},

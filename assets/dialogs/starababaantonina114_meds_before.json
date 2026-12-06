@@ -3,7 +3,7 @@
 	"start": "start",
 	"lines": {
 		"start": {
-			"text": "Zapukać do drzwi Antoniny (114)?",
+			"text": "Czy chcesz zapukać do mieszkania 114?",
 			"choices": [
 				{
 					"text": "Tak",
@@ -16,14 +16,24 @@
 			]
 		},
 		"linia": {
-			"speaker": "Antonina",
-			"text": "Ach, to pan... Dobrze, że pan przyszedł.",
+			"speaker": "Kobieta",
+			"text": "Dzień dobry? O co chodzi?",
 			"emit": "DoorOpen",
+			"next": "intro_adam"
+		},
+		"intro_adam": {
+			"speaker": "Adam",
+			"text": "Dzień dobry. Jestem Adam, odpowiadam za organizację budynku. Sporządzam listę mieszkańców przed planowaną ewakuacją.",
+			"next": "intro_name"
+		},
+		"intro_name": {
+			"speaker": "Kobieta",
+			"text": "Antonina Krawczyk. Proszę, niech pan pyta.",
 			"next": "linia_2"
 		},
 		"linia_2": {
 			"speaker": "Adam",
-			"text": "Dzień dobry, pani Antonino. Jak się pani czuje?",
+			"text": "Dziękuję, pani Antonino. Jak się pani czuje?",
 			"next": "linia_3"
 		},
 		"linia_3": {

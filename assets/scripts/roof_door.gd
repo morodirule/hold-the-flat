@@ -8,10 +8,13 @@ extends Interactable
 ## Przed tymi krokami drzwi pokazują unikatowe prompty:
 ##   „Zanim wejdę na dach, muszę powiadomić wszystkich o gotowej ewakuacji.”
 ##   „Jeszcze sam muszę się spakować.”
-## Flaga `evacuation_started` (np. ze skryptu finałowego) oraz
-## `ending_1_reached` nadal odblokowują wejście bez tych warunków.
+##
+## `ending_1_reached` (powrót z finału) nadal odblokowuje wejście. Flaga
+## `evacuation_started` NIE jest już obejściem — ustawiał ją start Dnia 3
+## i dach był otwarty zanim gracz powiadomił mieszkańców i spakował plecak.
 
 @export var required_day: int = 3
+## Zachowane dla zgodności scen (nie wpływa już na odblokowanie).
 @export var unlock_flag: String = "evacuation_started"
 
 
@@ -34,8 +37,7 @@ func _is_unlocked() -> bool:
 	var flags: Dictionary = {}
 	if dm != null:
 		flags = dm.get("flags")
-		if bool(flags.get(unlock_flag, false)):
-			return true
+		# Powrót po finale — dach musi pozostać dostępny.
 		if bool(flags.get("ending_1_reached", false)):
 			return true
 	var cm := get_node_or_null("/root/CampaignManager")
