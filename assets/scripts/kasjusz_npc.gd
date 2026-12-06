@@ -98,9 +98,7 @@ func _ready() -> void:
 
 	_refresh()
 	_play_idle()
-	# Odroczone odświeżenie: gracz stawia flagę left_basement w swoim
-	# _ready (spawn „piwnica"), a ten _ready leci wcześniej (drzewo sceny),
-	# więc pierwsze sprawdzenie musi poczekać na gotowość całej sceny.
+	# Odroczone odświeżenie: sceny/flag mogą być gotowe po pierwszej klatce.
 	call_deferred("_refresh")
 
 

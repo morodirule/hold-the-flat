@@ -37,8 +37,8 @@
 			"next_false": "brak_spis"
 		},
 		"brak_spis": {
-			"speaker": "",
-			"text": "Najpierw muszę obejść wszystkie mieszkania: 113, 114, 115, 116 i 118.",
+			"speaker": "Adam",
+			"text": "Brakuje mi jeszcze części spisu. W czasie czekania mogę zejść do piwnicy, a potem dokończę resztę.",
 			"end": true
 		},
 		"check_report": {

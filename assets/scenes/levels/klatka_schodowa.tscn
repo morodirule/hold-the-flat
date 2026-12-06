@@ -438,3 +438,8 @@ shape = SubResource("BoxShape3D_reception")
 [node name="KartkaRegulamin" parent="." unique_id=591906752 instance=ExtResource("17_8a1ul")]
 transform = Transform3D(-1.19080505e-05, 0.22377616, -0.0014488482, -0.0014605515, -0.0018244889, -0.17770334, -0.20973825, 0, 0.0012375521, -18.789856, 1.6568013, -31.172806)
 visible = false
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=2120448154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.780502, -2.3532877, -25.9254)
+visible = false
+size = Vector3(4.118286, 1.3012695, 1.5488281)

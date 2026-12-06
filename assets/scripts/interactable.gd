@@ -153,10 +153,13 @@ func _update_appear() -> void:
 	elif target is CanvasItem:
 		(target as CanvasItem).visible = show
 	# Schowany = nieaktywny: samo visible=false na Area3D NIE wyłącza
-	# kolizji, więc strefa łapałaby gracza i pokazywała prompt (np. plecak
-	# D3 widoczny na Dniu 1). Gdy cel to my sami, gasimy też monitoring.
-	# Gdy cel to osobny węzeł (np. kartka na recepcji), sama strefa działa dalej.
-	if target == self:
+	# kolizji, więc strefa łapałaby gracza i pokazywała prompt.
+	# Gdy appear_node jest jawnie ustawiony (np. kartka na recepcji),
+	# to osobny wizualny towarzysz — sama strefa działa dalej.
+	# W pozostałych przypadkach (cel = self albo fallback do disappear_node)
+	# bramka ukrywa też interakcję.
+	var gate_interaction := appear_node == NodePath("")
+	if gate_interaction:
 		set_deferred("monitoring", show)
 		set_deferred("monitorable", show)
 		if not show:
@@ -171,12 +174,12 @@ func _update_appear() -> void:
 ## Strażnik wejścia/aktywacji: dopóki warunek pojawienia się nie jest
 ## spełniony (np. plecak przed flagą day3_started), strefa jest martwa —
 ## także gdy gracz stał w środku w chwili schowania.
-## Gdy appear_node wskazuje na osobny węzeł (np. kartka na recepcji),
+## Gdy appear_node jest jawnie ustawiony (np. kartka na recepcji),
 ## blokujemy tylko widoczność tamtego węzła, nie samą interakcję.
 func _appear_allows() -> bool:
 	if not _has_appear_config():
 		return true
-	if _get_appear_target() != self:
+	if appear_node != NodePath(""):
 		return true
 	return _appear_condition_met()
 

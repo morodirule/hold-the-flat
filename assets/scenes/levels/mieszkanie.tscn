@@ -115,6 +115,8 @@ prompt_text = "[E] Spakuj plecak"
 locked_prompt = "Najpierw zbierz rzeczy: dokumenty, apteczkę i wodę."
 requires_flag = "packed_docs,packed_medkit,packed_water"
 appear_when_flag = "d3_packing_ready"
+one_shot = true
+disappear_when_flag = "backpack_packed"
 
 [node name="PackDocs" parent="Interactables" unique_id=900200106 instance=ExtResource("10_interact")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -4.519026, 0.8116976, 2.1209347)
@@ -122,8 +124,8 @@ dialog_json_path = "res://assets/dialogs/D3PackDocs.json"
 prompt_text = "[E] Weź dokumenty"
 one_shot = true
 disappear_when_flag = "packed_docs"
-appear_when_flag = "d3_packing_ready"
 disappear_node = NodePath("../../dowod")
+appear_when_flag = "d3_packing_ready"
 
 [node name="PackMedkit" parent="Interactables" unique_id=900200107 instance=ExtResource("10_interact")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.592521, 0.48654234, 3.4223413)
@@ -131,8 +133,8 @@ dialog_json_path = "res://assets/dialogs/D3PackMedkit.json"
 prompt_text = "[E] Weź apteczkę"
 one_shot = true
 disappear_when_flag = "packed_medkit"
-appear_when_flag = "d3_packing_ready"
 disappear_node = NodePath("../../apteczka")
+appear_when_flag = "d3_packing_ready"
 
 [node name="PackWater" parent="Interactables" unique_id=900200108 instance=ExtResource("10_interact")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.60518587, 0.7190194, -1.8545246)
@@ -140,8 +142,8 @@ dialog_json_path = "res://assets/dialogs/D3PackWater.json"
 prompt_text = "[E] Weź wodę"
 one_shot = true
 disappear_when_flag = "packed_water"
-appear_when_flag = "d3_packing_ready"
 disappear_node = NodePath("../../butelka")
+appear_when_flag = "d3_packing_ready"
 
 [node name="InteriorDoor1" parent="Interactables" unique_id=1704459987 instance=ExtResource("5_4e2d2")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -1.4680536, 0.031499922, -1.4437014)

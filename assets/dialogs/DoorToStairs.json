@@ -45,6 +45,12 @@
 			"type": "if",
 			"condition": "backpack_ready",
 			"next_true": "check_thought",
+			"next_false": "d3_gate_packed"
+		},
+		"d3_gate_packed": {
+			"type": "if",
+			"condition": "backpack_packed",
+			"next_true": "check_thought",
 			"next_false": "d3_blocked"
 		},
 		"d3_blocked": {
