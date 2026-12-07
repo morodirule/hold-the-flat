@@ -1,13 +1,4 @@
 extends Node3D
-## ENDING 1 — reżyseria finału na dachu (dach.tscn).
-##
-## Gracz wchodzi na dach (docelowo w Dniu 3), podchodzi do śmigłowca
-## i wciska E. Wtedy:
-##   1. blokujemy gracza i pokazujemy kinową cutscenkę (kamera + wirnik),
-##   2. śmigłowiec unosi się, a podtytuły prowadzą przez finał,
-##   3. przejście do czerni i plansza z gwiazdkami, ocalałymi i zaufaniem.
-##
-## ENDING 1 z game.md: „Ewakuacja przebiegła pomyślnie. Udało się uciec.”
 
 const CUTSCENE_SECONDS := 13.0
 const FADE_SECONDS := 1.5
@@ -39,7 +30,6 @@ var _subtitles: Array[Dictionary] = []
 var _end_music: AudioStreamPlayer = null
 var _rotor_sound: AudioStreamPlayer = null
 
-
 func _ready() -> void:
 	if _heli != null:
 		_heli_home = _heli.position
@@ -50,12 +40,9 @@ func _ready() -> void:
 	if _board != null and _board.has_signal("activated"):
 		_board.activated.connect(_on_board_activated)
 	if _late_ending:
-		# Timeout drives the story straight into the departure cutscene;
-		# the player must not be able to board the already-departing aircraft.
 		if _board != null:
 			_board.set_deferred("monitoring", false)
 		call_deferred("_start_cutscene")
-
 
 func _is_late() -> bool:
 	var dm := get_node_or_null("/root/DialogManager")
@@ -63,7 +50,6 @@ func _is_late() -> bool:
 		return false
 	var flags: Dictionary = dm.get("flags")
 	return bool(flags.get("ending_2_late", false)) or bool(flags.get("chopper_left", false))
-
 
 func _build_subtitles(late: bool) -> Array[Dictionary]:
 	if late:
@@ -80,10 +66,7 @@ func _build_subtitles(late: bool) -> Array[Dictionary]:
 		{"t": 9.6, "text": "Udało się uciec."},
 	]
 
-
 func _process(delta: float) -> void:
-	# Zabezpieczenie: gdyby gracz zszedł za attykę, wracamy na dach
-	# zamiast zostawiać go w pustce pod wieżowcem.
 	if _player != null and not _running and _player.global_position.y < -6.0:
 		_player.global_position = _spawn.global_position
 		_player.velocity = Vector3.ZERO
@@ -99,12 +82,8 @@ func _process(delta: float) -> void:
 		_finished = true
 		_finish_sequence()
 
-
-# ------------------------------------------------------------------ start
-
 func _on_board_activated() -> void:
 	_start_cutscene()
-
 
 func _start_cutscene() -> void:
 	if _running:
@@ -123,7 +102,6 @@ func _start_cutscene() -> void:
 	if dm != null and dm.has_method("clear_prompt"):
 		dm.call("clear_prompt")
 
-	# Odcinamy gracza od sterowania i chowamy telefon/HUD.
 	_player.set("input_locked", true)
 	_player.set_process(false)
 	_player.set_physics_process(false)
@@ -136,7 +114,6 @@ func _start_cutscene() -> void:
 		player_ui.set_process_unhandled_input(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# W trakcie finału pauza nie powinna przykrywać cutscenki ani planszy.
 	var pause_menu := get_node_or_null("UI/PauseMenu")
 	if pause_menu != null:
 		pause_menu.set_process(false)
@@ -147,7 +124,6 @@ func _start_cutscene() -> void:
 	_camera.current = true
 	_ending_ui.call("begin_cutscene")
 	_update_camera()
-
 
 func _build_camera_keys() -> void:
 	var head := _player.global_position + Vector3(0.0, 1.55, 0.0)
@@ -168,9 +144,6 @@ func _build_camera_keys() -> void:
 		{"t": 9.4, "pos": heli_center + Vector3(0.0, 8.0, -10.0), "look": heli_center + Vector3(0.0, 1.6, 0.0)},
 		{"t": 12.4, "pos": heli_center + Vector3(-7.0, 2.0, -5.0), "look": heli_center + Vector3(0.0, 11.0, 0.0)},
 	]
-
-
-# ------------------------------------------------------------------ cutscenka
 
 func _update_camera() -> void:
 	if _camera_keys.is_empty():
@@ -199,10 +172,7 @@ func _update_camera() -> void:
 	_camera.global_position = pos
 	_camera.look_at(look, Vector3.UP)
 
-
 func _update_helicopter() -> void:
-	# W ENDING 1 śmigłowiec zabiera gracza. W ENDING 2 od razu
-	# nabiera wysokości, odlatując bez niego.
 	var takeoff_time := _elapsed if _late_ending else _elapsed - 8.0
 	var ascend := clampf(takeoff_time / (CUTSCENE_SECONDS - 1.0), 0.0, 1.0)
 	var eased := ascend * ascend * (3.0 - 2.0 * ascend)
@@ -213,7 +183,6 @@ func _update_helicopter() -> void:
 		if _late_ending:
 			_heli.rotation.y = -0.12 * eased
 
-
 func _update_subtitles() -> void:
 	while _subtitle_index + 1 < _subtitles.size():
 		var next: Dictionary = _subtitles[_subtitle_index + 1]
@@ -221,9 +190,6 @@ func _update_subtitles() -> void:
 			break
 		_subtitle_index += 1
 		_ending_ui.call("set_cutscene_text", str(next["text"]))
-
-
-# ------------------------------------------------------------------ finał
 
 func _finish_sequence() -> void:
 	var late := _is_late()
@@ -236,7 +202,6 @@ func _finish_sequence() -> void:
 	await get_tree().create_timer(FADE_SECONDS).timeout
 	_ending_ui.call("show_result", _collect_stats(ending))
 	_running = false
-
 
 func _collect_stats(ending: String = "ending_1") -> Dictionary:
 	var tm := get_node_or_null("/root/TaskManager")
@@ -278,10 +243,8 @@ func _collect_stats(ending: String = "ending_1") -> Dictionary:
 		"dead_names": dead_names,
 	}
 
-
 func _resident_name(npc_id: String) -> String:
 	return str(RESIDENT_NAMES.get(npc_id, npc_id.capitalize()))
-
 
 func _set_flag(flag_name: String, value: Variant) -> void:
 	var dm := get_node_or_null("/root/DialogManager")

@@ -1,14 +1,4 @@
 extends Control
-## Ekran finału ENDING 1 (dach.tscn).
-##
-## Buduje całe UI w kodzie (jak credits_builder / debug_overlay), więc scena
-## nie musi nosić ciężkiego drzewa Control. Obsługuje trzy warstwy:
-##   1. listwy kinowe + podtytuły w trakcie cutscenki,
-##   2. czarne przejście,
-##   3. planszę wyniku (gwiazdki, ocaleni, zaufanie) + napisy końcowe.
-##
-## Reżyser (dach_ending.gd) woła: begin_cutscene(), set_cutscene_text(),
-## fade_to_black(), show_result(stats).
 
 const MAIN_MENU := "res://assets/scenes/menus/main_menu.tscn"
 const FONT: Font = preload("res://assets/fonts/Video.otf")
@@ -34,14 +24,10 @@ var _credits: Control = null
 var _credits_back: Button = null
 var _subtitle_tween: Tween = null
 
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
-
-
-# ------------------------------------------------------------------ API
 
 func begin_cutscene() -> void:
 	_result.visible = false
@@ -50,7 +36,6 @@ func begin_cutscene() -> void:
 	_subtitle.text = ""
 	_subtitle.modulate.a = 1.0
 	_chapter.text = "DACH · EWAKUACJA"
-
 
 func set_cutscene_text(text: String) -> void:
 	if _subtitle.text == text:
@@ -62,11 +47,9 @@ func set_cutscene_text(text: String) -> void:
 	_subtitle_tween.tween_callback(func() -> void: _subtitle.text = text)
 	_subtitle_tween.tween_property(_subtitle, "modulate:a", 1.0, 0.32)
 
-
 func fade_to_black(seconds: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, maxf(0.05, seconds))
-
 
 func show_result(stats: Dictionary) -> void:
 	_cutscene.visible = false
@@ -100,9 +83,6 @@ func show_result(stats: Dictionary) -> void:
 	else:
 		_menu_button.grab_focus.call_deferred()
 
-
-# ------------------------------------------------------------------ budowa UI
-
 func _build() -> void:
 	_layer = CanvasLayer.new()
 	_layer.name = "EndingLayer"
@@ -119,7 +99,6 @@ func _build() -> void:
 	_build_fade(root)
 	_build_result(root)
 	_build_credits(root)
-
 
 func _build_cutscene(root: Control) -> void:
 	_cutscene = Control.new()
@@ -175,7 +154,6 @@ func _build_cutscene(root: Control) -> void:
 	_subtitle.add_theme_constant_override("outline_size", 8)
 	_cutscene.add_child(_subtitle)
 
-
 func _build_fade(root: Control) -> void:
 	_fade = ColorRect.new()
 	_fade.name = "Fade"
@@ -183,7 +161,6 @@ func _build_fade(root: Control) -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_fade)
-
 
 func _build_result(root: Control) -> void:
 	_result = Control.new()
@@ -279,7 +256,6 @@ func _build_result(root: Control) -> void:
 	thanks.add_theme_color_override("font_color", Color(0.35, 0.3, 0.24, 1))
 	vbox.add_child(thanks)
 
-
 func _build_credits(root: Control) -> void:
 	const Builder := preload("res://assets/scripts/credits_builder.gd")
 	_credits = Builder.make_overlay()
@@ -289,9 +265,6 @@ func _build_credits(root: Control) -> void:
 	_credits_back = _credits.get_meta("back_button") as Button
 	if _credits_back != null:
 		_credits_back.pressed.connect(_on_credits_back)
-
-
-# ------------------------------------------------------------------ pomocnicze UI
 
 func _stat_label(parent: VBoxContainer, text: String) -> Label:
 	var label := Label.new()
@@ -303,7 +276,6 @@ func _stat_label(parent: VBoxContainer, text: String) -> Label:
 	label.add_theme_color_override("font_color", DARK)
 	parent.add_child(label)
 	return label
-
 
 func _button(text: String) -> Button:
 	var button := Button.new()
@@ -325,7 +297,6 @@ func _button(text: String) -> Button:
 	button.add_theme_stylebox_override("disabled", normal)
 	return button
 
-
 func _menu_style(bg: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
@@ -336,7 +307,6 @@ func _menu_style(bg: Color) -> StyleBoxFlat:
 	box.content_margin_right = 28.0
 	box.content_margin_bottom = 8.0
 	return box
-
 
 func _frame_style() -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
@@ -351,23 +321,17 @@ func _frame_style() -> StyleBoxTexture:
 	box.texture_margin_bottom = 28.0
 	return box
 
-
 func _panel_width() -> float:
 	return 760.0 * _scale()
 
-
 func _font_size(base: int) -> int:
 	return int(round(float(base) * _scale()))
-
 
 func _scale() -> float:
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm == null:
 		return 1.0
 	return clampf(float(sm.get("text_scale")), 1.0, 1.35)
-
-
-# ------------------------------------------------------------------ przyciski
 
 func _on_credits_pressed() -> void:
 	if not _credits_enabled() or _credits == null:
@@ -377,7 +341,6 @@ func _on_credits_pressed() -> void:
 	if _credits_back != null:
 		_credits_back.grab_focus()
 
-
 func _on_credits_back() -> void:
 	_credits.visible = false
 	_result.visible = true
@@ -386,11 +349,8 @@ func _on_credits_back() -> void:
 	else:
 		_menu_button.grab_focus()
 
-
-## Włącznik z CreditsData.ENABLED — false chowa przycisk NAPISY.
 func _credits_enabled() -> bool:
 	return CreditsData.ENABLED
-
 
 func _on_menu_pressed() -> void:
 	get_tree().paused = false

@@ -1,8 +1,5 @@
 extends CanvasLayer
 
-## Full-screen retro / NTSC post-process overlay.
-## Drop ui/retro_ntsc_overlay.tscn into a 3D scene; tweak the exports at runtime.
-
 const _UNIFORMS := {
 	"pixelate": "pixelate",
 	"target_height": "target_height",
@@ -130,16 +127,13 @@ func _ready() -> void:
 	if sm != null and sm.has_signal("settings_changed"):
 		sm.settings_changed.connect(_on_settings_changed)
 
-
 func _on_settings_changed(_key: String) -> void:
 	_apply_settings()
-
 
 func _apply_settings() -> void:
 	var sm := get_node_or_null("/root/SettingsManager")
 	if sm == null:
 		return
-	# Retro zawsze włączone — brak przełącznika i brak reduce_motion.
 	if not enabled:
 		enabled = true
 		_update_visibility()

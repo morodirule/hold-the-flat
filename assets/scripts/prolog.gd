@@ -1,8 +1,4 @@
 extends Control
-## Prolog: czarny ekran + maksymalny CRT, kolejne akapity białego tekstu.
-## Przejście E/Enter/klik odsłania następny akapit; po ostatnim idzie do next_scene_path.
-## Ustawienia shadera są lokalne dla tej sceny (własna instancja RetroNTSC) — po zmianie
-## sceny mieszkanie ładuje własny RetroNTSC ze zwykłymi ustawieniami.
 
 @export var paragraphs: PackedStringArray = PackedStringArray([
 	"Warszawa, jesień 2025.\n\nMiasto od dwóch dni żyje pod syrenami. RCB nadaje ten sam komunikat w kółko: zostać w domu, nie otwierać drzwi obcym, czekać na instrukcje.",
@@ -10,9 +6,9 @@ extends Control
 	"Wiadomo tylko tyle: coś się rozlało. Ludzie chorują szybko. Nikt nie wie, komu ufać, a pomoc nie nadchodzi.",
 	"Masz zostać w mieszkaniu. Masz przetrwać. Resztę musisz wymyślić sam."
 ])
-@export_range(0, 99) var paragraphs_to_show: int = 0 ## 0 = wszystkie
+@export_range(0, 99) var paragraphs_to_show: int = 0
 @export_file("*.tscn") var next_scene_path: String = "res://assets/scenes/levels/mieszkanie.tscn"
-@export var auto_advance_seconds: float = 0.0 ## 0 = tylko ręcznie (E / Enter / klik)
+@export var auto_advance_seconds: float = 0.0
 @export_range(0.0, 2.0, 0.05) var paragraph_fade_seconds: float = 0.35
 
 @export_group("CRT Max")
@@ -45,7 +41,6 @@ var _auto_timer: float = 0.0
 @onready var _prompt: Label = $Prompt
 @onready var _retro: Node = get_node_or_null("RetroNTSC")
 
-
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_active_paragraphs = _resolve_paragraphs()
@@ -53,8 +48,6 @@ func _ready() -> void:
 	_text.modulate.a = 0.0
 	_prompt.modulate.a = 0.0
 	_apply_crt_max()
-	# Poczekaj na pierwszy frame (FadeIn/SettingsManager zdążą się zastosować),
-	# potem pokaż pierwszy akapit i ponownie wymuś CRT max.
 	await get_tree().process_frame
 	_apply_crt_max()
 	if _active_paragraphs.is_empty():
@@ -63,7 +56,6 @@ func _ready() -> void:
 	_show_paragraph(0)
 	await get_tree().process_frame
 	_apply_crt_max()
-
 
 func _process(delta: float) -> void:
 	if _transitioning or _busy or auto_advance_seconds <= 0.0:
@@ -74,7 +66,6 @@ func _process(delta: float) -> void:
 	if _auto_timer >= auto_advance_seconds:
 		_auto_timer = 0.0
 		_advance()
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _transitioning:
@@ -89,7 +80,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	_advance()
 
-
 func _advance() -> void:
 	if _transitioning:
 		return
@@ -103,15 +93,12 @@ func _advance() -> void:
 		return
 	_show_paragraph(next_index)
 
-
 func _show_paragraph(index: int) -> void:
 	_index = clampi(index, 0, maxi(_active_paragraphs.size() - 1, 0))
-	# Obsłuż zarówno prawdziwe nowe linie, jak i wpisane dosłownie "\n".
 	_text.text = _active_paragraphs[_index].replace("\\n", "\n")
 	_prompt.text = "[E] Dalej"
 	_prompt.modulate.a = 0.0
 	_fade_in_text()
-
 
 func _fade_in_text() -> void:
 	_busy = true
@@ -128,11 +115,9 @@ func _fade_in_text() -> void:
 		_busy = false
 		_fade_tween = null
 	)
-	# Prompt pojawia się od razu po zakończeniu fade-inu akapitu.
 	var prompt_tween := create_tween()
 	prompt_tween.tween_interval(paragraph_fade_seconds)
 	prompt_tween.tween_property(_prompt, "modulate:a", 0.85, 0.15)
-
 
 func _finish_paragraph_fade() -> void:
 	_kill_fade()
@@ -140,32 +125,25 @@ func _finish_paragraph_fade() -> void:
 	_prompt.modulate.a = 0.85
 	_busy = false
 
-
 func _kill_fade() -> void:
 	if _fade_tween != null and _fade_tween.is_valid():
 		_fade_tween.kill()
 	_fade_tween = null
-
 
 func _go_next_scene() -> void:
 	if _transitioning:
 		return
 	_transitioning = true
 	_prompt.modulate.a = 0.0
-	# Nie dotykamy SettingsManager ani globalnych ustawień shadera.
-	# Max-CRT jest lokalny dla tej instancji RetroNTSC; kolejna scena (mieszkanie)
-	# ma własną instancję z domyślnymi ustawieniami, więc po intro shader wraca do normy.
 	var fade = get_tree().get_first_node_in_group("fade_overlay")
 	if fade != null and fade.has_method("fade_to_scene"):
 		await fade.fade_to_scene(next_scene_path)
 		return
-	# Fallback bez fade: przywróć lokalny shader przed zmianą sceny (bezpieczne).
 	_reset_crt_to_defaults()
 	var err := get_tree().change_scene_to_file(next_scene_path)
 	if err != OK:
 		push_error("Prolog: nie udalo sie zaladowac sceny: %s" % next_scene_path)
 		_transitioning = false
-
 
 func _resolve_paragraphs() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -177,7 +155,6 @@ func _resolve_paragraphs() -> PackedStringArray:
 		if p != "":
 			out.append(p)
 	return out
-
 
 func _apply_crt_max() -> void:
 	if _retro == null:
@@ -199,11 +176,8 @@ func _apply_crt_max() -> void:
 	_set_retro("vignette", crt_vignette)
 	_set_retro("saturation", crt_saturation)
 	_set_retro("contrast", crt_contrast)
-	# brightness celowo zostawiamy pod SettingsManager (dostępność).
-
 
 func _reset_crt_to_defaults() -> void:
-	# Przywraca domyślne wartości RetroNTSC (zgodne z retro_ntsc.gd / overlay.tscn).
 	if _retro == null:
 		return
 	_set_retro("pixelate", true)
@@ -223,8 +197,6 @@ func _reset_crt_to_defaults() -> void:
 	_set_retro("vignette", 0.12)
 	_set_retro("saturation", 1.05)
 	_set_retro("contrast", 1.03)
-	# brightness nie dotykamy — SettingsManager zarządza nim globalnie.
-
 
 func _set_retro(property_name: String, value: Variant) -> void:
 	if _retro == null:

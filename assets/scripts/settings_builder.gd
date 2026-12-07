@@ -1,16 +1,10 @@
 class_name SettingsBuilder
 extends RefCounted
-## Wspólny budowniczy ustawień dostępności dla main_menu i pause_menu.
-## build_into(vbox) dokleja wiersze do istniejącego SettingsVBox.
-## Bez TTS (na życzenie): brak syntezy mowy.
 
 static func build_into(vbox: VBoxContainer) -> void:
 	var sm := _settings()
 	if sm == null or not is_instance_valid(vbox):
 		return
-	# Wszystko w zwijanych sekcjach w ScrollContainer: panel zostaje zwarty
-	# (tytuł + fullscreen + nagłówki + WRÓĆ), reszta na życzenie.
-	# Głośność (Master) mieszka w sekcji Dźwięk razem z SFX.
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 360)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -45,9 +39,6 @@ static func build_into(vbox: VBoxContainer) -> void:
 	_add_slider(dlg, _label("Auto-dalej: opóźnienie w sek.", "Auto-advance delay, sec."), "auto_advance_delay", 1.0, 8.0, 0.5)
 	_add_check(dlg, _label("Przytrzymaj E zamiast klikać", "Hold E instead of clicking"), "hold_to_skip")
 
-
-## Zwijana sekcja: nagłówek-przycisk + chowane ciało. Zwraca ciało.
-## expanded=true zostawia sekcję domyślnie otwartą (np. Dźwięk z głośnością).
 static func _add_section(parent: VBoxContainer, title: String, expanded: bool = false) -> VBoxContainer:
 	var header := Button.new()
 	header.toggle_mode = true
@@ -71,11 +62,7 @@ static func _add_section(parent: VBoxContainer, title: String, expanded: bool = 
 	)
 	return body
 
-
-## Beżowy styl przycisków jak w menu (WRÓĆ): jasne tło + ciemny tekst,
-## żeby nagłówki sekcji i OptionButton nie używały ciemnego domyślnego motywu.
 static var _menu_styles_cache: Dictionary = {}
-
 
 static func _apply_menu_button_style(button: Button) -> void:
 	var st := _menu_styles()
@@ -85,14 +72,12 @@ static func _apply_menu_button_style(button: Button) -> void:
 	button.add_theme_stylebox_override("focus", st["hover"])
 	button.add_theme_stylebox_override("disabled", st["normal"])
 
-
 static func _menu_styles() -> Dictionary:
 	if _menu_styles_cache.is_empty():
 		_menu_styles_cache["normal"] = _menu_stylebox(Color(0.76, 0.71, 0.65, 1.0))
 		_menu_styles_cache["hover"] = _menu_stylebox(Color(0.9, 0.85, 0.79, 1.0))
 		_menu_styles_cache["pressed"] = _menu_stylebox(Color(0.6, 0.55, 0.49, 1.0))
 	return _menu_styles_cache
-
 
 static func _menu_stylebox(bg: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -105,18 +90,14 @@ static func _menu_stylebox(bg: Color) -> StyleBoxFlat:
 	sb.content_margin_bottom = 8.0
 	return sb
 
-
 static func _settings() -> Node:
-	# Statyczny kontekst: sięgnij przez drzewo głównego okna.
 	var root := Engine.get_main_loop()
 	if root is SceneTree:
 		return (root as SceneTree).root.get_node_or_null("/root/SettingsManager")
 	return null
 
-
 static func _label(pl: String, _en: String) -> String:
 	return pl
-
 
 static func _add_slider(vbox: VBoxContainer, title: String, key: String, mn: float, mx: float, step: float) -> void:
 	var sm := _settings()
@@ -137,7 +118,6 @@ static func _add_slider(vbox: VBoxContainer, title: String, key: String, mn: flo
 	slider.step = step
 	slider.value = float(sm.get(key))
 	_style_slider(slider)
-	# Procentowa wartość obok suwaka — czytelna i kontrastowa.
 	var val := Label.new()
 	val.custom_minimum_size = Vector2(64, 0)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -152,9 +132,6 @@ static func _add_slider(vbox: VBoxContainer, title: String, key: String, mn: flo
 	row.add_child(val)
 	vbox.add_child(row)
 
-
-## Wysokokontrastowy wygląd suwaków: ciemny tor na beżowym panelu,
-## jasne wypełnienie + duży, jasny uchwyt z ciemną obwódką.
 static func _style_slider(slider: HSlider) -> void:
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.16, 0.13, 0.10, 1.0)
@@ -184,7 +161,6 @@ static func _style_slider(slider: HSlider) -> void:
 	slider.add_theme_icon_override("grabber_highlight", _make_grabber_texture(Color(1.0, 0.84, 0.28, 1.0), Color(0.10, 0.08, 0.05, 1.0), true))
 	slider.add_theme_icon_override("grabber_disabled", _make_grabber_texture(Color(0.55, 0.52, 0.47, 1.0), Color(0.10, 0.08, 0.05, 1.0), false))
 
-
 static func _make_grabber_texture(base: Color, outline: Color, highlight: bool) -> ImageTexture:
 	var size := 26
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
@@ -202,7 +178,6 @@ static func _make_grabber_texture(base: Color, outline: Color, highlight: bool) 
 				img.set_pixel(x, y, Color(0.16, 0.13, 0.10, 1.0))
 	return ImageTexture.create_from_image(img)
 
-
 static func _slider_text(v: float, step: float) -> String:
 	if step >= 0.005 and step < 0.02:
 		return "%d%%" % int(round(v * 100.0))
@@ -213,7 +188,6 @@ static func _slider_text(v: float, step: float) -> String:
 	if step >= 0.01:
 		return "%.2f" % v
 	return "%.4f" % v
-
 
 static func _add_check(vbox: VBoxContainer, title: String, key: String) -> void:
 	var sm := _settings()
@@ -227,7 +201,6 @@ static func _add_check(vbox: VBoxContainer, title: String, key: String) -> void:
 	check.set_pressed_no_signal(bool(sm.get(key)))
 	check.toggled.connect(func(on: bool) -> void: sm.call("set_value", key, on))
 	vbox.add_child(check)
-
 
 static func _add_speed_option(vbox: VBoxContainer) -> void:
 	var sm := _settings()

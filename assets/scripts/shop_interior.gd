@@ -1,35 +1,11 @@
 extends Control
-## 2D wnętrze sklepu (Sklep / Apteka / Stonka / Galeria).
-##
-## Układ wierny przykładowi "sklep wnetrze przyklad.png":
-## pełnoekranowe ręcznie rysowane tło z assets/sklepy (półki po lewej,
-## lada z terminalem po prawej), towary jako sprite'y z assets/itemki
-## leżące wprost na deskach (ItemPickup2D w shelf_mode), a na ladzie
-## nazwa wybranego towaru + przycisk "Wziąć" (przycisk wziac.png).
-##
-## Sceny: res://assets/scenes/levels/sklep_sklep.tscn,
-##        sklep_apteka.tscn, sklep_stonka.tscn, sklep_galeria.tscn —
-##        każda ustawia tylko `shop_id`.
-## Klik półki (klik / Enter / pad A) bierze towar do InventoryManager
-## (można wziąć kilka rzeczy z tego samego sklepu). Przycisk "Wziąć"
-## (przycisk wziac.png) bierze podświetlony towar i wychodzi na mapę dworu;
-## gdy nie ma czego wziąć (Stonka bez łomu, pusta półka), działa jak zwykły
-## powrót. Osobnego przycisku "Wróć" nie ma. Esc wychodzi bez brania.
-##
-## Uwaga: limit "1 sklep / dzień" nadal pilnuje ShopManager na mapie dworu.
-## Ten ekran go nie powtarza — nie dubluj logiki dnia.
 
 const BACK_SCENE := "res://assets/scenes/levels/dwor.tscn"
 const ITEM_PICKUP_SCENE := "res://assets/scenes/prefabs/item_pickup_2d.tscn"
-## Ręcznie rysowane sprite'y towarów (patrz assets/itemki/ + przykład).
 const ITEM_ART_DIR := "res://assets/itemki/"
-## Zapasowe ikony dla towarów bez ręcznego sprite'a.
 const ITEM_ICON_DIR := "res://assets/items/icons/"
-## ShopManager jest węzłem mapy dworu, więc stan dziennego łupu czytamy
-## przez klasę skryptu (static vars), tak samo jak robi to debug_overlay.
 const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
 
-## Układ odniesienia: 1920×1080 (tła ze sklepy/ są w tym rozmiarze).
 const REF_W := 1920.0
 const REF_H := 1080.0
 
@@ -92,9 +68,6 @@ const SHOP_DATA: Dictionary = {
 	},
 }
 
-## Ręczne sprite'y: item_id -> plik w assets/itemki/.
-## sugar_food i toilet_paper nie mają ręcznego rysunku — spadają
-## do ikon z assets/items/icons/.
 const ITEM_ART_FILES: Dictionary = {
 	"food": "chleb.png",
 	"water": "woda.png",
@@ -105,8 +78,6 @@ const ITEM_ART_FILES: Dictionary = {
 	"fuel": "paliwo.png",
 }
 
-## Rozmiar rysunku towaru na półce (px w układzie 1920×1080),
-## zmierzony na przykładzie "sklep wnetrze przyklad.png".
 const ITEM_DISPLAY_SIZE: Dictionary = {
 	"insulin": Vector2(162, 182),
 	"heart_meds": Vector2(159, 71),
@@ -119,8 +90,6 @@ const ITEM_DISPLAY_SIZE: Dictionary = {
 	"toilet_paper": Vector2(170, 155),
 }
 
-## Środki slotów (x) i linie desek (y) z tła-przykładu:
-## górna deska ~y 630, dolna deska ~y 970.
 const SHELF_SLOTS: Array = [
 	Vector2(420, 630),
 	Vector2(710, 630),
@@ -130,17 +99,11 @@ const SHELF_SLOTS: Array = [
 	Vector2(1040, 970),
 ]
 
-## Napis z nazwą towaru na froncie lady.
 const COUNTER_LABEL_RECT := Rect2(1290, 750, 610, 140)
 
-## Id przedmiotu odblokowującego przeszukiwanie gratów w Stonce.
-## Łom leży w piwnicy (game.md: maska, łom, krótkofalówki z piwnicy),
-## więc gratownia wymaga wcześniejszego obrotu piwnicy.
 const CROWBAR_ITEM_ID := "crowbar"
 
-## Który sklep otworzyć — ustawiane w każdej scenie wnętrza.
 @export var shop_id: String = "sklep"
-## Dokąd wraca przycisk "Wróć".
 @export var back_scene: String = BACK_SCENE
 
 var _shelf_items: Array = []
@@ -148,10 +111,7 @@ var _selected: Node = null
 var _counter_label: Label = null
 var _feedback: Label = null
 var _accent: Color = Color(0.95, 0.78, 0.40)
-## Po wzięciu towaru (albo wyjściu) od razu wracamy na dwór — blokuje
-## podwójny powrót, gdyby sygnał picked_up przyszedł dwa razy.
 var _leaving: bool = false
-
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -166,19 +126,13 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_focus_first()
 
-
 func _exit_tree() -> void:
-	# Wracamy do scen 3D (rozglądanie myszą); dwór ustawi to samo u siebie.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
-# ------------------------------------------------------------------ budowa UI
 
 func _build_ui() -> void:
 	var data: Dictionary = SHOP_DATA.get(shop_id, SHOP_DATA["sklep"])
 	_accent = data.get("accent", _accent)
 
-	# Tło: pełnoekranowa ilustracja wnętrza z szyldem, półkami i ladą.
 	var background := ColorRect.new()
 	background.color = Color(0.07, 0.065, 0.055, 1.0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -187,7 +141,6 @@ func _build_ui() -> void:
 
 	var interior := _load_texture(str(data.get("interior", "")))
 	if interior == null:
-		# Awaryjnie stare generowane tło, żeby nigdy nie było czerni.
 		interior = _load_texture("res://assets/shops/wnetrze_%s.png" % shop_id)
 	if interior != null:
 		var art := TextureRect.new()
@@ -207,10 +160,7 @@ func _build_ui() -> void:
 	_build_counter()
 	_build_chrome()
 
-
-## Towary wprost na deskach — po jednym slocie na wpis z SHOP_DATA.
 func _fill_shelf(layer: Control) -> void:
-	# Gratownia w Stonce: bez łomu półka jest pusta (patrz _is_shelf_locked).
 	if _is_shelf_locked():
 		return
 	var pickup_scene := load(ITEM_PICKUP_SCENE) as PackedScene
@@ -233,8 +183,6 @@ func _fill_shelf(layer: Control) -> void:
 		var slot: Vector2 = SHELF_SLOTS[i]
 		var display: Vector2 = ITEM_DISPLAY_SIZE.get(item_id, Vector2(200, 150))
 		var rect := Rect2(slot.x - display.x * 0.5, slot.y - display.y, display.x, display.y)
-		# Bez statycznej adnotacji typu: prefab ma własny skrypt (ItemPickup2D),
-		# a nazwa klasy może nie być jeszcze w cache przy pierwszym uruchomieniu.
 		var pickup: Node = pickup_scene.instantiate()
 		if pickup == null:
 			continue
@@ -250,7 +198,6 @@ func _fill_shelf(layer: Control) -> void:
 		layer.add_child(pickup)
 		_shelf_items.append(pickup)
 		pickup.connect("picked_up", _on_item_picked)
-		# Anti-farming: towar zabrany dziś nie odrasta po wyjściu/wejściu.
 		if _is_claimed(item_id) and pickup.has_method("mark_as_taken"):
 			pickup.call("mark_as_taken")
 		else:
@@ -258,23 +205,17 @@ func _fill_shelf(layer: Control) -> void:
 			if pickup.has_signal("focus_entered"):
 				pickup.connect("focus_entered", _on_shelf_focused.bind(pickup))
 
-
-## Leczka: nazwa towaru na froncie lady.
 func _build_counter() -> void:
 	_counter_label = Label.new()
 	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_counter_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_counter_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_counter_label.add_theme_font_size_override("font_size", 64)
-	# Front lady jest jasny — czarny napis jak w przykładzie.
 	_counter_label.add_theme_color_override("font_color", Color(0.09, 0.08, 0.07))
 	_place_rect(_counter_label, COUNTER_LABEL_RECT)
 	_counter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_counter_label)
 
-
-## Minimalny chrome, żeby nie zasłaniać ilustracji.
-## Wyjście tylko kursorem po UI (Esc = menu).
 func _build_chrome() -> void:
 	_feedback = Label.new()
 	_feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -305,7 +246,6 @@ func _build_chrome() -> void:
 	back.pressed.connect(_on_back_pressed)
 	add_child(back)
 
-
 func _place_rect(c: Control, r: Rect2) -> void:
 	if c == null:
 		return
@@ -318,9 +258,6 @@ func _place_rect(c: Control, r: Rect2) -> void:
 	c.offset_right = 0.0
 	c.offset_bottom = 0.0
 
-
-# ------------------------------------------------------------------ wybór / lada
-
 func _on_shelf_focused(pickup: Node) -> void:
 	if not is_instance_valid(pickup):
 		return
@@ -328,29 +265,23 @@ func _on_shelf_focused(pickup: Node) -> void:
 		return
 	_select_pickup(pickup)
 
-
 func _on_shelf_pressed(pickup: Node) -> void:
 	if not is_instance_valid(pickup):
 		return
 	if bool(pickup.get("disabled")):
 		return
-	# Kliknięcie półki bierze towar (można wziąć kilka), wyjście osobno.
 	_select_pickup(pickup)
 	if pickup.has_method("pick_up"):
 		pickup.call("pick_up")
 	_refresh_counter()
 
-
-
 func _select_pickup(pickup: Node) -> void:
 	_selected = pickup
 	_refresh_counter()
 
-
 func _refresh_counter() -> void:
 	if _counter_label == null:
 		return
-	# Posprzątaj martwe zaznaczenie (np. po wzięciu towaru).
 	if is_instance_valid(_selected) and bool(_selected.get("disabled")):
 		_selected = null
 	if not is_instance_valid(_selected):
@@ -365,13 +296,11 @@ func _refresh_counter() -> void:
 		display_name = str(definition.get("name", display_name))
 	_counter_label.text = display_name
 
-
 func _first_available_pickup() -> Node:
 	for pickup in _shelf_items:
 		if is_instance_valid(pickup) and not bool((pickup as Node).get("disabled")) and (pickup as CanvasItem).visible:
 			return pickup
 	return null
-
 
 func _focus_first() -> void:
 	var first := _first_available_pickup()
@@ -379,16 +308,11 @@ func _focus_first() -> void:
 		_select_pickup(first)
 		(first as Control).grab_focus()
 
-
-## Gratownia w Stonce jest pusta, dopóki gracz nie ma łomu
-## (nagroda ze sprzedawcy w dialogu stonka_dialog). Inne sklepy bez blokady.
 func _is_shelf_locked() -> bool:
 	if shop_id != "stonka":
 		return false
 	return not _player_has(CROWBAR_ITEM_ID)
 
-
-## Dzień wg CampaignManagera (-1, gdy niedostępny).
 func _today() -> int:
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm == null:
@@ -398,18 +322,12 @@ func _today() -> int:
 		return int(day_value)
 	return -1
 
-
-## Czy towar został już dziś zabrany (anti-farming między wizytami).
 func _is_claimed(item_id: String) -> bool:
 	return bool(SHOP_SCRIPT.is_claimed_static(shop_id, item_id, _today()))
 
-
-## Próba oznaczenia towaru jako zabranego. False = już był zabrany dziś.
 func _try_claim(item_id: String) -> bool:
 	return bool(SHOP_SCRIPT.mark_claimed_static(shop_id, item_id, _today()))
 
-
-## Czy cały asortyment sklepu jest dziś wyczerpany.
 func _is_shop_emptied_today() -> bool:
 	var data: Dictionary = SHOP_DATA.get(shop_id, {})
 	var entries: Array = data.get("items", [])
@@ -423,21 +341,17 @@ func _is_shop_emptied_today() -> bool:
 			return false
 	return true
 
-
 func _player_has(item_id: String) -> bool:
 	var inventory := get_node_or_null("/root/InventoryManager")
 	if inventory == null or not inventory.has_method("has_item"):
 		return false
 	return bool(inventory.call("has_item", item_id))
 
-
 func _load_texture(path: String) -> Texture2D:
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
 
-
-## Najpierw ręczny sprite z assets/itemki, potem zapasowa ikona.
 func _resolve_shelf_art(item_id: String) -> Texture2D:
 	if item_id == "":
 		return null
@@ -448,22 +362,13 @@ func _resolve_shelf_art(item_id: String) -> Texture2D:
 			return art
 	return _load_texture("%s%s.png" % [ITEM_ICON_DIR, item_id])
 
-
-# ------------------------------------------------------------------ ekwipunek / akcje
-
 func _connect_inventory() -> void:
-	# Bez panelu ekwipunku nie ma nic do odświeżania, ale sygnał
-	# utrzymujemy dla _try_complete_supply_tasks po dostawach.
 	pass
-
 
 func _on_inventory_changed(_item_id: String, _count: int) -> void:
 	pass
 
-
 func _on_item_picked(item_id: String, count: int) -> void:
-	# Twardy bezpiecznik anti-farming: gdyby przycisk był mimo wszystko
-	# aktywny (np. podwójny sygnał), cofamy drugie dodanie do ekwipunku.
 	if not _try_claim(item_id):
 		var inventory_undo := get_node_or_null("/root/InventoryManager")
 		if inventory_undo != null and inventory_undo.has_method("remove_item"):
@@ -481,7 +386,6 @@ func _on_item_picked(item_id: String, count: int) -> void:
 	_try_complete_supply_tasks()
 	_refresh_counter()
 
-
 func _on_back_pressed() -> void:
 	if _leaving:
 		return
@@ -495,11 +399,6 @@ func _on_back_pressed() -> void:
 	if get_tree().change_scene_to_file(back_scene) != OK:
 		push_error("[ShopInterior] Nie mogę wrócić do sceny: %s" % back_scene)
 
-
-## Po podniesieniu zapasów spróbuj domknąć zadania typu item (uzupełnij/paliwo).
-## UWAGA: dostawy (d1_antonina, d1_julia, d1_karolina i ich warianty, d2_*) NIE
-## są tu domykane — kończą się dopiero u odbiorcy (NPC/agregat), inaczej zadanie
-## znikało z dziennika, a przedmiot zostawał w plecaku.
 func _try_complete_supply_tasks() -> void:
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm == null or not tm.has_method("is_task_ready_to_complete"):

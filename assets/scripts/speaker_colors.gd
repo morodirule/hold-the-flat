@@ -1,8 +1,5 @@
 class_name SpeakerColors
 extends RefCounted
-## Jeden spójny kolor na mówcę w oknach dialogowych (ciemne na jasnym tle).
-## Używane przez DialogUI do barwienia etykiety mówcy, żeby gracz od razu
-## widział, kto mówi, bez czytania podpisu.
 
 const DIALOG_COLORS := {
 	"Adam": Color(0.10, 0.28, 0.62),
@@ -25,9 +22,6 @@ const DIALOG_COLORS := {
 const FALLBACK_SATURATION := 0.68
 const FALLBACK_VALUE := 0.44
 
-
-## Zwraca kolor mówcy do jasnego okna dialogowego.
-## Nieznany mówca dostaje stabilny kolor z hasha nazwy (ciemny, czytelny).
 static func for_dialog(speaker: String) -> Color:
 	var key := speaker.strip_edges()
 	if DIALOG_COLORS.has(key):

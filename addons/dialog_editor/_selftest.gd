@@ -1,5 +1,4 @@
 extends SceneTree
-## Tymczasowy test integracyjny edytora (usuwany po weryfikacji).
 
 func _initialize() -> void:
 	var failures: Array = []
@@ -20,7 +19,6 @@ func _initialize() -> void:
 		if errors != 0:
 			failures.append("demo ma błędy walidacji")
 
-		# Round-trip zapis/odczyt.
 		var tmp := "user://selftest_dialog.json"
 		var err := data.save_to_file(tmp)
 		if err != OK:
@@ -36,7 +34,6 @@ func _initialize() -> void:
 			else:
 				print("Round-trip OK (%d linii)" % data2.lines.size())
 
-	# Test błędnego dialogu — walidator musi zgłosić błąd.
 	var bad := DialogData.new()
 	bad.start_line = "a"
 	bad.lines["a"] = {"speaker": "", "text": "x", "next": "nie_ma", "emit": "", "end": false, "choices": []}
@@ -50,7 +47,6 @@ func _initialize() -> void:
 	else:
 		print("Walidator wykrył %d błędów dla złego dialogu" % bad_errors)
 
-	# Węzeł IF: walidacja + round-trip JSON.
 	var if_data: DialogData = DialogData.load_from_file("res://assets/dialogs/if_demo.json")
 	if if_data == null:
 		failures.append("nie wczytano if_demo.json")
@@ -75,7 +71,6 @@ func _initialize() -> void:
 			else:
 				print("IF round-trip OK")
 
-	# Ewaluacja warunków (bez uruchamiania gry).
 	var manager_script := load("res://assets/scripts/dialog_manager.gd")
 	var mgr: Node = manager_script.new()
 	var cond_cases := [
@@ -96,7 +91,6 @@ func _initialize() -> void:
 	mgr.free()
 	print("Sprawdzono %d warunków" % cond_cases.size())
 
-	# Budowa panelu edytora (exercises _build_ui + _new_dialog).
 	var panel := DialogEditorPanel.new()
 	root.add_child(panel)
 	await process_frame
@@ -109,7 +103,6 @@ func _initialize() -> void:
 	if panel._nodes.size() != 2:
 		failures.append("dodawanie linii nie zadziałało")
 
-	# Podgląd.
 	var preview := DialogPreview.new()
 	root.add_child(preview)
 	await process_frame
@@ -119,7 +112,6 @@ func _initialize() -> void:
 	if preview._start_line != data.start_line:
 		failures.append("podgląd nie dostał linii startowej")
 
-	# Wczytanie demo do panelu + połączenia.
 	panel._load_data(data)
 	await process_frame
 	var conns := panel._graph.get_connection_list()
@@ -137,7 +129,6 @@ func _initialize() -> void:
 		if pytanie.get_choice_count() != 2:
 			failures.append("'pytanie' powinno mieć 2 wybory")
 
-	# Dodanie wyboru i usunięcie go — porty i połączenia muszą się zgadzać.
 	if pytanie != null:
 		pytanie._on_add_choice_pressed()
 		await process_frame
@@ -149,7 +140,6 @@ func _initialize() -> void:
 		if pytanie.get_choice_count() != 2:
 			failures.append("usuwanie wyboru nie zadziałało")
 
-	# Zapis z panelu.
 	var out_path := "user://selftest_panel.json"
 	var collected := panel._collect_data()
 	if collected.save_to_file(out_path) != OK:
@@ -161,7 +151,6 @@ func _initialize() -> void:
 		else:
 			print("Zapis z panelu OK: %d linii, start=%s" % [reloaded.lines.size(), reloaded.start_line])
 
-	# Symulacja połączenia przez graf.
 	if panel._nodes.has("start"):
 		panel._on_connection_request(StringName("start"), 0, StringName("koniec"), 0)
 		await process_frame
@@ -176,7 +165,6 @@ func _initialize() -> void:
 		else:
 			print("Rozłączenie OK")
 
-	# Połączenie wyboru i usunięcie wyboru nie może zostawić martwego portu.
 	if pytanie != null:
 		panel._on_connection_request(StringName("pytanie"), 2, StringName("koniec"), 0)
 		await process_frame
@@ -193,7 +181,6 @@ func _initialize() -> void:
 				failures.append("po usunięciu wyboru został martwy port > 2")
 		print("Po usunięciu wyboru: połączeń=%d" % panel._graph.get_connection_list().size())
 
-	# Edycja przez panel szczegółów.
 	var m13_node: DialogLineNode = panel._nodes.get("m13")
 	if m13_node != null:
 		panel._on_node_selected(m13_node)
@@ -204,7 +191,6 @@ func _initialize() -> void:
 			failures.append("edycja w panelu szczegółów nie trafiła do węzła")
 		else:
 			print("Edycja szczegółów OK")
-		# Zaznaczenie "Koniec dialogu" musi wyczyścić połączenie "Dalej".
 		panel._d_end.button_pressed = true
 		panel._on_detail_toggled(true)
 		await process_frame

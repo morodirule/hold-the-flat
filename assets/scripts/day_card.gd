@@ -1,6 +1,4 @@
 extends Node
-## Karta dnia: czarny ekran + max CRT + duży tekst "DZIEŃ X".
-## Pokazywana po pierwszym śnie (dzień >= 2). Lokalny RetroNTSC — nie dotyka SettingsManager.
 
 signal finished
 
@@ -33,10 +31,8 @@ var _started: bool = false
 @onready var _label: Label = $UI/Root/Center/Label
 @onready var _retro: Node = get_node_or_null("RetroNTSC")
 
-
 func setup(day_number: int) -> void:
 	_day = maxi(day_number, 1)
-
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -46,7 +42,6 @@ func _ready() -> void:
 	_apply_crt_max()
 	_lock_player(true)
 	call_deferred("_play")
-
 
 func _play() -> void:
 	if _started:
@@ -62,14 +57,12 @@ func _play() -> void:
 	var out := create_tween()
 	out.tween_property(_root, "modulate:a", 0.0, fade_seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await out.finished
-	# Odblokuj gracza tylko jeśli nie trwa inny system blokujący (np. dialog).
 	var dm := get_node_or_null("/root/DialogManager")
 	var dialog_active := dm != null and bool(dm.get("is_active"))
 	if not dialog_active:
 		_lock_player(false)
 	finished.emit()
 	queue_free()
-
 
 func _apply_crt_max() -> void:
 	if _retro == null:
@@ -92,13 +85,11 @@ func _apply_crt_max() -> void:
 	_set_retro("saturation", crt_saturation)
 	_set_retro("contrast", crt_contrast)
 
-
 func _set_retro(property_name: String, value: Variant) -> void:
 	if _retro == null:
 		return
 	if property_name in _retro:
 		_retro.set(property_name, value)
-
 
 func _lock_player(locked: bool) -> void:
 	if not is_inside_tree():

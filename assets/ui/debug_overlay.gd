@@ -1,25 +1,4 @@
 extends CanvasLayer
-## Autoload: DebugOverlay — panel diagnostyczny (F3).
-##
-## Pokazuje CAŁY stan gry w jednym miejscu (tylko do odczytu):
-##   PRZEGLĄD    — silnik, scena, liczniki, skrót do najważniejszych stanów,
-##   KAMPANIA    — dzień, faza, godziny, panika/zaufanie/infekcja, alert RCB,
-##   ZADANIA     — aktywne i ukończone zadania, cele, wymagania, odblokowania,
-##   EKWIPUNEK   — wszystkie przedmioty z licznikami,
-##   DIALOG      — aktywny dialog/linia/wybory, prompt, historia,
-##   FLAGI       — pełna tabela DialogManager.flags (zadania + itemy + kampania),
-##   GRACZ       — pozycja, obrót, prędkość, blokady, telefon, latarka, kamera,
-##   SCENA       — drzewo sceny, grupy, autoloady, ShopManager, zapis,
-##   USTAWIENIA  — SettingsManager, bus audio, okno, tryb myszy.
-##
-## Sterowanie: F3 otwiera/zamyka. Panel działa też w pauzie i w trakcie dialogu.
-## Żeby móc klikać zakładki, na czas otwarcia panel blokuje wejście gracza
-## (input_locked) i pokazuje kursor; po zamknięciu przywraca normalny stan.
-##
-## Zakładki budowane są w kodzie (jak shop_interior.gd / settings_builder.gd),
-## więc panel nie wymaga własnej sceny .tscn — jest autoloadem-sceną z jednego
-## pliku. Wszystkie odczyty przechodzą przez get_node_or_null + has_method,
-## więc brak menedżera nigdy nie wywala panelu (np. w menu głównym).
 
 const TOGGLE_KEY := KEY_F3
 
@@ -57,8 +36,6 @@ const AUTOLOADS := [
 	"SaveManager",
 ]
 
-# Statyczne zmienne ShopManagera (visited_shop_today / visited_day) czytamy
-# przez klasę skryptu, bo ShopManager jest węzłem sceny, nie autoloadem.
 const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
 
 var _root: Control = null
@@ -75,14 +52,12 @@ var _footer_note: String = ""
 var _footer_note_until: int = 0
 var _start_ticks: int = 0
 
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 100
 	_start_ticks = Time.get_ticks_msec()
 	_build_ui()
 	visible = false
-
 
 func _process(delta: float) -> void:
 	if not visible:
@@ -94,7 +69,6 @@ func _process(delta: float) -> void:
 		_refresh()
 		_update_footer()
 
-
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
@@ -105,15 +79,11 @@ func _input(event: InputEvent) -> void:
 		toggle()
 		get_viewport().set_input_as_handled()
 
-
-# ------------------------------------------------------------------ otwieranie
-
 func toggle() -> void:
 	if visible:
 		close()
 	else:
 		open()
-
 
 func open() -> void:
 	if visible:
@@ -123,7 +93,6 @@ func open() -> void:
 	_hold_player_input()
 	_refresh_all()
 	_update_footer()
-
 
 func close() -> void:
 	if not visible:
@@ -139,9 +108,6 @@ func close() -> void:
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-
-## Panel jest otwarty → gracz nie łapie myszy z powrotem (player.gd wymusza
-## MOUSE_MODE_CAPTURED w _process) i nie chodzi, a kursor służy do klikania.
 func _hold_player_input() -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -149,13 +115,9 @@ func _hold_player_input() -> void:
 		if "input_locked" in player and not bool(player.get("input_locked")):
 			player.set("input_locked", true)
 
-
 func _dialog_active() -> bool:
 	var dm := get_node_or_null("/root/DialogManager")
 	return dm != null and bool(dm.get("is_active"))
-
-
-# ------------------------------------------------------------------ budowa UI
 
 func _build_ui() -> void:
 	_mono_font = SystemFont.new()
@@ -196,7 +158,6 @@ func _build_ui() -> void:
 	_build_tabs(box)
 	_build_footer(box)
 
-
 func _build_header(parent: VBoxContainer) -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
@@ -226,7 +187,6 @@ func _build_header(parent: VBoxContainer) -> void:
 	close_button.pressed.connect(close)
 	header.add_child(close_button)
 
-
 func _build_tabs(parent: VBoxContainer) -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -250,10 +210,7 @@ func _build_tabs(parent: VBoxContainer) -> void:
 		_tabs.set_tab_title(index, str(TABS[index][0]))
 		_tab_labels.append(label)
 
-	# Sygnał podpinamy po zbudowaniu zakładek: TabContainer emituje
-	# tab_changed przy dodawaniu pierwszego dziecka, gdy lista jest jeszcze pusta.
 	_tabs.tab_changed.connect(_on_tab_changed)
-
 
 func _build_footer(parent: VBoxContainer) -> void:
 	var footer := HBoxContainer.new()
@@ -273,7 +230,6 @@ func _build_footer(parent: VBoxContainer) -> void:
 	_stats_label.add_theme_color_override("font_color", Color(C_MUTED))
 	footer.add_child(_stats_label)
 
-
 func _small_button(text: String) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -283,7 +239,6 @@ func _small_button(text: String) -> Button:
 	button.add_theme_font_size_override("font_size", 11)
 	return button
 
-
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.04, 0.047, 0.058, 0.95)
@@ -291,7 +246,6 @@ func _panel_style() -> StyleBoxFlat:
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(8)
 	return style
-
 
 func _apply_text_theme(label: RichTextLabel) -> void:
 	for font_key in ["normal_font", "bold_font", "italics_font", "mono_font"]:
@@ -301,41 +255,32 @@ func _apply_text_theme(label: RichTextLabel) -> void:
 	label.add_theme_color_override("default_color", Color(C_TEXT))
 	label.add_theme_constant_override("line_separation", 2)
 
-
-# ------------------------------------------------------------------ odświeżanie
-
 func _on_tab_changed(_tab: int) -> void:
 	_refresh()
 	_update_footer()
-
 
 func _on_refresh_pressed() -> void:
 	_refresh()
 	_flash_footer("Odświeżono.")
 	_update_footer()
 
-
 func _on_copy_pressed() -> void:
 	DisplayServer.clipboard_set(_current_tab_text)
 	_flash_footer("Skopiowano zakładkę do schowka.")
 	_update_footer()
 
-
 func _refresh_all() -> void:
 	for index in _tab_labels.size():
 		_refresh_tab(index)
 
-
 func _refresh() -> void:
 	_refresh_tab(_tabs.current_tab)
-
 
 func _refresh_tab(index: int) -> void:
 	if index < 0 or index >= TABS.size():
 		return
 	var text: String = str(call(str(TABS[index][1]))).lstrip("\n")
 	_set_tab_text(index, text)
-
 
 func _set_tab_text(index: int, text: String) -> void:
 	if index < 0 or index >= _tab_labels.size():
@@ -348,7 +293,6 @@ func _set_tab_text(index: int, text: String) -> void:
 	if index == _tabs.current_tab:
 		_current_tab_text = text
 
-
 func _update_footer() -> void:
 	if _footer_label == null:
 		return
@@ -360,13 +304,9 @@ func _update_footer() -> void:
 			get_tree().get_node_count(),
 		]
 
-
 func _flash_footer(text: String) -> void:
 	_footer_note = text
 	_footer_note_until = Time.get_ticks_msec() + 1500
-
-
-# ------------------------------------------------------------------ ZAKŁADKA: przegląd
 
 func _tab_overview() -> String:
 	var out := _section("SILNIK")
@@ -430,9 +370,6 @@ func _tab_overview() -> String:
 	out += _row("Zapis istnieje", sm.call("has_save") if sm != null and sm.has_method("has_save") else "brak")
 	return out
 
-
-# ------------------------------------------------------------------ ZAKŁADKA: kampania
-
 func _tab_campaign() -> String:
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm == null:
@@ -471,9 +408,6 @@ func _tab_campaign() -> String:
 		phases = ["morning", "reception", "expedition", "evening", "night"]
 	out += _row("Lista", _arr_text(phases))
 	return out
-
-
-# ------------------------------------------------------------------ ZAKŁADKA: zadania
 
 func _tab_tasks() -> String:
 	var tm := get_node_or_null("/root/TaskManager")
@@ -559,7 +493,6 @@ func _tab_tasks() -> String:
 			out += "  [color=%s]%s[/color] = %s\n" % [C_KEY, _esc(str(key)), _fmt(flags[key])]
 	return out
 
-
 func _task_links(tm: Node, task_id: String) -> String:
 	if not tm.has_method("get_task_definition"):
 		return ""
@@ -574,9 +507,6 @@ func _task_links(tm: Node, task_id: String) -> String:
 	if typeof(unlocks) == TYPE_ARRAY and not (unlocks as Array).is_empty():
 		out += "    [color=%s]odblokowuje:[/color] %s\n" % [C_MUTED, _esc(_arr_text(unlocks))]
 	return out
-
-
-# ------------------------------------------------------------------ ZAKŁADKA: ekwipunek
 
 func _tab_inventory() -> String:
 	var im := get_node_or_null("/root/InventoryManager")
@@ -649,9 +579,6 @@ func _tab_inventory() -> String:
 			out += "  [color=%s]%s[/color] = %s\n" % [C_KEY, _esc(str(key)), _fmt(flags[key])]
 	return out
 
-
-# ------------------------------------------------------------------ ZAKŁADKA: dialog
-
 func _tab_dialog() -> String:
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm == null:
@@ -707,9 +634,6 @@ func _tab_dialog() -> String:
 			out += "  [color=%s]%s[/color]: %s\n" % [C_ACCENT, _esc(speaker), _esc(_ellipsis(text, 90))]
 	return out
 
-
-# ------------------------------------------------------------------ ZAKŁADKA: flagi
-
 func _tab_flags() -> String:
 	var flags := _flags()
 	var out := _section("WSZYSTKIE FLAGI DIALOGÓW (%d)" % flags.size())
@@ -721,9 +645,6 @@ func _tab_flags() -> String:
 	for key in keys:
 		out += "  [color=%s]%s[/color] = %s\n" % [C_KEY, _esc(str(key)), _fmt(flags[key])]
 	return out
-
-
-# ------------------------------------------------------------------ ZAKŁADKA: gracz
 
 func _tab_player() -> String:
 	var players := get_tree().get_nodes_in_group("player")
@@ -781,9 +702,6 @@ func _tab_player() -> String:
 		out += _row("Dialog aktywny", dm.get("is_active"))
 	return out
 
-
-# ------------------------------------------------------------------ ZAKŁADKA: scena
-
 func _tab_scene() -> String:
 	var scene := get_tree().current_scene
 	var out := _section("SCENA")
@@ -831,19 +749,14 @@ func _tab_scene() -> String:
 			out += _row("Podsumowanie", sm.call("save_summary"))
 	return out
 
-
 func _collect_interactables(node: Node, out: Array[Node]) -> void:
 	for child in node.get_children():
 		if _is_interactable(child):
 			out.append(child)
 		_collect_interactables(child, out)
 
-
-## Drzwi, strefy dialogów i podnoszone przedmioty mają własny stan w scenie
-## (_used / _taken / is_open / player_in_range) — to też jest stan gry.
 func _is_interactable(node: Node) -> bool:
 	return "_used" in node or "_taken" in node or "is_open" in node
-
 
 func _interactable_line(node: Node) -> String:
 	var parts: Array[String] = []
@@ -878,7 +791,6 @@ func _interactable_line(node: Node) -> String:
 		_esc(detail),
 	]
 
-
 func _shop_state(scene: Node) -> String:
 	var out := ""
 	out += _row("visited_shop_today", SHOP_SCRIPT.visited_shop_today)
@@ -897,16 +809,12 @@ func _shop_state(scene: Node) -> String:
 			out += _row("  " + str(shop_id), "można wejść" if reason == "" else "blokada: " + reason)
 	return out
 
-
 func _visibility_suffix(node: Node) -> String:
 	if node is CanvasItem:
 		return " · widoczny: %s" % ("tak" if (node as CanvasItem).visible else "nie")
 	if node is Node3D:
 		return " · widoczny: %s" % ("tak" if (node as Node3D).visible else "nie")
 	return ""
-
-
-# ------------------------------------------------------------------ ZAKŁADKA: ustawienia
 
 func _tab_settings() -> String:
 	var out := _section("USTAWIENIA (SettingsManager)")
@@ -937,24 +845,17 @@ func _tab_settings() -> String:
 	out += _row("Tryb myszy", _mouse_mode_name())
 	return out
 
-
-# ------------------------------------------------------------------ pomocnicze
-
 func _section(title: String) -> String:
 	return "\n[color=%s]── %s ──[/color]\n" % [C_ACCENT, _esc(title)]
-
 
 func _row(key: String, value: Variant) -> String:
 	return "[color=%s]%s[/color] %s\n" % [C_KEY, _esc(key).rpad(26), _fmt(value)]
 
-
 func _muted(text: String) -> String:
 	return "[color=%s]%s[/color]\n" % [C_MUTED, _esc(text)]
 
-
 func _missing(name: String) -> String:
 	return "[color=%s]Brak autoloada: %s[/color]\n" % [C_BAD, _esc(name)]
-
 
 func _fmt(value: Variant) -> String:
 	match typeof(value):
@@ -991,22 +892,17 @@ func _fmt(value: Variant) -> String:
 			return "[color=%s]%s[/color]" % [C_SUB, _esc(JSON.stringify(value, ""))]
 	return "[color=%s]%s[/color]" % [C_SUB, _esc(str(value))]
 
-
 func _esc(text: String) -> String:
 	return text.replace("[", "[lb]")
-
 
 func _num(value: float, decimals: int = 2) -> String:
 	return String.num(value, decimals)
 
-
 func _vec3(value: Vector3) -> String:
 	return "%s, %s, %s" % [_num(value.x), _num(value.y), _num(value.z)]
 
-
 func _vec2i(value: Vector2i) -> String:
 	return "%d × %d" % [value.x, value.y]
-
 
 func _progress(value: float, maximum: float) -> String:
 	var ratio := 0.0
@@ -1018,7 +914,6 @@ func _progress(value: float, maximum: float) -> String:
 		bar += "#" if index < filled else "-"
 	return "[%s] %s / %s" % [bar, _num(value), _num(maximum)]
 
-
 func _arr_text(value: Variant) -> String:
 	if typeof(value) != TYPE_ARRAY:
 		return str(value)
@@ -1029,12 +924,10 @@ func _arr_text(value: Variant) -> String:
 		return "(brak)"
 	return ", ".join(parts)
 
-
 func _ellipsis(text: String, limit: int) -> String:
 	if text.length() <= limit:
 		return text
 	return text.substr(0, limit) + "…"
-
 
 func _prop(object: Object, property: String) -> Variant:
 	if object == null:
@@ -1043,7 +936,6 @@ func _prop(object: Object, property: String) -> Variant:
 		return object.get(property)
 	return "—"
 
-
 func _object_label(value: Variant) -> String:
 	if value == null:
 		return "(brak)"
@@ -1051,11 +943,9 @@ func _object_label(value: Variant) -> String:
 		return (value as Node).get_path()
 	return str(value)
 
-
 func _uptime_text() -> String:
 	var seconds := int((Time.get_ticks_msec() - _start_ticks) / 1000)
 	return "%d:%02d:%02d" % [seconds / 3600, (seconds / 60) % 60, seconds % 60]
-
 
 func _mouse_mode_name() -> String:
 	match Input.mouse_mode:
@@ -1071,7 +961,6 @@ func _mouse_mode_name() -> String:
 			return "CONFINED_HIDDEN"
 	return str(Input.mouse_mode)
 
-
 func _window_mode_name() -> String:
 	match DisplayServer.window_get_mode():
 		DisplayServer.WINDOW_MODE_WINDOWED:
@@ -1085,7 +974,6 @@ func _window_mode_name() -> String:
 		DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 			return "EXCLUSIVE_FULLSCREEN"
 	return str(DisplayServer.window_get_mode())
-
 
 func _flags() -> Dictionary:
 	var dm := get_node_or_null("/root/DialogManager")

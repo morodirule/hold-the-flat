@@ -3,8 +3,8 @@ extends Node3D
 @export var DialougeID: String = ""
 @export var open_angle: float = 15.0
 @export var rotation_duration: float = 0.5
-@export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
-@export var max_interaction_distance: float = 3.0 # MAKS ZASIEG
+@export var hinge_side: int = 1
+@export var max_interaction_distance: float = 3.0
 
 var is_open: bool = false
 var closed_rotation: float
@@ -38,7 +38,6 @@ func toggle_door() -> void:
 	tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var target_angle = closed_rotation + open_angle if is_open else closed_rotation
 	tween.tween_property(self, "rotation_degrees:y", target_angle, rotation_duration)
-
 
 func _play_door_sound() -> void:
 	var am := get_node_or_null("/root/AudioManager")

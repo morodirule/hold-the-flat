@@ -1,14 +1,4 @@
 extends SceneTree
-## Bakes the phone viewmodel PNG sequences into one SpriteFrames resource.
-##
-## Run after adding/removing frames:
-##   godot --headless -s res://tools/bake_phone_frames.gd
-##
-## Why: in an exported build the imported textures are stored as
-## `*.png.import` + `.ctex` inside the PCK, so a runtime scan of
-## `res://assets/animations/phone/frames` sees no `.png` entries at all and
-## the phone would have nothing to play. The baked `.tres` is loaded with
-## `load()` (which goes through the texture remap) and works in exports.
 
 const FOLDERS: Array = [
 	["res://assets/animations/phone/frames", "phone_out"],
@@ -16,7 +6,6 @@ const FOLDERS: Array = [
 ]
 const OUT_PATH := "res://assets/animations/phone/phone_frames.tres"
 const FPS := 24.0
-
 
 func _init() -> void:
 	var frames := SpriteFrames.new()
@@ -48,9 +37,6 @@ func _init() -> void:
 		print("BakePhoneFrames: saved %d frames to %s" % [total, OUT_PATH])
 	quit(0 if err == OK else 1)
 
-
-## PNG names in `folder`, tolerant of editor runs (real `.png` files) and
-## exported data (only `*.png.import` entries are listed).
 func _frame_files(folder: String) -> PackedStringArray:
 	var out: Array[String] = []
 	var seen := {}

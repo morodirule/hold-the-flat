@@ -1,19 +1,5 @@
 extends Node
-## Timer pakowania plecaka Dnia 3.
-##
-## Plecak i rzeczy do spakowania pojawiają się dopiero, gdy gracz:
-##   1) powiadomi wszystkich mieszkańców o ewakuacji
-##      (flaga `d3_residents_notified`, liczą się też zmarli), oraz
-##   2) wróci z ekspedycji Dnia 3 (flaga `expedition_time_day_3`).
-## Wtedy CampaignManager ustawia `d3_packing_ready`, a ten timer startuje
-## widoczne odliczanie 30 sekund.
-##
-## Gracz ma zebrać 3 rzeczy (dokumenty, apteczkę, wodę). Nie może wyjść z
-## mieszkania przed zebraniem wszystkich (blokada w DoorToStairs).
-## Timer liczy do wyjścia na dach: po dotarciu na dach jest już nieważny
-## (dobry ending gwarantowany). Timeout przed dachem = ENDING 2.
 
-## Czas na dojście na dach (sekundy czasu rzeczywistego).
 @export var limit_seconds: float = 30.0
 
 const PACKED_FLAGS: Array[String] = ["packed_docs", "packed_medkit", "packed_water"]
@@ -33,7 +19,6 @@ var _last_second: int = -1
 var _last_packed_count: int = -1
 var _font: Font = null
 
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = load("res://assets/fonts/Video.otf")
@@ -44,17 +29,14 @@ func _ready() -> void:
 			cm.connect("day_started", _on_day_started)
 	_check_armed()
 
-
 func _process(delta: float) -> void:
 	if not _armed:
 		_check_armed()
 	if not _armed:
 		return
-	# Na dachu timer nie ma znaczenia (dobry ending gwarantowany).
 	if _is_on_roof_scene() or _ending_reached():
 		_disarm()
 		return
-	# Nie odliczaj podczas karty dnia / pełnoekranowych overlayów.
 	if is_inside_tree() and not get_tree().get_nodes_in_group("day_card_overlay").is_empty():
 		_update_ui()
 		return
@@ -62,8 +44,6 @@ func _process(delta: float) -> void:
 	if dm != null:
 		var flags: Dictionary = dm.get("flags")
 		if bool(flags.get("backpack_packed", false)) or bool(flags.get("ending_2_late", false)) or bool(flags.get("chopper_left", false)):
-			# backpack_packed nie zatrzymuje timera — liczy się dach.
-			# Ale jeśli skończyliśmy (ending 2) to koniec.
 			if bool(flags.get("ending_2_late", false)) or bool(flags.get("chopper_left", false)):
 				_disarm()
 				return
@@ -73,31 +53,25 @@ func _process(delta: float) -> void:
 		return
 	if bool(get_tree().paused):
 		return
-	# Dialog nie zatrzymuje czasu — to presja.
 	_elapsed += delta
 	_update_ui()
 	if _elapsed < limit_seconds:
 		return
 	_elapsed = limit_seconds
 	_update_ui()
-	# Nie przerywaj otwartego dialogu sceną finałową — dokończ kwestię.
 	if dm != null and bool(dm.get("is_active")):
 		return
 	_disarm()
 	_trigger_late_ending()
 
-
 func _on_day_started(_day: int) -> void:
 	_check_armed()
-
 
 func _check_armed() -> void:
 	if _armed:
 		return
 	if _is_on_roof_scene() or _ending_reached():
 		return
-	# Timer startuje dopiero po wejściu do mieszkania (nie w chwili
-	# powrotu z ekspedycji na dworze/klatce).
 	if not _is_in_apartment_scene():
 		return
 	var dm := get_node_or_null("/root/DialogManager")
@@ -113,14 +87,8 @@ func _check_armed() -> void:
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm == null or int(cm.get("day")) != 3:
 		return
-	# Jeśli kampania już skończona (np. ending 1), nie armuj.
 	if cm.has_method("is_finished") and bool(cm.call("is_finished")):
 		return
-	# Wznów odliczanie na podstawie zapisanego postępu? Nie zapisujemy elapsed,
-	# więc po restarcie sceny timer startuje od zera tylko gdy jeszcze nie był
-	# użyty. Dla prostoty: jeśli wszystkie rzeczy spakowane i gracz jest poza
-	# mieszkaniem, timer nadal ma sens do dachu — ale bez persistence elapsed
-	# w save zostawiamy jak było (start od 0 przy nowej sesji sceny/autoloadu).
 	_elapsed = 0.0
 	_last_second = -1
 	_last_packed_count = -1
@@ -128,7 +96,6 @@ func _check_armed() -> void:
 	_show_ui()
 	_update_ui()
 	_announce_start(flags)
-
 
 func _is_on_roof_scene() -> bool:
 	if not is_inside_tree():
@@ -138,7 +105,6 @@ func _is_on_roof_scene() -> bool:
 		return false
 	return tree.current_scene.scene_file_path == "res://assets/scenes/levels/dach.tscn"
 
-
 func _is_in_apartment_scene() -> bool:
 	if not is_inside_tree():
 		return false
@@ -147,14 +113,12 @@ func _is_in_apartment_scene() -> bool:
 		return false
 	return tree.current_scene.scene_file_path == "res://assets/scenes/levels/mieszkanie.tscn"
 
-
 func _ending_reached() -> bool:
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm == null:
 		return false
 	var flags: Dictionary = dm.get("flags")
 	return bool(flags.get("ending_1_reached", false))
-
 
 func _prerequisites_met(flags: Dictionary) -> bool:
 	if not bool(flags.get("day3_started", false)):
@@ -169,14 +133,12 @@ func _prerequisites_met(flags: Dictionary) -> bool:
 		return false
 	return true
 
-
 func _packed_count(flags: Dictionary) -> int:
 	var count := 0
 	for flag_name in PACKED_FLAGS:
 		if bool(flags.get(flag_name, false)):
 			count += 1
 	return count
-
 
 func _announce_start(flags: Dictionary) -> void:
 	if bool(flags.get(START_NOTICE_FLAG, false)):
@@ -185,7 +147,6 @@ func _announce_start(flags: Dictionary) -> void:
 	var tn := get_node_or_null("/root/TaskNotification")
 	if tn != null and tn.has_method("show_notice"):
 		tn.call("show_notice", "PAKOWANIE", "Masz 30 sekund!", "Zabierz dokumenty, apteczkę i wodę.")
-
 
 func _maybe_mark_ready(flags: Dictionary, packed: int) -> void:
 	if packed < PACKED_FLAGS.size():
@@ -200,13 +161,9 @@ func _maybe_mark_ready(flags: Dictionary, packed: int) -> void:
 	if tn != null and tn.has_method("show_notice"):
 		tn.call("show_notice", "PAKOWANIE", "Masz wszystko. Czas iść.", "Reszta czeka.")
 
-
 func _disarm() -> void:
 	_armed = false
 	_hide_ui()
-
-
-# ------------------------------------------------------------------ UI
 
 func _build_ui() -> void:
 	_ui_layer = CanvasLayer.new()
@@ -265,7 +222,6 @@ func _build_ui() -> void:
 	_apply_text_scale()
 	_hide_ui()
 
-
 func _apply_text_scale() -> void:
 	if _time_label == null:
 		return
@@ -276,22 +232,18 @@ func _apply_text_scale() -> void:
 	_time_label.add_theme_font_size_override("font_size", maxi(32, int(round(44.0 * factor))))
 	_count_label.add_theme_font_size_override("font_size", maxi(16, int(round(22.0 * factor))))
 
-
 func _show_ui() -> void:
 	if _root == null:
 		return
 	_apply_text_scale()
 	_root.visible = true
 
-
 func _hide_ui() -> void:
 	if _root != null:
 		_root.visible = false
 
-
 func _update_ui() -> void:
 	if _root == null or not _root.visible:
-		# Still keep it visible while armed.
 		if _armed:
 			_show_ui()
 		else:
@@ -313,10 +265,6 @@ func _update_ui() -> void:
 		_count_label.text = "%d/3 rzeczy zabranych" % packed
 	_maybe_mark_ready(flags, packed)
 
-
-# ------------------------------------------------------------------ finał
-
-## ENDING 2: spóźnienie — śmigłowiec odlatuje bez Adama.
 func _trigger_late_ending() -> void:
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm != null:
@@ -324,7 +272,6 @@ func _trigger_late_ending() -> void:
 		flags["ending_2_late"] = true
 		flags["chopper_left"] = true
 	call_deferred("_open_late_ending")
-
 
 func _open_late_ending() -> void:
 	if _is_on_roof_scene():

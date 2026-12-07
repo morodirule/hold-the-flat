@@ -10,7 +10,6 @@ func _init() -> void:
 	var inst: Node = packed.instantiate()
 	print("ROOT: ", inst.name, " class=", inst.get_class(), " children=", inst.get_child_count())
 	_dump(inst, 0)
-	# bounds
 	var aabb := AABB()
 	var first := true
 	for n in _collect_meshes(inst):

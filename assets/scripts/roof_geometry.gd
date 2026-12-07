@@ -1,10 +1,4 @@
 extends Node3D
-## Proceduralna geometria dachu dla ENDING 1 (dach.tscn).
-##
-## Scena nie używa zewnętrznego modelu — dach, wieżowiec, miasto w tle
-## i śmigłowiec są budowane z prostych brył, żeby finał dało się uruchomić
-## bez dodatkowych assetów. Śmigłowiec animuje się tutaj (wiry, światła,
-## delikatne unoszenie), a `dach_ending.gd` steruje wysokością odlotu.
 
 const CONCRETE_TEXTURE: Texture2D = preload("res://assets/models/korytarz_concrete.png")
 const PLASTER_TEXTURE: Texture2D = preload("res://assets/models/korytarz_plaster.png")
@@ -43,7 +37,6 @@ var _green_light: StandardMaterial3D
 var _ground: StandardMaterial3D
 var _city_materials: Array[ShaderMaterial] = []
 
-
 func _ready() -> void:
 	_build_materials()
 	_build_roof()
@@ -51,7 +44,6 @@ func _ready() -> void:
 	_build_roof_props()
 	_build_city()
 	_build_helicopter()
-
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -71,13 +63,8 @@ func _process(delta: float) -> void:
 		var pulse := pow(maxf(0.0, sin(_time * 2.1)), 5.0)
 		_beacon.light_energy = 0.4 + 2.4 * pulse
 
-
-## Wywoływane przez reżysera finału: dodatkowa wysokość odlotu śmigłowca.
 func set_lift(value: float) -> void:
 	_lift = maxf(0.0, value)
-
-
-# ------------------------------------------------------------------ materiały
 
 func _build_materials() -> void:
 	_concrete = _standard(Color(0.88, 0.88, 0.86), 0.0, 0.96, CONCRETE_TEXTURE)
@@ -108,7 +95,6 @@ func _build_materials() -> void:
 		][i])
 		_city_materials.append(mat)
 
-
 func _standard(color: Color, metallic: float, roughness: float, texture: Texture2D = null) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
@@ -121,7 +107,6 @@ func _standard(color: Color, metallic: float, roughness: float, texture: Texture
 		mat.uv1_scale = Vector3(0.16, 0.16, 0.16)
 	return mat
 
-
 func _emissive(color: Color, energy: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
@@ -129,9 +114,6 @@ func _emissive(color: Color, energy: float) -> StandardMaterial3D:
 	mat.emission = color
 	mat.emission_energy_multiplier = energy
 	return mat
-
-
-# ------------------------------------------------------------------ pomocnicze
 
 func _box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
@@ -143,7 +125,6 @@ func _box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, mat: M
 	inst.material_override = mat
 	parent.add_child(inst)
 	return inst
-
 
 func _cylinder(parent: Node3D, node_name: String, radius: float, height: float, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
@@ -161,7 +142,6 @@ func _cylinder(parent: Node3D, node_name: String, radius: float, height: float, 
 	parent.add_child(inst)
 	return inst
 
-
 func _sphere(parent: Node3D, node_name: String, scale: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
@@ -177,7 +157,6 @@ func _sphere(parent: Node3D, node_name: String, scale: Vector3, pos: Vector3, ma
 	parent.add_child(inst)
 	return inst
 
-
 func _collision(node_name: String, size: Vector3, pos: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
@@ -190,9 +169,6 @@ func _collision(node_name: String, size: Vector3, pos: Vector3) -> StaticBody3D:
 	add_child(body)
 	return body
 
-
-# ------------------------------------------------------------------ dach
-
 func _build_roof() -> void:
 	_box(self, "RoofSurface", Vector3(ROOF_WIDTH, ROOF_THICKNESS, ROOF_DEPTH), Vector3(0.0, -ROOF_THICKNESS * 0.5, 0.0), _concrete)
 	_collision("RoofFloorCollision", Vector3(ROOF_WIDTH, ROOF_THICKNESS, ROOF_DEPTH), Vector3(0.0, -ROOF_THICKNESS * 0.5, 0.0))
@@ -203,7 +179,6 @@ func _build_roof() -> void:
 	var half_w := ROOF_WIDTH * 0.5
 	var half_d := ROOF_DEPTH * 0.5
 
-	# Cztery ściany attyki (widoczne i kolizyjne), z metalową listwą na górze.
 	_box(self, "ParapetNorth", Vector3(ROOF_WIDTH, h, t), Vector3(0.0, y, -half_d + t * 0.5), _concrete)
 	_collision("ParapetNorthCollision", Vector3(ROOF_WIDTH, h, t), Vector3(0.0, y, -half_d + t * 0.5))
 	_box(self, "ParapetSouth", Vector3(ROOF_WIDTH, h, t), Vector3(0.0, y, half_d - t * 0.5), _concrete)
@@ -218,7 +193,6 @@ func _build_roof() -> void:
 	_box(self, "ParapetWestCap", Vector3(t + 0.06, 0.08, ROOF_DEPTH), Vector3(-half_w + t * 0.5, h + 0.04, 0.0), _metal)
 	_box(self, "ParapetEastCap", Vector3(t + 0.06, 0.08, ROOF_DEPTH), Vector3(half_w - t * 0.5, h + 0.04, 0.0), _metal)
 
-	# Dylatacje w betonie — kilka ciemnych pasów, żeby posadzka nie była płaska.
 	for x in [-12.0, -6.0, 0.0, 6.0, 12.0]:
 		_box(self, "RoofJointX", Vector3(0.07, 0.02, ROOF_DEPTH - 0.8), Vector3(x, 0.03, 0.0), _concrete_dark)
 	for z in [-6.0, 0.0, 6.0]:
@@ -226,18 +200,13 @@ func _build_roof() -> void:
 
 	_build_helipad()
 
-
 func _build_helipad() -> void:
 	var c := HELIPAD_CENTER
 	_cylinder(self, "HelipadBase", 4.7, 0.06, Vector3(c.x, 0.03, c.z), _white_paint)
 	_cylinder(self, "HelipadInner", 4.25, 0.07, Vector3(c.x, 0.05, c.z), _concrete_dark)
-	# Białe „H” na środku.
 	_box(self, "HelipadHLeft", Vector3(0.48, 0.03, 2.6), Vector3(c.x - 0.72, 0.1, c.z), _white_paint)
 	_box(self, "HelipadHRight", Vector3(0.48, 0.03, 2.6), Vector3(c.x + 0.72, 0.1, c.z), _white_paint)
 	_box(self, "HelipadHBar", Vector3(1.0, 0.03, 0.48), Vector3(c.x, 0.1, c.z), _white_paint)
-
-
-# ------------------------------------------------------------------ klatka schodowa
 
 func _build_stair_hut() -> void:
 	var cx := -13.0
@@ -254,7 +223,6 @@ func _build_stair_hut() -> void:
 	_box(self, "HutWallBack", Vector3(hx * 2.0, h, 0.3), Vector3(cx, y, cz - hz), _plaster)
 	_collision("HutWallBackCollision", Vector3(hx * 2.0, h, 0.3), Vector3(cx, y, cz - hz))
 
-	# Front z otworem na drzwi (1.6 m szerokości).
 	_box(self, "HutFrontLeft", Vector3(2.2, h, 0.3), Vector3(cx - 1.9, y, cz + hz), _plaster)
 	_collision("HutFrontLeftCollision", Vector3(2.2, h, 0.3), Vector3(cx - 1.9, y, cz + hz))
 	_box(self, "HutFrontRight", Vector3(2.2, h, 0.3), Vector3(cx + 1.9, y, cz + hz), _plaster)
@@ -265,7 +233,6 @@ func _build_stair_hut() -> void:
 	_box(self, "HutRoof", Vector3(hx * 2.0 + 0.4, 0.25, hz * 2.0 + 0.4), Vector3(cx, h + 0.125, cz), _concrete_dark)
 	_box(self, "HutRoofCap", Vector3(hx * 2.0 + 0.5, 0.06, hz * 2.0 + 0.5), Vector3(cx, h + 0.28, cz), _metal)
 
-	# Otwarte drzwi stalowe na zawiasie.
 	var door_pivot := Node3D.new()
 	door_pivot.name = "StairDoorPivot"
 	door_pivot.position = Vector3(cx - 0.8, 0.0, cz + hz + 0.1)
@@ -274,7 +241,6 @@ func _build_stair_hut() -> void:
 	_box(door_pivot, "StairDoor", Vector3(0.08, 2.45, 1.55), Vector3(0.0, 1.25, 0.78), _dark_metal)
 	_box(door_pivot, "StairDoorHandle", Vector3(0.05, 0.05, 0.18), Vector3(-0.08, 1.1, 1.48), _metal)
 
-	# Tabliczka „DACH” nad wejściem.
 	var sign := Label3D.new()
 	sign.name = "HutSign"
 	sign.text = "DACH"
@@ -287,7 +253,6 @@ func _build_stair_hut() -> void:
 	sign.outline_modulate = Color(0.06, 0.05, 0.04)
 	add_child(sign)
 
-	# Ciepłe światło w środku klatki.
 	var warm := OmniLight3D.new()
 	warm.name = "HutLight"
 	warm.position = Vector3(cx, 2.5, cz)
@@ -296,20 +261,15 @@ func _build_stair_hut() -> void:
 	warm.omni_range = 6.5
 	add_child(warm)
 
-
-# ------------------------------------------------------------------ sprzęt na dachu
-
 func _build_roof_props() -> void:
 	_build_ac_unit("ACUnitA", Vector3(9.5, 0.0, -7.5))
 	_build_ac_unit("ACUnitB", Vector3(14.0, 0.0, -2.5))
 	_build_ac_unit("ACUnitC", Vector3(-3.0, 0.0, -9.0))
 
-	# Kominy wentylacyjne.
 	for pos in [Vector3(13.5, 0.0, 7.5), Vector3(16.0, 0.0, 8.5)]:
 		_cylinder(self, "VentPipe", 0.32, 1.8, pos + Vector3(0, 0.9, 0), _metal)
 		_cylinder(self, "VentCap", 0.46, 0.12, pos + Vector3(0, 1.86, 0), _dark_metal)
 
-	# Zbiornik wody na nogach.
 	var tank := Vector3(-15.0, 0.0, 7.5)
 	for dx in [-1.0, 1.0]:
 		for dz in [-1.0, 1.0]:
@@ -318,13 +278,11 @@ func _build_roof_props() -> void:
 	_cylinder(self, "WaterTankCap", 1.62, 0.16, tank + Vector3(0, 4.5, 0), _dark_metal)
 	_collision("WaterTankCollision", Vector3(2.8, 4.6, 2.8), tank + Vector3(0, 2.3, 0))
 
-	# Świetliki.
 	_box(self, "SkylightFrameA", Vector3(3.0, 0.14, 3.8), Vector3(10.0, 0.08, 0.0), _metal)
 	_box(self, "SkylightGlassA", Vector3(2.6, 0.08, 3.4), Vector3(10.0, 0.17, 0.0), _glass)
 	_box(self, "SkylightFrameB", Vector3(3.0, 0.14, 3.8), Vector3(-4.5, 0.08, 6.5), _metal)
 	_box(self, "SkylightGlassB", Vector3(2.6, 0.08, 3.4), Vector3(-4.5, 0.17, 6.5), _glass)
 
-	# Maszt antenowy z migającym światłem.
 	_cylinder(self, "AntennaMast", 0.07, 6.2, Vector3(15.0, 3.1, 9.0), _dark_metal)
 	for y in [2.4, 3.6, 4.8]:
 		_box(self, "AntennaBar", Vector3(1.2, 0.05, 0.05), Vector3(15.0, y, 9.0), _metal)
@@ -337,21 +295,16 @@ func _build_roof_props() -> void:
 	_beacon.omni_range = 4.5
 	add_child(_beacon)
 
-	# Kilka beczek i skrzyń przy klatce — dach ma wyglądać użytkowo.
 	for offset in [Vector3(0.9, 0.0, 0.0), Vector3(1.5, 0.0, 0.5), Vector3(2.0, 0.0, -0.4)]:
 		_cylinder(self, "Barrel", 0.32, 0.95, Vector3(-8.0, 0.48, -9.5) + offset, _metal)
 	_box(self, "CrateA", Vector3(1.0, 0.7, 0.8), Vector3(-6.2, 0.35, -9.8), _dark_metal)
 	_box(self, "CrateB", Vector3(0.8, 0.6, 0.7), Vector3(-6.4, 1.0, -9.7), _metal)
-
 
 func _build_ac_unit(node_name: String, base: Vector3) -> void:
 	_box(self, node_name + "Body", Vector3(2.4, 1.1, 1.6), base + Vector3(0, 0.55, 0), _metal)
 	_box(self, node_name + "Top", Vector3(2.2, 0.1, 1.4), base + Vector3(0, 1.15, 0), _dark_metal)
 	_cylinder(self, node_name + "Fan", 0.58, 0.08, base + Vector3(0, 0.55, 0.82), _dark_metal, Vector3(90, 0, 0))
 	_collision(node_name + "Collision", Vector3(2.4, 1.1, 1.6), base + Vector3(0, 0.55, 0))
-
-
-# ------------------------------------------------------------------ miasto
 
 func _build_city() -> void:
 	var ground_mesh := PlaneMesh.new()
@@ -363,11 +316,8 @@ func _build_city() -> void:
 	ground.material_override = _ground
 	add_child(ground)
 
-	# Budynek, na którym stoi nasz dach.
 	_box(self, "HostTower", Vector3(40.0, 30.0, 28.0), Vector3(0.0, GROUND_Y + 15.0, 0.0), _concrete_dark)
 
-	# Miasto wokół — deterministyczny układ, żeby scena wyglądała tak samo
-	# przy każdym uruchomieniu.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261213
 	for i in 46:
@@ -382,13 +332,9 @@ func _build_city() -> void:
 		var building := _box(self, "Building%02d" % i, Vector3(width, height, depth), pos, _city_materials[i % _city_materials.size()])
 		building.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-		# Kilka wież ma świetlną koronę — czytelniejsza sylwetka w oddali.
 		if i % 9 == 0:
 			_box(self, "Building%02dCrown" % i, Vector3(width * 0.75, 0.4, depth * 0.75), pos + Vector3(0, height * 0.5 + 0.25, 0), _dark_metal)
 			_sphere(self, "Building%02dBeacon" % i, Vector3(0.18, 0.18, 0.18), pos + Vector3(0, height * 0.5 + 0.7, 0), _red_light)
-
-
-# ------------------------------------------------------------------ śmigłowiec
 
 func _build_helicopter() -> void:
 	var root := Node3D.new()
@@ -405,12 +351,10 @@ func _build_helicopter() -> void:
 	_box(root, "SideWindowLeft", Vector3(0.03, 0.42, 1.0), Vector3(-1.22, 0.38, 0.6), _glass)
 	_box(root, "SideWindowRight", Vector3(0.03, 0.42, 1.0), Vector3(1.22, 0.38, 0.6), _glass)
 
-	# Belka ogonowa i usterzenie.
 	_cylinder(root, "TailBoom", 0.14, 3.7, Vector3(0.0, 0.24, -3.0), _heli_body, Vector3(90, 0, 0))
 	_box(root, "TailStabilizer", Vector3(1.7, 0.07, 0.36), Vector3(0.0, 0.28, -4.35), _heli_accent)
 	_box(root, "TailFin", Vector3(0.11, 1.0, 0.62), Vector3(0.0, 0.7, -4.6), _heli_body)
 
-	# Wirnik ogonowy (oś X).
 	_tail_rotor = Node3D.new()
 	_tail_rotor.name = "TailRotor"
 	_tail_rotor.position = Vector3(0.2, 0.58, -4.62)
@@ -419,7 +363,6 @@ func _build_helicopter() -> void:
 	_box(_tail_rotor, "TailRotorBladeB", Vector3(0.06, 0.09, 1.55), Vector3.ZERO, _dark_metal)
 	_sphere(_tail_rotor, "TailRotorHub", Vector3(0.08, 0.08, 0.08), Vector3.ZERO, _heli_accent)
 
-	# Wirnik główny (oś Y).
 	_cylinder(root, "RotorMast", 0.09, 0.65, Vector3(0.0, 1.16, 0.0), _dark_metal)
 	_main_rotor = Node3D.new()
 	_main_rotor.name = "MainRotor"
@@ -429,20 +372,17 @@ func _build_helicopter() -> void:
 	_box(_main_rotor, "MainRotorBladeB", Vector3(6.6, 0.045, 0.22), Vector3.ZERO, _dark_metal)
 	_sphere(_main_rotor, "MainRotorHub", Vector3(0.18, 0.12, 0.18), Vector3.ZERO, _heli_accent)
 
-	# Płozy i zastrzały.
 	for x in [-0.95, 0.95]:
 		_box(root, "Skid", Vector3(0.1, 0.1, 3.4), Vector3(x, -1.08, 0.0), _dark_metal)
 		for z in [-0.85, 0.85]:
 			_box(root, "SkidStrut", Vector3(0.08, 0.66, 0.08), Vector3(x, -0.73, z), _dark_metal)
 
-	# Światła nawigacyjne.
 	var nav_red := _nav_light(root, "NavRed", Vector3(-1.22, 0.18, -0.15), Color(1.0, 0.08, 0.03), _red_light)
 	var nav_green := _nav_light(root, "NavGreen", Vector3(1.22, 0.18, -0.15), Color(0.1, 1.0, 0.2), _green_light)
 	_nav_lights.append(nav_red)
 	_nav_lights.append(nav_green)
 	_sphere(root, "TailNavLight", Vector3(0.07, 0.07, 0.07), Vector3(0.0, 0.65, -4.9), _red_light)
 
-	# Reflektor poszukiwawczy — daje mocny akcent w cutscence.
 	var search := SpotLight3D.new()
 	search.name = "SearchLight"
 	search.position = Vector3(0.0, -0.5, 1.5)
@@ -452,7 +392,6 @@ func _build_helicopter() -> void:
 	search.spot_range = 26.0
 	search.spot_angle = 28.0
 	root.add_child(search)
-
 
 func _nav_light(parent: Node3D, node_name: String, pos: Vector3, color: Color, mat: Material) -> OmniLight3D:
 	_sphere(parent, node_name, Vector3(0.07, 0.07, 0.07), pos, mat)

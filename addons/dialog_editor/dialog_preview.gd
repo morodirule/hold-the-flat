@@ -1,7 +1,6 @@
 @tool
 class_name DialogPreview
 extends PanelContainer
-## Podgląd dialogu w edytorze — symuluje DialogManager bez uruchamiania gry.
 
 signal close_requested
 
@@ -22,11 +21,9 @@ var _typing := false
 var _choice_buttons: Array = []
 var _is_if_current := false
 
-
 func _ready() -> void:
 	_build_ui()
 	visible = false
-
 
 func _process(delta: float) -> void:
 	if not _typing:
@@ -35,7 +32,6 @@ func _process(delta: float) -> void:
 	_text.visible_characters = int(_visible_chars)
 	if int(_visible_chars) >= _full_text.length():
 		_complete_typing()
-
 
 func start_with(data: DialogData) -> void:
 	_lines = data.lines
@@ -54,7 +50,6 @@ func start_with(data: DialogData) -> void:
 		return
 	_show_line(_start_line)
 
-
 func advance() -> void:
 	if _typing:
 		_complete_typing()
@@ -72,7 +67,6 @@ func advance() -> void:
 		_end()
 		return
 	_show_line(next_id)
-
 
 func _build_ui() -> void:
 	var margin := MarginContainer.new()
@@ -133,10 +127,7 @@ func _build_ui() -> void:
 	_log.add_theme_color_override("font_color", Color(0.55, 0.9, 0.7))
 	box.add_child(_log)
 
-
 func _show_line(line_id: String) -> void:
-	# Ciche linie (bez mówcy i tekstu) pomijamy tak samo jak gra,
-	# a węzły IF pokazujemy jako ręczny wybór gałęzi w podglądzie.
 	var target := line_id
 	var visited := {}
 	while true:
@@ -199,7 +190,6 @@ func _show_line(line_id: String) -> void:
 	else:
 		_hint.text = "Kliknij tekst, aby przejść dalej."
 
-
 func _on_choice_pressed(index: int) -> void:
 	var line: Dictionary = _lines.get(_current_id, {})
 	var raw_choices: Array = line.get("choices", [])
@@ -215,8 +205,6 @@ func _on_choice_pressed(index: int) -> void:
 		return
 	_show_line(next_id)
 
-
-## Podgląd węzła IF: edytor nie zna flag gry, więc tester wybiera gałąź ręcznie.
 func _show_if(line_id: String, line: Dictionary) -> void:
 	_current_id = line_id
 	_is_if_current = true
@@ -248,7 +236,6 @@ func _show_if(line_id: String, line: Dictionary) -> void:
 
 	_hint.text = "Podgląd: wybierz gałąź ręcznie. W grze zdecyduje DialogManager.flags."
 
-
 func _on_if_branch(target: String) -> void:
 	_is_if_current = false
 	if target == "" or not _lines.has(target):
@@ -256,11 +243,9 @@ func _on_if_branch(target: String) -> void:
 		return
 	_show_line(target)
 
-
 func _complete_typing() -> void:
 	_typing = false
 	_text.visible_characters = -1
-
 
 func _clear_choices() -> void:
 	for btn in _choice_buttons:
@@ -268,8 +253,6 @@ func _clear_choices() -> void:
 			btn.queue_free()
 	_choice_buttons.clear()
 
-
-## Cicha linia: brak mówcy, brak tekstu i brak wyborów — nie ma czego pokazać.
 static func _is_silent(line: Dictionary) -> bool:
 	if str(line.get("speaker", "")).strip_edges() != "":
 		return false
@@ -279,7 +262,6 @@ static func _is_silent(line: Dictionary) -> bool:
 		if typeof(c) == TYPE_DICTIONARY:
 			return false
 	return true
-
 
 func _end() -> void:
 	_current_id = ""
@@ -292,13 +274,11 @@ func _end() -> void:
 	_clear_choices()
 	_hint.text = "Kliknij «Od nowa», aby powtórzyć test."
 
-
 func _on_restart_pressed() -> void:
 	_log.text = ""
 	if _start_line == "" or not _lines.has(_start_line):
 		return
 	_show_line(_start_line)
-
 
 func _on_text_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:

@@ -1,13 +1,8 @@
 class_name CreditsData
 extends RefCounted
-## Źródło prawdy dla napisów końcowych / ekranu „Napisy".
-## Edytuj SECTIONS, żeby uzupełnić prawdziwe nazwiska i role.
-## Format: Array of Dictionaries { "title": String, "lines": PackedStringArray }.
 
 const TITLE := "AUTORZY"
 
-## Główny włącznik napisów: false chowa przycisk NAPISY w menu
-## i na ekranie końca (bez grzebania w ustawieniach).
 const ENABLED := true
 
 const SECTIONS: Array = [

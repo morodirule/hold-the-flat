@@ -1,16 +1,6 @@
 @tool
 class_name DialogData
 extends RefCounted
-## Model danych dialogu. Serializuje do tego samego formatu JSON,
-## którego używa DialogManager w grze.
-##
-## Format:
-## {
-##   "id": "sasiad_demo",
-##   "start": "start",
-##   "lines": { "<id>": {"speaker", "text", "next", "emit", "end", "choices": [...]} },
-##   "_editor": { "positions": { "<id>": [x, y] } }   # ignorowane przez grę
-## }
 
 const EDITOR_KEY := "_editor"
 const START_POSITION_KEY := "__start__"
@@ -19,7 +9,6 @@ var dialog_id: String = "nowy_dialog"
 var start_line: String = ""
 var lines: Dictionary = {}
 var positions: Dictionary = {}
-
 
 static func from_dict(raw: Dictionary) -> DialogData:
 	var data := DialogData.new()
@@ -49,7 +38,6 @@ static func from_dict(raw: Dictionary) -> DialogData:
 		data.start_line = str(data.lines.keys()[0])
 	return data
 
-
 static func load_from_file(path: String) -> DialogData:
 	if not FileAccess.file_exists(path):
 		return null
@@ -60,7 +48,6 @@ static func load_from_file(path: String) -> DialogData:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return null
 	return DialogData.from_dict(parsed)
-
 
 func to_dict() -> Dictionary:
 	var out_lines := {}
@@ -79,7 +66,6 @@ func to_dict() -> Dictionary:
 		EDITOR_KEY: {"positions": positions_out},
 	}
 
-
 func save_to_file(path: String) -> Error:
 	var dir := path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(dir):
@@ -90,7 +76,6 @@ func save_to_file(path: String) -> Error:
 	file.store_string(JSON.stringify(to_dict(), "\t", false, true))
 	file.close()
 	return OK
-
 
 static func _clean_line(raw: Dictionary) -> Dictionary:
 	if str(raw.get("type", "line")).to_lower() == "if":
@@ -119,7 +104,6 @@ static func _clean_line(raw: Dictionary) -> Dictionary:
 				"emit": str(c.get("emit", c.get("signal", ""))),
 			})
 	return out
-
 
 static func _serialize_line(line: Dictionary) -> Dictionary:
 	if str(line.get("type", "line")).to_lower() == "if":

@@ -1,10 +1,5 @@
 class_name CreditsBuilder
 extends RefCounted
-## Buduje overlay „Napisy" w stylu SettingsOverlay (main_menu / pause_menu).
-## make_overlay() zwraca Control z metadanymi:
-##   overlay.get_meta("back_button") -> Button (WRÓĆ)
-##   overlay.get_meta("first_focus") -> Control (do grab_focus)
-## Treść z CreditsData.SECTIONS — edytuj tam, nie tutaj.
 
 const DARK := Color(0.13, 0.1, 0.06)
 
@@ -92,7 +87,6 @@ static func make_overlay() -> Control:
 	overlay.set_meta("scroll", scroll)
 	return overlay
 
-
 static func _text_scale() -> float:
 	var root := Engine.get_main_loop()
 	if root is SceneTree:
@@ -100,7 +94,6 @@ static func _text_scale() -> float:
 		if sm != null:
 			return clampf(float(sm.get("text_scale")), 1.0, 1.5)
 	return 1.0
-
 
 static func _frame_stylebox() -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
@@ -116,7 +109,6 @@ static func _frame_stylebox() -> StyleBoxTexture:
 	sb.texture_margin_bottom = 28.0
 	return sb
 
-
 static func _apply_menu_button_style(button: Button) -> void:
 	var normal := _menu_stylebox(Color(0.76, 0.71, 0.65, 1.0))
 	var hover := _menu_stylebox(Color(0.9, 0.85, 0.79, 1.0))
@@ -126,7 +118,6 @@ static func _apply_menu_button_style(button: Button) -> void:
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("focus", hover)
 	button.add_theme_stylebox_override("disabled", normal)
-
 
 static func _menu_stylebox(bg: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()

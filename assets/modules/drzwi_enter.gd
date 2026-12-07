@@ -3,17 +3,13 @@ extends Node3D
 const SpawnManager := preload("res://assets/scripts/spawn_manager.gd")
 
 @export var SignalName: String = "EnterHouse"
-## Dialog, który wywołuje otwarcie drzwi (musi być z nim zgodny trigger obok).
 @export var DialogID: String = "DoorToHome"
-## Scena ładowana po otwarciu drzwi. Puste = drzwi tylko się otwierają
-## i zamykają (np. drzwi do mieszkania, gdzie scenę zmienia Interactable).
 @export_file("*.tscn") var target_scene: String = ""
-## Nazwa Marker3D w SpawnPoints sceny docelowej (gdzie pojawi się gracz).
 @export var target_spawn: String = ""
 @export var open_angle: float = 90.0
 @export var rotation_duration: float = 0.5
-@export var hinge_side: int = 1 # -1 NA ODWROTNE DZWI
-@export var max_interaction_distance: float = 3.0 # MAKS ZASIEG
+@export var hinge_side: int = 1
+@export var max_interaction_distance: float = 3.0
 
 @onready var timer: Timer = $Timer
 
@@ -33,7 +29,6 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 	if dialog_id == DialogID and signal_name == SignalName:
 		toggle_door()
 		timer.start()
-
 
 func SwitchScene() -> void:
 	var path := target_scene.strip_edges()
@@ -61,7 +56,6 @@ func toggle_door() -> void:
 	var target_angle = closed_rotation + open_angle if is_open else closed_rotation
 	tween.tween_property(self, "rotation_degrees:y", target_angle, rotation_duration)
 
-
 func _play_door_sound() -> void:
 	var am := get_node_or_null("/root/AudioManager")
 	if am == null:
@@ -70,8 +64,6 @@ func _play_door_sound() -> void:
 		am.call("play_door_open")
 	elif not is_open and am.has_method("play_door_close"):
 		am.call("play_door_close")
-	
-
 
 func _on_timer_timeout() -> void:
 	var path := target_scene.strip_edges()
@@ -80,8 +72,6 @@ func _on_timer_timeout() -> void:
 		SwitchScene()
 		toggle_door()
 		return
-	# Najpierw zaciemnienie, a dopiero po nim zamknięcie drzwi (za kulisami):
-	# gracz nie widzi ich zamykania w trakcie przenikania do czerni.
 	if target_spawn.strip_edges() != "":
 		SpawnManager.set_spawn(target_spawn)
 	fade.call("fade_out")

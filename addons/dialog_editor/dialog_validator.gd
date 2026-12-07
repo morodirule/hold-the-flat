@@ -1,11 +1,8 @@
 @tool
 class_name DialogValidator
 extends RefCounted
-## Walidacja dialogu. Zwraca listę problemów:
-## {"severity": "error"|"warning", "message": String, "line": String}
 
 const MAX_CHOICES := 4
-
 
 static func validate(data: DialogData) -> Array:
 	var issues: Array = []
@@ -23,7 +20,6 @@ static func validate(data: DialogData) -> Array:
 		var line_id := str(id)
 		var line: Dictionary = data.lines[id]
 
-		# Węzeł IF ma własne reguły (nie ma tekstu ani wyborów).
 		if str(line.get("type", "line")).to_lower() == "if":
 			if str(line.get("condition", "")).strip_edges() == "":
 				issues.append(_issue("warning", "IF '%s' nie ma warunku (zawsze Prawda)." % line_id, line_id))
@@ -42,8 +38,6 @@ static func validate(data: DialogData) -> Array:
 			continue
 
 		var text := str(line.get("text", ""))
-		# Cicha linia z sygnałem to zamierzona akcja bez okna (np. cichy koniec),
-		# więc brak tekstu nie jest problemem.
 		var emit_name := str(line.get("emit", line.get("signal", "")))
 		if text.strip_edges() == "" and not bool(line.get("end", false)) and emit_name.strip_edges() == "":
 			issues.append(_issue("warning", "Linia '%s' nie ma tekstu." % line_id, line_id))
@@ -81,7 +75,6 @@ static func validate(data: DialogData) -> Array:
 			elif not data.lines.has(c_next):
 				issues.append(_issue("error", "Wybór %d w linii '%s' prowadzi do nieistniejącej linii '%s'." % [i + 1, line_id, c_next], line_id))
 
-	# Osiągalność z linii startowej.
 	if data.lines.has(data.start_line):
 		var reachable := {}
 		var queue: Array = [data.start_line]
@@ -111,13 +104,11 @@ static func validate(data: DialogData) -> Array:
 
 	return issues
 
-
 static func has_errors(issues: Array) -> bool:
 	for issue in issues:
 		if str(issue.get("severity", "")) == "error":
 			return true
 	return false
-
 
 static func _issue(severity: String, message: String, line_id: String) -> Dictionary:
 	return {"severity": severity, "message": message, "line": line_id}

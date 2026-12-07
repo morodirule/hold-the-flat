@@ -1,13 +1,4 @@
 extends Node
-## Atmosfera scen 3D zależna od godziny dnia kampanii.
-##
-## 4 stany, twarde marginesy (czas gry = 07:30 + day_elapsed()):
-##   07:30–11:30  Poranek  (0–4 h)    — bardzo pomarańczowe, długie cienie
-##   11:30–16:30  Południe (4–9 h)    — białe/niebieskawe, krótkie cienie
-##   16:30–21:30  Wieczór  (9–14 h)   — jak poranek (pomarańcz, długie cienie)
-##   21:30+       Noc      (14–24 h)  — ciemno (pora spać)
-##
-## Fazy kampanii są odłączone od zegara (ustawiane ręcznie w logice gry).
 
 @export var transition_seconds: float = 1.5
 
@@ -24,16 +15,12 @@ var _sky_energy_base: float = 1.0
 
 var _tween: Tween = null
 
-
 func _ready() -> void:
 	var level := get_parent()
 	for node in level.find_children("*", "Light3D", true, false):
 		var light := node as Light3D
 		if light == null:
 			continue
-		# Latarka gracza (SpotLight3D pod Player) nie jest lampą sceny.
-		# Bez tego blackout ustawiał jej light_energy = 0 i latarka
-		# „przestawała działać”, a pora dnia dodatkowo ściemniała snop.
 		if _is_player_light(light):
 			continue
 		if light is DirectionalLight3D and _sun == null:
@@ -63,10 +50,6 @@ func _ready() -> void:
 		dm.connect("signal_requested", _on_dialog_signal)
 	_apply(false)
 
-
-## Czy światło należy do gracza (latarka telefonu)? Sprawdza przodków, bo
-## `Player` dodaje się do grupy „player” dopiero w swoim `_ready()`, a kolejność
-## `_ready` rodzeństwa nie jest gwarantowana.
 func _is_player_light(light: Light3D) -> bool:
 	if light.is_in_group("player_flashlight"):
 		return true
@@ -77,29 +60,22 @@ func _is_player_light(light: Light3D) -> bool:
 		node = node.get_parent()
 	return false
 
-
 func _on_hours_changed(_hours: int) -> void:
 	_apply(true)
 
-
 func _on_day_started(_day: int) -> void:
-	# Nowy dzień: wymuś odświeżenie słońca/nieba (nawet gdy czas nie zmienił się dużo).
 	_apply(true)
 
-
 func _on_dialog_signal(signal_name: String, _dialog_id: String, _line_id: String) -> void:
-	# Przywrócenie/przerwa prądu zmienia oświetlenie wnętrz bez zmiany godziny.
 	var raw := signal_name.strip_edges()
 	if raw.begins_with("SetFlag:power_restored") or raw.begins_with("SetFlag:blackout") or raw.begins_with("SetFlag:fuel_poured"):
 		_apply(true)
 
-
 func _preset_for_elapsed(elapsed: float) -> Dictionary:
-	# 4 stany, twarde marginesy (bez przejść).
 	var morning := {
 		"sun_energy": 1.15,
-		"sun_color": Color(1.0, 0.58, 0.28, 1.0), # bardzo pomarańczowe
-		"sun_pitch": -12.0,                          # nisko = długie cienie
+		"sun_color": Color(1.0, 0.58, 0.28, 1.0),
+		"sun_pitch": -12.0,
 		"lamp_ratio": 1.0,
 		"ambient_ratio": 0.75,
 		"sky_top": Color(0.45, 0.35, 0.55, 1.0),
@@ -109,8 +85,8 @@ func _preset_for_elapsed(elapsed: float) -> Dictionary:
 	}
 	var noon := {
 		"sun_energy": 1.35,
-		"sun_color": Color(0.95, 0.97, 1.0, 1.0),  # biało-niebieskawe
-		"sun_pitch": -75.0,                         # wysoko = krótkie cienie
+		"sun_color": Color(0.95, 0.97, 1.0, 1.0),
+		"sun_pitch": -75.0,
 		"lamp_ratio": 0.85,
 		"ambient_ratio": 1.1,
 		"sky_top": Color(0.22, 0.48, 0.95, 1.0),
@@ -118,7 +94,7 @@ func _preset_for_elapsed(elapsed: float) -> Dictionary:
 		"sky_ground": Color(0.62, 0.66, 0.72, 1.0),
 		"sky_energy": 1.1,
 	}
-	var evening := morning.duplicate() # ten sam nastrój co poranek
+	var evening := morning.duplicate()
 	var night := {
 		"sun_energy": 0.05,
 		"sun_color": Color(0.35, 0.45, 0.75, 1.0),
@@ -131,15 +107,13 @@ func _preset_for_elapsed(elapsed: float) -> Dictionary:
 		"sky_energy": 0.08,
 	}
 
-	# Twarde marginesy (07:30 + elapsed).
 	if elapsed < 4.0:
-		return morning          # 07:30–11:30
+		return morning
 	if elapsed < 9.0:
-		return noon             # 11:30–16:30
+		return noon
 	if elapsed < 14.0:
-		return evening          # 16:30–21:30
-	return night                # 21:30+ (pora spać)
-
+		return evening
+	return night
 
 func _apply(animate: bool) -> void:
 	var cm := get_node_or_null("/root/CampaignManager")
@@ -150,12 +124,10 @@ func _apply(animate: bool) -> void:
 	var dm := get_node_or_null("/root/DialogManager")
 	if dm != null:
 		var flags: Dictionary = dm.get("flags")
-		# Blackout: brak prądu w bloku (światła wyłączone), ale na zewnątrz pora dnia zostaje.
 		blackout = bool(flags.get("blackout", false)) and not bool(flags.get("power_restored", false))
 	var p: Dictionary = _preset_for_elapsed(elapsed).duplicate(true)
 	if blackout:
 		p["lamp_ratio"] = 0.0
-		# Lekko przyciemnione wnętrze, bez zmiany słońca/nieba.
 		p["ambient_ratio"] = minf(float(p.get("ambient_ratio", 1.0)), 0.35)
 
 	if _tween != null and _tween.is_valid():
@@ -180,7 +152,6 @@ func _apply(animate: bool) -> void:
 		_tween.tween_property(_sky, "sky_horizon_color", p["sky_horizon"], transition_seconds)
 		_tween.tween_property(_sky, "ground_horizon_color", p["sky_ground"], transition_seconds)
 		_tween.tween_property(_sky, "energy_multiplier", _sky_energy_base * float(p["sky_energy"]), transition_seconds)
-
 
 func _set_values(p: Dictionary) -> void:
 	if _sun != null:

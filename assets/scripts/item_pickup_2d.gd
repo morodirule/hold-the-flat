@@ -1,40 +1,19 @@
 class_name ItemPickup2D
 extends Button
-## 2D wariant podnoszenia przedmiotu — używany w scenach 2D (sklepy).
-##
-## Kliknięcie (lub Enter / pad A, gdy przycisk ma focus) zabiera przedmiot
-## do InventoryManager. Nazwa i opis domyślnie pochodzą z items.json.
-## Wzorowane na 3D ItemPickup (res://assets/scripts/item_pickup.gd).
 
 signal picked_up(item_id: String, count: int)
 
-## Konwencja ikon: assets/items/icons/<item_id>.png (patrz tools/generate_shop_assets.py).
 const ICON_DIR := "res://assets/items/icons/"
 const ICON_SIZE := 76.0
 
-## Id przedmiotu z items.json (np. "cukierek", "hearing_batteries").
 @export var item_id: String = "cukierek"
-## Ile sztuk daje jedno podniesienie.
 @export var item_count: int = 1
-## Nadpisania nazwy/opisu; puste = wartości z items.json.
 @export var item_title: String = ""
 @export var item_description: String = ""
-## Po podniesieniu przycisk zostaje zablokowany (one_shot).
 @export var one_shot: bool = true
-## Czy pokazywać opis przedmiotu pod nazwą.
 @export var show_description: bool = true
-## Ikona towaru; puste = assets/items/icons/<item_id>.png (gdy istnieje).
 @export var item_icon: Texture2D = null
-## Kolor akcentu karty — sklepy ustawiają swój (patrz shop_interior.gd).
-## W trybie półki (shelf_mode) przycisk jest przezroczystą ikoną towaru
-## leżącą na półce — pasuje do tła z assets/sklepy (patrz przykład
-## "sklep wnetrze przyklad.png"): brak karty, sam sprite + podświetlenie
-## focus/hover. Kliknięcie bierze towar (sklep woła jawne pick_up()
-## i zostaje w sklepie aż do WEŹ/Esc, patrz shop_interior.gd), wzięte znika z półki.
 @export var accent_color: Color = Color(0.95, 0.78, 0.40)
-## Tryb półki: przezroczyste tło, tylko sprite, brak tekstów.
-## W tym trybie _on_pressed NIE podnosi sam — robi to sklep
-## (pierwszy klik bierze towar i wraca na dwór).
 @export var shelf_mode: bool = false
 
 var _taken: bool = false
@@ -44,7 +23,6 @@ var _title_label: Label = null
 var _description_label: Label = null
 var _state_label: Label = null
 var _icon_rect: TextureRect = null
-
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
@@ -57,8 +35,6 @@ func _ready() -> void:
 	_apply_styles()
 	pressed.connect(_on_pressed)
 
-
-## Podnosi przedmiot; publiczne, żeby sceny mogły wołać to też z kodu.
 func pick_up() -> void:
 	if _taken and one_shot:
 		return
@@ -76,24 +52,15 @@ func pick_up() -> void:
 		_taken = true
 		_mark_taken()
 
-
 func is_taken() -> bool:
 	return _taken
 
-
-## Oznacza przycisk jako zabrany bez dodawania do ekwipunku.
-## Używane przez wnętrza sklepów do pokazania łupu zgarniętego wcześniej
-## tego samego dnia (anti-farming: półka nie odrasta po wyjściu/wejściu).
 func mark_as_taken() -> void:
 	_taken = true
 	_mark_taken()
 
-
 func get_display_name() -> String:
 	return _resolved_title
-
-
-# ------------------------------------------------------------------ wewnętrzne
 
 func _resolve_definition() -> void:
 	_resolved_title = item_title.strip_edges()
@@ -112,8 +79,6 @@ func _resolve_definition() -> void:
 
 	tooltip_text = _resolved_title if _resolved_description == "" else "%s — %s" % [_resolved_title, _resolved_description]
 
-
-## Ikona z eksportu, a w razie braku — z konwencji assets/items/icons/<item_id>.png.
 func _resolve_icon() -> Texture2D:
 	if item_icon != null:
 		return item_icon
@@ -121,7 +86,6 @@ func _resolve_icon() -> Texture2D:
 	if not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
-
 
 func _build_content() -> void:
 	if shelf_mode:
@@ -191,7 +155,6 @@ func _build_content() -> void:
 	_description_label.add_theme_color_override("font_color", Color(0.72, 0.69, 0.62))
 	rows.add_child(_description_label)
 
-
 func _apply_styles() -> void:
 	if shelf_mode:
 		_apply_shelf_styles()
@@ -209,7 +172,6 @@ func _apply_styles() -> void:
 	focus.set_corner_radius_all(6)
 	add_theme_stylebox_override("focus", focus)
 
-
 func _make_style(background: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
@@ -218,16 +180,11 @@ func _make_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.set_corner_radius_all(6)
 	return style
 
-
 func _on_pressed() -> void:
-	# W trybie półki kliknięcie NIE podnosi samo — sklep woła jawne pick_up()
-	# (klik bierze towar, sklep zostaje otwarty aż do WEŹ/Esc).
 	if shelf_mode:
 		return
 	pick_up()
 
-
-## Tryb półki: sam sprite towaru, bez karty i tekstów.
 func _build_shelf_content() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -245,7 +202,6 @@ func _build_shelf_content() -> void:
 	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(_icon_rect)
-
 
 func _apply_shelf_styles() -> void:
 	var accent := accent_color
@@ -273,11 +229,9 @@ func _apply_shelf_styles() -> void:
 	focus.set_corner_radius_all(6)
 	add_theme_stylebox_override("focus", focus)
 
-
 func _mark_taken() -> void:
 	disabled = true
 	if shelf_mode:
-		# Wzięte znika z półki — pusta deska jak na tle bez towarów.
 		visible = false
 		return
 	if is_instance_valid(_state_label):

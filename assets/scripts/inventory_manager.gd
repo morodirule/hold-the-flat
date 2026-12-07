@@ -1,25 +1,4 @@
 extends Node
-## Autoload: InventoryManager
-## Ekwipunek gracza trzymany TYLKO w pamięci (bez zapisu między sesjami).
-##
-## Definicje przedmiotów: res://assets/items/items.json
-## {
-##   "items": [
-##     {"id": "food", "name": "Jedzenie", "description": "..."}
-##   ]
-## }
-##
-## Obsługuje sygnały DialogManagera:
-##   "GiveItem:<item_id>[:<sztuki>]"  -> dodaje przedmiot (np. ze sklepu),
-##   "TakeItem:<item_id>[:<sztuki>]"  -> zabiera przedmiot (np. oddanie NPC),
-##   "CompleteTask[:<task_id>]"       -> przekazuje ukończenie do TaskManagera.
-##
-## Flagi w DialogManager.flags (do bramek IF w dialogach):
-##   "has_<item_id>"   -> bool, czy gracz ma >= 1 sztukę,
-##   "count_<item_id>" -> int, aktualna liczba sztuk.
-##
-## Po każdej zmianie InventoryManager prosi TaskManager o zsynchronizowanie
-## celów typu "item" (sync_item_objectives).
 
 signal inventory_changed(item_id: String, count: int)
 signal item_added(item_id: String, count: int, total: int)
@@ -29,21 +8,15 @@ const ITEMS_PATH := "res://assets/items/items.json"
 
 var items_path: String = ITEMS_PATH
 
-## id -> {"id", "name", "description"}
 var _definitions: Dictionary = {}
-## id -> liczba sztuk (publiczne, zgodne ze starym API)
 var items: Dictionary = {}
 
 var _dialog_manager: Node = null
-
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_catalog()
 	_late_connect()
-
-
-# ------------------------------------------------------------------ publiczne
 
 func load_catalog(path: String = "") -> bool:
 	var file_path := path if path != "" else items_path
@@ -89,13 +62,9 @@ func load_catalog(path: String = "") -> bool:
 
 	return true
 
-
-## Zgodne ze starym API (sklepy/podnoszenie): dodaje i emituje sygnały.
 func add_item(item_id: String, count: int = 1) -> void:
 	add(item_id, count)
 
-
-## Nowe API: dodaje przedmiot i zwraca nowy stan licznika.
 func add(item_id: String, amount: int = 1) -> int:
 	var id := item_id.strip_edges()
 	if id == "" or amount <= 0:
@@ -110,10 +79,8 @@ func add(item_id: String, amount: int = 1) -> int:
 	_sync_tasks()
 	return int(items[id])
 
-
 func remove_item(item_id: String, count: int = 1) -> bool:
 	return remove(item_id, count)
-
 
 func remove(item_id: String, amount: int = 1) -> bool:
 	var id := item_id.strip_edges()
@@ -137,25 +104,18 @@ func remove(item_id: String, amount: int = 1) -> bool:
 	_sync_tasks()
 	return true
 
-
 func has_item(item_id: String, count: int = 1) -> bool:
 	return int(items.get(item_id.strip_edges(), 0)) >= maxi(count, 1)
-
 
 func has(item_id: String, amount: int = 1) -> bool:
 	return has_item(item_id, amount)
 
-
 func count(item_id: String) -> int:
 	return int(items.get(item_id.strip_edges(), 0))
 
-
-## Zgodne ze starym API: id -> liczba sztuk.
 func get_items() -> Dictionary:
 	return items.duplicate()
 
-
-## Lista do UI: [{"id", "name", "description", "count"}, ...].
 func get_item_list() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in items.keys():
@@ -174,21 +134,17 @@ func get_item_list() -> Array[Dictionary]:
 	)
 	return out
 
-
 func get_definition(item_id: String) -> Dictionary:
 	var definition: Variant = _definitions.get(item_id.strip_edges())
 	if typeof(definition) != TYPE_DICTIONARY:
 		return {}
 	return definition.duplicate(true)
 
-
 func is_known(item_id: String) -> bool:
 	return _definitions.has(item_id.strip_edges())
 
-
 func clear() -> void:
 	reset()
-
 
 func reset() -> void:
 	var keys := items.keys()
@@ -197,9 +153,6 @@ func reset() -> void:
 		_sync_flags(str(id))
 		inventory_changed.emit(str(id), 0)
 	_sync_tasks()
-
-
-# ------------------------------------------------------------------ dialogi
 
 func _late_connect() -> void:
 	if not is_inside_tree():
@@ -210,7 +163,6 @@ func _late_connect() -> void:
 		return
 	if not _dialog_manager.signal_requested.is_connected(_on_dialog_signal):
 		_dialog_manager.signal_requested.connect(_on_dialog_signal)
-
 
 func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String) -> void:
 	var raw := signal_name.strip_edges()
@@ -230,8 +182,6 @@ func _on_dialog_signal(signal_name: String, dialog_id: String, _line_id: String)
 			var target := parts[1].strip_edges() if parts.size() > 1 else ""
 			_forward_complete_task(target, dialog_id)
 
-
-## "GiveItem:item_id:sztuki" -> [id, sztuki]. Puste id zwraca ["", 1].
 func _parse_item_arg(raw_signal: String) -> Array:
 	var parts := raw_signal.split(":", false)
 	var id := ""
@@ -243,7 +193,6 @@ func _parse_item_arg(raw_signal: String) -> Array:
 	if id == "":
 		push_warning("[InventoryManager] Sygnał bez item_id: '%s'." % raw_signal)
 	return [id, count]
-
 
 func _forward_complete_task(task_id: String, dialog_id: String) -> void:
 	var task_manager := get_node_or_null("/root/TaskManager")
@@ -265,9 +214,6 @@ func _forward_complete_task(task_id: String, dialog_id: String) -> void:
 	else:
 		push_warning("[InventoryManager] CompleteTask '%s': TaskManager nie ma metody complete_task/try_complete." % target)
 
-
-# ------------------------------------------------------------------ wewnętrzne
-
 func _sync_flags(item_id: String) -> void:
 	if _dialog_manager == null:
 		return
@@ -275,7 +221,6 @@ func _sync_flags(item_id: String) -> void:
 	var have := int(items.get(item_id, 0))
 	flags["has_" + item_id] = have > 0
 	flags["count_" + item_id] = have
-
 
 func _sync_tasks() -> void:
 	if not is_inside_tree():

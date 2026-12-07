@@ -1,7 +1,6 @@
 @tool
 class_name DialogEditorPanel
 extends VBoxContainer
-## Główny panel edytora dialogów: toolbar + graf + szczegóły + walidacja + podgląd.
 
 const START_NODE_NAME := "__start__"
 const DIALOGS_DIR := "res://assets/dialogs"
@@ -43,16 +42,12 @@ var _path := ""
 var _dirty := false
 var _dialog_id := "nowy_dialog"
 
-
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_ui()
 	_new_dialog(false)
-
-
-# ---------------------------------------------------------------- UI
 
 func _build_ui() -> void:
 	var toolbar := HBoxContainer.new()
@@ -171,7 +166,6 @@ func _build_ui() -> void:
 	_popup.id_pressed.connect(_on_popup_id_pressed)
 	add_child(_popup)
 
-
 func _build_details() -> void:
 	var title := Label.new()
 	title.text = "Szczegóły węzła"
@@ -191,7 +185,6 @@ func _build_details() -> void:
 	_details_id = _make_small_label("")
 	_details_fields.add_child(_details_id)
 
-	# --- Pola linii dialogowej (duża część edytora) ---
 	_details_line = VBoxContainer.new()
 	_details_line.add_theme_constant_override("separation", 4)
 	_details_fields.add_child(_details_line)
@@ -219,7 +212,6 @@ func _build_details() -> void:
 	_d_end.toggled.connect(_on_detail_toggled)
 	_details_line.add_child(_d_end)
 
-	# --- Pola węzła IF ---
 	_details_if = VBoxContainer.new()
 	_details_if.add_theme_constant_override("separation", 4)
 	_details_if.visible = false
@@ -237,7 +229,6 @@ func _build_details() -> void:
 	cond_hint.add_theme_color_override("font_color", Color(0.65, 0.65, 0.7))
 	_details_if.add_child(cond_hint)
 
-	# --- Wspólne: połączenia + usuń ---
 	_details_fields.add_child(_make_small_label("Połączenia"))
 	_d_connections = Label.new()
 	_d_connections.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -270,14 +261,12 @@ func _build_details() -> void:
 
 	_set_details_visible(false)
 
-
 func _add_toolbar_button(parent: Control, text: String, callback: Callable) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.pressed.connect(callback)
 	parent.add_child(btn)
 	return btn
-
 
 func _make_small_label(text: String) -> Label:
 	var label := Label.new()
@@ -286,15 +275,11 @@ func _make_small_label(text: String) -> Label:
 	label.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
 	return label
 
-
-# ---------------------------------------------------------------- Nowy / otwieranie / zapis
-
 func _new_dialog(ask: bool) -> void:
 	if ask and _dirty:
 		_confirm_new.popup_centered()
 		return
 	_do_new_dialog()
-
 
 func _do_new_dialog() -> void:
 	_path = ""
@@ -317,7 +302,6 @@ func _do_new_dialog() -> void:
 	_load_data(data)
 	_refresh_status()
 
-
 func _load_data(data: DialogData) -> void:
 	_dialog_id = data.dialog_id
 	_id_edit.text = _dialog_id
@@ -326,10 +310,8 @@ func _load_data(data: DialogData) -> void:
 	_validate()
 	_refresh_status()
 
-
 func _on_new_pressed() -> void:
 	_new_dialog(true)
-
 
 func _on_open_pressed() -> void:
 	_file_mode = 0
@@ -337,13 +319,11 @@ func _on_open_pressed() -> void:
 	_file_dialog.title = "Otwórz dialog"
 	_file_dialog.popup_centered_ratio(0.7)
 
-
 func _on_save_pressed() -> void:
 	if _path == "":
 		_on_save_as_pressed()
 		return
 	_save_to(_path)
-
 
 func _on_save_as_pressed() -> void:
 	_file_mode = 1
@@ -351,7 +331,6 @@ func _on_save_as_pressed() -> void:
 	_file_dialog.title = "Zapisz dialog jako"
 	_file_dialog.current_file = _dialog_id + ".json"
 	_file_dialog.popup_centered_ratio(0.7)
-
 
 func _on_file_selected(path: String) -> void:
 	if _file_mode == 0:
@@ -368,7 +347,6 @@ func _on_file_selected(path: String) -> void:
 			path += ".json"
 		_save_to(path)
 
-
 func _save_to(path: String) -> void:
 	var data := _collect_data()
 	data.dialog_id = _dialog_id
@@ -381,9 +359,6 @@ func _save_to(path: String) -> void:
 	_set_status("Zapisano: " + path)
 	if Engine.is_editor_hint():
 		EditorInterface.get_resource_filesystem().scan()
-
-
-# ---------------------------------------------------------------- Graf
 
 func _rebuild_graph(data: DialogData) -> void:
 	_graph.clear_connections()
@@ -416,14 +391,12 @@ func _rebuild_graph(data: DialogData) -> void:
 		else:
 			node = _create_line_node(line_id, line_data, pos)
 		if not has_saved_pos:
-			# Przybliżona wysokość wierszy, żeby nowe pliki nie nachodziły na siebie.
 			auto_y += 300.0 + float(node.output_count()) * 34.0 + 40.0
 		index += 1
 
 	_sync_all_connections()
 	_refresh_summaries()
 	_set_details_visible(false)
-
 
 func _make_start_node(pos: Vector2) -> GraphNode:
 	var node := GraphNode.new()
@@ -438,7 +411,6 @@ func _make_start_node(pos: Vector2) -> GraphNode:
 	node.add_child(label)
 	return node
 
-
 func _create_line_node(line_id: String, line_data: Dictionary, pos: Vector2) -> DialogLineNode:
 	var node := DialogLineNode.new()
 	node.name = line_id
@@ -448,7 +420,6 @@ func _create_line_node(line_id: String, line_data: Dictionary, pos: Vector2) -> 
 	node.delete_requested.connect(_on_delete_line_requested)
 	_nodes[line_id] = node
 	return node
-
 
 func _create_if_node(line_id: String, line_data: Dictionary, pos: Vector2) -> DialogIfNode:
 	var node := DialogIfNode.new()
@@ -460,10 +431,8 @@ func _create_if_node(line_id: String, line_data: Dictionary, pos: Vector2) -> Di
 	_nodes[line_id] = node
 	return node
 
-
 func _line_kind(line_data: Dictionary) -> String:
 	return str(line_data.get("type", "line")).to_lower()
-
 
 func _unique_line_id(base: String) -> String:
 	var candidate := _slugify(base)
@@ -475,7 +444,6 @@ func _unique_line_id(base: String) -> String:
 		result = "%s_%d" % [candidate, n]
 		n += 1
 	return result
-
 
 func _slugify(text: String) -> String:
 	const MAP := {
@@ -502,26 +470,21 @@ func _slugify(text: String) -> String:
 		out = out.substr(0, out.length() - 1)
 	return out
 
-
 func _on_add_line_pressed() -> void:
 	_add_line_at(_graph.scroll_offset + Vector2(240, 160))
-
 
 func _on_add_if_pressed() -> void:
 	_add_if_at(_graph.scroll_offset + Vector2(240, 160))
 
-
 func _on_graph_popup_request(position: Vector2) -> void:
 	_popup_pos = position
 	_popup.popup(Rect2i(Vector2i(_graph.get_screen_position() + position), Vector2i.ZERO))
-
 
 func _on_popup_id_pressed(id: int) -> void:
 	if id == 1:
 		_add_if_at(_graph.scroll_offset + _popup_pos)
 	else:
 		_add_line_at(_graph.scroll_offset + _popup_pos)
-
 
 func _add_if_at(pos: Vector2) -> void:
 	var if_id := _unique_line_id("if")
@@ -537,7 +500,6 @@ func _add_if_at(pos: Vector2) -> void:
 	_validate()
 	_set_details_visible(true)
 	_populate_details(node)
-
 
 func _add_line_at(pos: Vector2) -> void:
 	var line_id := _unique_line_id("linia")
@@ -556,7 +518,6 @@ func _add_line_at(pos: Vector2) -> void:
 	_validate()
 	_set_details_visible(true)
 	_populate_details(node)
-
 
 func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	if to_port != 0:
@@ -587,7 +548,6 @@ func _on_connection_request(from_node: StringName, from_port: int, to_node: Stri
 	_mark_dirty()
 	_validate()
 
-
 func _on_disconnection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	_graph.disconnect_node(from_node, from_port, to_node, to_port)
 	if str(from_node) == START_NODE_NAME:
@@ -600,7 +560,6 @@ func _on_disconnection_request(from_node: StringName, from_port: int, to_node: S
 	_mark_dirty()
 	_validate()
 
-
 func _on_delete_nodes_request(nodes: Array[StringName]) -> void:
 	for node_name in nodes:
 		if str(node_name) == START_NODE_NAME:
@@ -609,21 +568,17 @@ func _on_delete_nodes_request(nodes: Array[StringName]) -> void:
 		if node != null:
 			_delete_line(node)
 
-
 func _on_end_node_move() -> void:
 	_mark_dirty()
-
 
 func _on_delete_current_pressed() -> void:
 	if _current_node != null:
 		_delete_line(_current_node)
 
-
 func _on_delete_line_requested(line_id: String) -> void:
 	var node: DialogGraphNode = _nodes.get(line_id)
 	if node != null:
 		_delete_line(node)
-
 
 func _delete_line(node: DialogGraphNode) -> void:
 	var line_id := node.line_id
@@ -647,7 +602,6 @@ func _delete_line(node: DialogGraphNode) -> void:
 	_mark_dirty()
 	_validate()
 
-
 func _sync_all_connections() -> void:
 	_graph.clear_connections()
 	if _start_node != null and _nodes.has(_start_line_id):
@@ -658,7 +612,6 @@ func _sync_all_connections() -> void:
 			var target := node.get_output_target(p)
 			if target != "" and _nodes.has(target):
 				_graph.connect_node(node.name, p, target, 0)
-
 
 func _refresh_summaries() -> void:
 	for id in _nodes.keys():
@@ -676,7 +629,6 @@ func _refresh_summaries() -> void:
 	if _current_node != null:
 		_update_details_connections(_current_node)
 
-
 func _update_details_connections(node: DialogGraphNode) -> void:
 	var parts: Array = []
 	for p in node.output_count():
@@ -686,9 +638,6 @@ func _update_details_connections(node: DialogGraphNode) -> void:
 		_d_connections.text = "Brak portów."
 	else:
 		_d_connections.text = "\n".join(parts)
-
-
-# ---------------------------------------------------------------- Szczegóły
 
 func _on_node_selected(node: Node) -> void:
 	if node is DialogGraphNode:
@@ -701,20 +650,17 @@ func _on_node_selected(node: Node) -> void:
 		_details_hint.visible = true
 		_details_hint.text = "Węzeł START — wskaż, od której linii zaczyna się dialog."
 
-
 func _on_node_deselected(_node: Node) -> void:
 	_current_node = null
 	_set_details_visible(false)
 	_details_hint.visible = true
 	_details_hint.text = "Kliknij węzeł na grafie, aby edytować jego treść."
 
-
 func _set_details_visible(visible_state: bool) -> void:
 	if _details_fields != null:
 		_details_fields.visible = visible_state
 	if _details_hint != null:
 		_details_hint.visible = not visible_state
-
 
 func _populate_details(node: DialogGraphNode) -> void:
 	_details_guard = true
@@ -733,18 +679,14 @@ func _populate_details(node: DialogGraphNode) -> void:
 	_update_details_connections(node)
 	_details_guard = false
 
-
 func _on_detail_changed(_unused: Variant = null) -> void:
 	_apply_details_to_node()
-
 
 func _on_detail_toggled(_pressed: bool) -> void:
 	_apply_details_to_node()
 
-
 func _on_condition_changed(_new_text: String) -> void:
 	_apply_details_to_node()
-
 
 func _apply_details_to_node() -> void:
 	if _details_guard or _current_node == null or not is_instance_valid(_current_node):
@@ -760,7 +702,6 @@ func _apply_details_to_node() -> void:
 	_current_node.apply_data(data)
 	_on_node_changed(_current_node)
 
-
 func _on_node_changed(node: DialogGraphNode) -> void:
 	_sync_all_connections()
 	_refresh_summaries()
@@ -768,9 +709,6 @@ func _on_node_changed(node: DialogGraphNode) -> void:
 		_populate_details(node)
 	_mark_dirty()
 	_validate()
-
-
-# ---------------------------------------------------------------- Walidacja / dane
 
 func _collect_data() -> DialogData:
 	var data := DialogData.new()
@@ -783,7 +721,6 @@ func _collect_data() -> DialogData:
 		data.lines[id] = node.get_data()
 		data.positions[id] = node.position_offset
 	return data
-
 
 func _validate() -> Array:
 	var issues := DialogValidator.validate(_collect_data())
@@ -801,16 +738,13 @@ func _validate() -> Array:
 		_issues_list.set_item_custom_fg_color(idx, color)
 	return issues
 
-
 func _on_id_changed(new_text: String) -> void:
 	_dialog_id = new_text.strip_edges()
 	_mark_dirty()
 
-
 func _mark_dirty(value: bool = true) -> void:
 	_dirty = value
 	_refresh_status()
-
 
 func _refresh_status() -> void:
 	if _status_label == null:
@@ -823,13 +757,9 @@ func _refresh_status() -> void:
 		_status_label.text = where
 		_status_label.add_theme_color_override("font_color", Color(0.7, 0.8, 0.7))
 
-
 func _set_status(text: String) -> void:
 	if _status_label != null:
 		_status_label.text = text
-
-
-# ---------------------------------------------------------------- Podgląd
 
 func _on_test_pressed() -> void:
 	var data := _collect_data()
@@ -843,10 +773,8 @@ func _on_test_pressed() -> void:
 	_preview.visible = true
 	_preview.start_with(data)
 
-
 func _on_preview_close() -> void:
 	_preview.visible = false
-
 
 func _on_help_pressed() -> void:
 	_help_dialog.popup_centered(Vector2i(620, 320))

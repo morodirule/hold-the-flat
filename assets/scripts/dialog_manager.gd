@@ -1,36 +1,11 @@
 extends Node
-## Autoload: DialogManager
-## Prosty system dialogów liniowych z wyborami, dane z plików JSON.
-##
-## JSON schema:
-## {
-##   "id": "sasiad",
-##   "start": "start",
-##   "lines": {
-##     "start": {"speaker": "Sąsiad", "text": "...", "next": "pytanie", "emit": "opcjonalny_sygnal"},
-##     "pytanie": {"speaker": "...", "text": "...",
-##       "choices": [{"text": "...", "next": "m13", "emit": "opcja_a"}]},
-##     "koniec": {"speaker": "", "text": "", "end": true}
-##   }
-## }
-## Linia kończy dialog gdy ma "end": true albo brak "next" i brak "choices".
-## Linia bez mówcy i bez tekstu jest CICHA: nie otwiera okna dialogowego,
-## tylko wykonuje ewentualny "emit" i przechodzi dalej (albo kończy dialog).
-## Przydatne np. na cichy koniec dialogu albo czystą akcję bez okna.
-## Węzeł warunku: {"type": "if", "condition": "...", "next_true": "...", "next_false": "..."}
-## jest rozstrzygany automatycznie (bez okna) na podstawie flag gry.
 
 signal dialog_started(dialog_id: String)
 signal dialog_finished(dialog_id: String)
 signal line_changed(line_id: String)
 signal signal_requested(signal_name: String, dialog_id: String, line_id: String)
 
-## Flagi gry czytane przez warunki IF. Ustawiaj z gry, np.:
-##   DialogManager.flags["ma_klucze"] = true
-##   DialogManager.flags["liczba_odwiedzin"] = 3
 var flags: Dictionary = {}
-## Opcjonalny własny checker warunków: func(expr: String) -> bool.
-## Gdy ustawiony, zastępuje wbudowane porównania (przydatne dla złożonej logiki).
 var condition_checker: Callable = Callable()
 
 var is_active: bool = false
@@ -42,17 +17,13 @@ var _current_choices: Array = []
 
 var ui: Control = null
 
-## Historia dialogów do ekranu dziennika (bez TTS): [{dialog, speaker, text}].
 var history: Array = []
 const HISTORY_MAX := 80
-
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-
 func reset() -> void:
-	# Nowy run = czyste flagi/stan dialogów (warianty NPC losowane od nowa).
 	is_active = false
 	_dialog_id = ""
 	_lines = {}
@@ -67,12 +38,8 @@ func reset() -> void:
 	if is_instance_valid(ui) and ui.has_method("hide_prompt"):
 		ui.call("hide_prompt")
 
-
 func register_ui(dialog_ui: Control) -> void:
 	ui = dialog_ui
-	# Jeśli dialog był już aktywny (np. wystartował w trakcie zmiany sceny),
-	# nowe UI musi od razu pokazać bieżącą linię — inaczej gra zostałaby
-	# zablokowana na `is_active = true` bez niczego na ekranie.
 	if is_active and _current_line_id != "" and is_instance_valid(ui) and ui.has_method("show_line"):
 		var line: Dictionary = _lines.get(_current_line_id, {})
 		if not line.is_empty():
@@ -83,10 +50,6 @@ func register_ui(dialog_ui: Control) -> void:
 				_current_choices
 			)
 
-
-## Zwraca zarejestrowane UI dialogów, a gdy go brak/znika — szuka w grupie.
-## Bez tego `start_dialog` mógł ustawić `is_active = true` bez okna dialogowego
-## i zablokować wszystkie interakcje do końca sceny.
 func _resolve_ui() -> Control:
 	if is_instance_valid(ui) and ui.is_inside_tree():
 		return ui
@@ -97,24 +60,14 @@ func _resolve_ui() -> Control:
 			return ui
 	return null
 
-
-## Prawda podczas fade-out / zmiany sceny. Wtedy nie wolno zaczynać dialogu:
-## stara scena zaraz znika, a jej UI mogłoby zostać zastąpione przez nowe,
-## zanim `_exit_tree` zdąży wyczyścić stan (dialog „aktywny” bez okna).
-## Fade-in nowej sceny NIE blokuje dialogów (intro na dworze startuje od razu).
 func is_scene_transitioning() -> bool:
 	var fade := get_tree().get_first_node_in_group("fade_overlay")
 	if fade == null or not fade.has_method("is_fading_out"):
 		return false
 	return bool(fade.call("is_fading_out"))
 
-
-## Ostatnio ustawiony prompt (właściciel + tekst). Własność zapobiega
-## czyszczeniu cudzego promptu przy nakładających się strefach: wyjście ze
-## strefy A nie gasi promptu strefy B, w której gracz nadal stoi.
 var current_prompt_text: String = ""
 var current_prompt_owner: Object = null
-
 
 func set_prompt(text: String, owner: Object = null) -> void:
 	current_prompt_text = text
@@ -124,10 +77,7 @@ func set_prompt(text: String, owner: Object = null) -> void:
 	if is_instance_valid(ui) and ui.has_method("show_prompt"):
 		ui.call("show_prompt", text)
 
-
 func clear_prompt(owner: Object = null) -> void:
-	# Cudzego promptu nie czyścimy: tylko właściciel albo globalny clear
-	# (owner == null, np. start_dialog) może go zgasić.
 	if owner != null and current_prompt_owner != null and owner != current_prompt_owner:
 		return
 	current_prompt_text = ""
@@ -135,16 +85,11 @@ func clear_prompt(owner: Object = null) -> void:
 	if is_instance_valid(ui) and ui.has_method("hide_prompt"):
 		ui.call("hide_prompt")
 
-
-## Czy prompt jest aktualnie widoczny na ekranie.
 func is_prompt_visible() -> bool:
 	if is_instance_valid(ui) and ui.has_method("is_prompt_visible"):
 		return bool(ui.call("is_prompt_visible"))
 	return false
 
-
-## Ponów własny prompt, jeśli z jakiegoś powodu zgasł (bezpiecznik na klatkę).
-## Nie rusza promptu należącego do innego właściciela.
 func refresh_prompt_for(owner: Object, text: String) -> void:
 	if is_active:
 		return
@@ -157,9 +102,6 @@ func refresh_prompt_for(owner: Object, text: String) -> void:
 		if is_instance_valid(ui) and ui.has_method("show_prompt"):
 			ui.call("show_prompt", text)
 
-
-## Wymuszona aktualizacja tekstu własnego promptu.
-## W przeciwieństwie do refresh_prompt_for odświeża też widoczny label.
 func update_prompt(owner: Object, text: String) -> void:
 	if is_active:
 		return
@@ -171,8 +113,6 @@ func update_prompt(owner: Object, text: String) -> void:
 	if is_instance_valid(ui) and ui.has_method("show_prompt"):
 		ui.call("show_prompt", text)
 
-
-## Wizualny postęp hold-E dla właściciela promptu (0.0–1.0).
 func set_hold_progress(owner: Object, ratio: float) -> void:
 	if is_active:
 		return
@@ -182,14 +122,12 @@ func set_hold_progress(owner: Object, ratio: float) -> void:
 	if is_instance_valid(ui) and ui.has_method("show_hold_progress"):
 		ui.call("show_hold_progress", ratio)
 
-
 func clear_hold_progress(owner: Object = null) -> void:
 	if owner != null and current_prompt_owner != null and owner != current_prompt_owner:
 		if is_instance_valid(current_prompt_owner):
 			return
 	if is_instance_valid(ui) and ui.has_method("hide_hold_progress"):
 		ui.call("hide_hold_progress")
-
 
 func start_dialog(json_path: String) -> bool:
 	if is_active:
@@ -223,8 +161,6 @@ func start_dialog(json_path: String) -> bool:
 		_lines = {}
 		return false
 
-	# Scena bez `dialogi.tscn` nie może otworzyć dialogu: lepiej odmówić
-	# (interakcja zrobi swoje bez okna) niż zawiesić `is_active = true`.
 	if _resolve_ui() == null:
 		push_error("[DialogManager] Brak UI dialogów (dialogi.tscn) w scenie — dialog pominięty: %s" % json_path)
 		_lines = {}
@@ -237,23 +173,17 @@ func start_dialog(json_path: String) -> bool:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	dialog_started.emit(_dialog_id)
 	_show_line(start_id)
-	# Ten sam klawisz (E) jest sprawdzany przez DialogTrigger/Interactable
-	# i przez _unhandled_input Managera — bez tego `advance()` zjadałby
-	# pierwszą linię (przy natychmiastowym tekście cały dialog znikał).
 	if is_inside_tree():
 		get_viewport().set_input_as_handled()
 	return true
 
-
 func advance() -> void:
 	if not is_active:
 		return
-	# Jeśli UI jeszcze pisze na maszynie — dokończ zamiast przechodzić dalej.
 	if is_instance_valid(ui) and ui.has_method("is_typing") and bool(ui.call("is_typing")):
 		if ui.has_method("complete_line"):
 			ui.call("complete_line")
 		return
-	# Gdy są wybory, advance nic nie robi (gracz musi kliknąć).
 	if not _current_choices.is_empty():
 		return
 	var line: Dictionary = _lines.get(_current_line_id, {})
@@ -265,7 +195,6 @@ func advance() -> void:
 		finish_dialog()
 		return
 	_show_line(next_id)
-
 
 func choose(index: int) -> void:
 	if not is_active:
@@ -282,7 +211,6 @@ func choose(index: int) -> void:
 		return
 	_show_line(next_id)
 
-
 func finish_dialog() -> void:
 	if not is_active:
 		return
@@ -292,12 +220,6 @@ func finish_dialog() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	dialog_finished.emit(finished_id)
 
-
-## Wymuszone zamknięcie dialogu bez jego ukończenia (wyjście do menu/z gry,
-## zmiana sceny). NIE emituje `dialog_finished`: przerwany dialog nie może
-## kończyć zadań ani dawać nagród.
-## Domyślnie gracz zostaje zablokowany, bo sceną najczęściej zaraz znika
-## (fade / quit); `unlock_player = true` tylko gdy gra toczy się dalej.
 func cancel_dialog(unlock_player: bool = false) -> void:
 	if not is_active:
 		return
@@ -309,7 +231,6 @@ func cancel_dialog(unlock_player: bool = false) -> void:
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-
 func _reset_state() -> void:
 	is_active = false
 	_dialog_id = ""
@@ -318,14 +239,10 @@ func _reset_state() -> void:
 	_current_choices = []
 	if is_instance_valid(ui) and ui.has_method("hide_dialog"):
 		ui.call("hide_dialog")
-	# Prompt należy do poprzedniej sceny — nie może przeciekać do następnej.
 	current_prompt_text = ""
 	current_prompt_owner = null
 
-
 func _show_line(line_id: String) -> void:
-	# Najpierw rozwiąż węzły IF i ciche linie, aż trafimy na linię do pokazania.
-	# visited chroni przed pętlą warunków/cichych linii.
 	var target := line_id
 	var visited := {}
 	while true:
@@ -392,8 +309,6 @@ func _show_line(line_id: String) -> void:
 	_push_history(str(line.get("speaker", "")), str(line.get("text", "")))
 	line_changed.emit(target)
 
-
-## Cicha linia: brak mówcy, brak tekstu i brak wyborów — nie ma czego pokazać.
 static func _is_silent(line: Dictionary) -> bool:
 	if str(line.get("speaker", "")).strip_edges() != "":
 		return false
@@ -404,19 +319,11 @@ static func _is_silent(line: Dictionary) -> bool:
 			return false
 	return true
 
-
 func _eval_condition(expr: String) -> bool:
 	if condition_checker.is_valid():
 		return bool(condition_checker.call(expr))
 	return eval_condition(expr, flags)
 
-
-## Boczna ewaluacja warunku (bez stanu) — używana przez grę i podgląd edytora.
-##   ""                  -> true
-##   "ma_klucze"         -> flaga prawdziwa
-##   "!ma_klucze"        -> flaga fałszywa
-##   "liczba >= 3"       -> porównanie liczbowe
-##   "imie == Ala"       -> porównanie tekstu
 static func eval_condition(expr: String, values: Dictionary = {}) -> bool:
 	var e := expr.strip_edges()
 	if e == "":
@@ -430,7 +337,6 @@ static func eval_condition(expr: String, values: Dictionary = {}) -> bool:
 	if e.begins_with("!"):
 		return not _truthy(values.get(e.substr(1).strip_edges()))
 	return _truthy(values.get(e))
-
 
 static func _compare(left: Variant, rhs: String, op: String) -> bool:
 	var rl := rhs.to_lower()
@@ -458,7 +364,6 @@ static func _compare(left: Variant, rhs: String, op: String) -> bool:
 		"!=": return ls != rhs
 	return false
 
-
 static func _truthy(value: Variant) -> bool:
 	if value == null:
 		return false
@@ -472,12 +377,9 @@ static func _truthy(value: Variant) -> bool:
 		return value.strip_edges() != ""
 	return true
 
-
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_active:
 		return
-	# E (context) / Space / Enter przesuwa dialog. Klik myszy obsługuje UI.
-	# Pad: A (joy 0) = ui_accept, więc działa bez dodatkowego kodu.
 	if event.is_action_pressed("context") or event.is_action_pressed("ui_accept"):
 		advance()
 		get_viewport().set_input_as_handled()
@@ -489,14 +391,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			choose(int(k - KEY_1))
 			get_viewport().set_input_as_handled()
 
-
 func _push_history(speaker: String, text: String) -> void:
 	if text.strip_edges() == "" and speaker.strip_edges() == "":
 		return
 	history.append({"dialog": _dialog_id, "speaker": speaker, "text": text})
 	while history.size() > HISTORY_MAX:
 		history.pop_front()
-
 
 func _set_player_locked(locked: bool) -> void:
 	var players := get_tree().get_nodes_in_group("player")

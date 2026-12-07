@@ -1,22 +1,14 @@
 extends Node
-## Autoload: SaveManager — zapis/wczytanie postępu do user://savegame.cfg.
-## Zapisuje: aktualną scenę, zadania (TaskManager._progress), ekwipunek,
-## flagi DialogManagera, stan CampaignManagera, ustawienia dnia sklepu.
-## Wczytanie odtwarza stan i przeładowuje scenę.
 
 signal game_saved
 signal game_loaded
 signal save_missing
 
 const PATH := "user://savegame.cfg"
-## ShopManager jest sceną-lokalną (nie autoloadem), więc jego statyczny stan
-## dzienny (visited + dzienny łup anti-farming) czytamy przez klasę skryptu.
 const SHOP_SCRIPT := preload("res://assets/scripts/shop_manager.gd")
-
 
 func has_save() -> bool:
 	return FileAccess.file_exists(PATH)
-
 
 func save_game() -> bool:
 	var cfg := ConfigFile.new()
@@ -43,7 +35,6 @@ func save_game() -> bool:
 		cfg.set_value("campaign", "bad_ending", cm.get("bad_ending"))
 		cfg.set_value("campaign", "ending_id", cm.get("ending_id"))
 		cfg.set_value("campaign", "dead_residents", cm.get("dead_residents"))
-	# Stan dzienny sklepów (anti-farming: półka nie odrasta po wczytaniu).
 	cfg.set_value("shop", "visited_shop_today", SHOP_SCRIPT.visited_shop_today)
 	cfg.set_value("shop", "visited_day", SHOP_SCRIPT.visited_day)
 	cfg.set_value("shop", "claimed_items", SHOP_SCRIPT.claimed_items.duplicate())
@@ -53,7 +44,6 @@ func save_game() -> bool:
 		_notify(_msg("Zapisano grę.", "Game saved."))
 		return true
 	return false
-
 
 func load_game() -> bool:
 	if not has_save():
@@ -67,13 +57,10 @@ func load_game() -> bool:
 	_notify(_msg("Wczytano zapis.", "Save loaded."))
 	return true
 
-
 func delete_save() -> void:
 	if has_save():
 		DirAccess.remove_absolute(PATH)
 
-
-## Zwraca krótki opis zapisu do ekranu wznowienia (recap).
 func save_summary() -> String:
 	if not has_save():
 		return _msg("Brak zapisu.", "No save found.")
@@ -92,7 +79,6 @@ func save_summary() -> String:
 	if _is_en():
 		return "Day %d · active quests: %d · done: %d\n%s" % [day, active, done, scene.get_file()]
 	return "Dzień %d · aktywne zadania: %d · ukończone: %d\n%s" % [day, active, done, scene.get_file()]
-
 
 func _apply_state(cfg: ConfigFile) -> void:
 	var tm := get_node_or_null("/root/TaskManager")
@@ -126,7 +112,6 @@ func _apply_state(cfg: ConfigFile) -> void:
 		cm.set("_finished", bool(cfg.get_value("campaign", "finished", false)))
 		cm.set("bad_ending", bool(cfg.get_value("campaign", "bad_ending", false)))
 		cm.set("ending_id", str(cfg.get_value("campaign", "ending_id", "")))
-		# dead_residents jest typowaną tablicą - uzupełniamy w miejscu.
 		var dead_list: Array = cm.get("dead_residents")
 		dead_list.clear()
 		var saved_dead: Variant = cfg.get_value("campaign", "dead_residents", [])
@@ -149,14 +134,11 @@ func _apply_state(cfg: ConfigFile) -> void:
 		if cur != scene:
 			get_tree().call_deferred("change_scene_to_file", scene)
 
-
 func _notify(_text: String) -> void:
 	pass
 
-
 func _msg(pl: String, en: String) -> String:
 	return en if _is_en() else pl
-
 
 func _is_en() -> bool:
 	var sm := get_node_or_null("/root/SettingsManager")

@@ -1,14 +1,4 @@
 extends CanvasLayer
-## Autoload: TaskNotification
-## Wysuwa "powiadomienie z telefonu" u góry ekranu, gdy TaskManager przyzna
-## nowe zadanie. Działa w każdej scenie (3D, mapa dworu, sklepy), niezależnie
-## od tego, czy telefon jest otwarty — to HUD-owy baner w stylu heads-up.
-##
-## Kolejka: kilka zadań przyznanych naraz (np. "unlocks") pokazuje się po kolei,
-## zamiast nadpisywać się nawzajem. Ten sam task_id nie dubluje się w kolejce.
-##
-## Wygląd: biały wiersz powiadomienia z telefonu ("notifikacja pusty.png"),
-## z kopertą po prawej; tytuł i opis zajmują resztę karty.
 
 const CARD_TEXTURE := "res://assets/phone/notifikacja pusty.png"
 const TEXTURE_W := 1146.0
@@ -21,8 +11,6 @@ const IN_TIME := 0.32
 const OUT_TIME := 0.24
 const MAX_QUEUE := 8
 
-## Marginesy tekstu dobrane do grafiki: gruba ramka po lewej, koperta
-## z wykrzyknikiem zaczyna się ~80% szerokości.
 const TEXT_LEFT_RATIO := 0.04
 const TEXT_RIGHT_RATIO := 0.23
 
@@ -40,7 +28,6 @@ var _queue: Array[Dictionary] = []
 var _busy := false
 var _current_id := ""
 
-
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -50,7 +37,6 @@ func _ready() -> void:
 		if not manager.is_connected("task_added", _on_task_added):
 			manager.connect("task_added", _on_task_added)
 
-
 func _build_ui() -> void:
 	_card = Control.new()
 	_card.name = "TaskToast"
@@ -58,8 +44,6 @@ func _build_ui() -> void:
 	_card.visible = false
 	_card.modulate.a = 0.0
 	_card.clip_contents = true
-	# Górny środek, szerokość stała, wysokość z proporcji grafiki (rośnie przy
-	# dużym text_scale, żeby treść się nie ucinała).
 	_card.anchor_left = 0.5
 	_card.anchor_right = 0.5
 	_card.anchor_top = 0.0
@@ -117,7 +101,6 @@ func _build_ui() -> void:
 
 	_apply_text_scale()
 
-
 func _apply_text_scale() -> void:
 	var factor := 1.0
 	var sm := get_node_or_null("/root/SettingsManager")
@@ -126,7 +109,6 @@ func _apply_text_scale() -> void:
 	_header.add_theme_font_size_override("font_size", maxi(11, int(round(12.0 * factor))))
 	_title.add_theme_font_size_override("font_size", maxi(17, int(round(20.0 * factor))))
 	_desc.add_theme_font_size_override("font_size", maxi(12, int(round(14.0 * factor))))
-
 
 func _on_task_added(task: Dictionary) -> void:
 	var id := str(task.get("id", "")).strip_edges()
@@ -143,13 +125,11 @@ func _on_task_added(task: Dictionary) -> void:
 	if not _busy:
 		_show_next()
 
-
 func _show_next() -> void:
 	if _queue.is_empty():
 		_busy = false
 		_current_id = ""
 		return
-	# Nie przykrywaj karty dnia / pełnoekranowych overlayów.
 	while is_inside_tree() and not get_tree().get_nodes_in_group("day_card_overlay").is_empty():
 		await get_tree().create_timer(0.25).timeout
 	_busy = true
@@ -158,13 +138,11 @@ func _show_next() -> void:
 	_fill_card(task)
 	_apply_text_scale()
 
-	# Ustaw proporcje grafiki, zanim layout policzy opakowany tekst.
 	_card.modulate.a = 0.0
 	_card.size = Vector2(CARD_WIDTH, CARD_HEIGHT)
 	_card.position.y = -900.0
 	_card.visible = true
 	await get_tree().process_frame
-	# Przy dużym text_scale karta rośnie w dół, żeby opis się nie ucinał.
 	var needed := _content.get_combined_minimum_size().y + 28.0
 	var height := maxf(CARD_HEIGHT, needed)
 	if not is_equal_approx(height, _card.size.y):
@@ -192,7 +170,6 @@ func _show_next() -> void:
 	_card.visible = false
 	_show_next()
 
-
 func show_notice(header: String, title: String, description: String = "") -> void:
 	var payload := {
 		"id": "__notice__" + str(Time.get_ticks_msec()),
@@ -204,7 +181,6 @@ func show_notice(header: String, title: String, description: String = "") -> voi
 	if not _busy:
 		_show_next()
 
-
 func _fill_card(task: Dictionary) -> void:
 	var header := str(task.get("header", "")).strip_edges()
 	var title := str(task.get("title", "")).strip_edges()
@@ -213,7 +189,6 @@ func _fill_card(task: Dictionary) -> void:
 	_title.text = title if title != "" else "Nowe zadanie"
 	_desc.text = description
 	_desc.visible = description != ""
-
 
 func _play_ping() -> void:
 	var audio := get_node_or_null("/root/AudioManager")

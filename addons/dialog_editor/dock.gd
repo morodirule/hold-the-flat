@@ -1,16 +1,12 @@
 @tool
 extends VBoxContainer
-## Mały panel w prawym docku. Otwiera pełny edytor w osobnym oknie,
-## bo graf dialogów potrzebuje dużo miejsca.
 
 var _window: Window = null
 var _panel: DialogEditorPanel = null
 
-
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_build_ui()
-
 
 func _build_ui() -> void:
 	var title := Label.new()
@@ -41,7 +37,6 @@ func _build_ui() -> void:
 	hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65))
 	add_child(hint)
 
-
 func _open_editor() -> void:
 	if _window == null or not is_instance_valid(_window):
 		_window = Window.new()
@@ -56,7 +51,6 @@ func _open_editor() -> void:
 	_window.popup_centered()
 	if is_instance_valid(_panel):
 		_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
 
 func _on_window_close() -> void:
 	if _window != null:

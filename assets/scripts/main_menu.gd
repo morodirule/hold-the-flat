@@ -1,8 +1,4 @@
 extends Control
-## Main menu logic for res://assets/scenes/menus/main_menu.tscn
-## Wires up Graj / Ustawienia / Wyjscie buttons and the settings overlay
-## (fullscreen toggle, back button + Accessibility rows from SettingsBuilder,
-## w tym Głośność i SFX w sekcji Dźwięk).
 
 @export var first_scene_path: String = "res://assets/scenes/menus/prolog.tscn"
 @export var hover_scale: float = 1.06
@@ -22,14 +18,10 @@ var _credits_overlay: Control
 var _credits_button: Button
 var _credits_back: Button
 
-
 var _base_scales: Dictionary = {}
 var _hover_tweens: Dictionary = {}
 
-
 func _ready() -> void:
-	# Menu zawsze z widocznym kursorem, niezależnie od tego, z jakiej sceny
-	# tu trafiono (sceny 3D grają z myszą przechwyconą).
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_graj_button.pressed.connect(_on_graj_pressed)
 	_ustawienia_button.pressed.connect(_on_ustawienia_pressed)
@@ -40,7 +32,6 @@ func _ready() -> void:
 
 	for button in [_graj_button, _ustawienia_button, _wyjscie_button]:
 		_setup_hover_button(button)
-	# Pivot must be centered after layout, otherwise scale grows from top-left.
 	await get_tree().process_frame
 	_center_pivots()
 
@@ -53,7 +44,6 @@ func _ready() -> void:
 	_settings_overlay.visible = false
 	_graj_button.grab_focus()
 
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if _credits_overlay != null and _credits_overlay.visible:
@@ -65,7 +55,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_ustawienia_button.grab_focus()
 			get_viewport().set_input_as_handled()
 
-
 func _on_graj_pressed() -> void:
 	_reset_run_state()
 	var fade = get_tree().get_first_node_in_group("fade_overlay")
@@ -76,17 +65,13 @@ func _on_graj_pressed() -> void:
 	if error != OK:
 		push_error("MainMenu: nie udalo sie zaladowac sceny: %s" % first_scene_path)
 
-
 func _on_ustawienia_pressed() -> void:
 	if _credits_overlay != null:
 		_credits_overlay.visible = false
 	_settings_overlay.visible = true
 	_back_button.grab_focus()
 
-
 func _ensure_credits() -> void:
-	# Overlay w stylu SettingsOverlay, budowany w kodzie (CreditsBuilder),
-	# żeby nie dublować ciężkiej struktury w .tscn.
 	const Builder := preload("res://assets/scripts/credits_builder.gd")
 	if _credits_overlay == null or not is_instance_valid(_credits_overlay):
 		_credits_overlay = Builder.make_overlay()
@@ -94,7 +79,6 @@ func _ensure_credits() -> void:
 		_credits_back = _credits_overlay.get_meta("back_button") as Button
 		_credits_back.pressed.connect(_close_credits)
 	_add_credits_button()
-
 
 func _add_credits_button() -> void:
 	if _credits_button != null and is_instance_valid(_credits_button):
@@ -109,7 +93,6 @@ func _add_credits_button() -> void:
 	btn.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
 	btn.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
 	_apply_credits_button_style(btn)
-	# Pod przyciskiem Wyjście, w tej samej kolumnie co Graj/Ustawienia/Wyjście.
 	btn.anchor_left = 0.05416667
 	btn.anchor_top = 0.88
 	btn.anchor_right = 0.30
@@ -127,16 +110,12 @@ func _add_credits_button() -> void:
 	_credits_button = btn
 	_sync_credits_visibility()
 
-
-## Napisy w menu głównym są wyłączone (pokazujemy je na ekranie końcowym).
 func _credits_enabled() -> bool:
 	return false
-
 
 func _sync_credits_visibility() -> void:
 	if _credits_button != null and is_instance_valid(_credits_button):
 		_credits_button.visible = _credits_enabled()
-
 
 func _apply_credits_button_style(btn: Button) -> void:
 	var normal := StyleBoxFlat.new()
@@ -156,7 +135,6 @@ func _apply_credits_button_style(btn: Button) -> void:
 	btn.add_theme_stylebox_override("pressed", pressed)
 	btn.add_theme_stylebox_override("focus", hover)
 
-
 func _on_credits_pressed() -> void:
 	if not _credits_enabled():
 		return
@@ -166,7 +144,6 @@ func _on_credits_pressed() -> void:
 		if _credits_back != null and is_instance_valid(_credits_back):
 			_credits_back.grab_focus()
 
-
 func _close_credits() -> void:
 	if _credits_overlay != null:
 		_credits_overlay.visible = false
@@ -175,19 +152,15 @@ func _close_credits() -> void:
 		return
 	_graj_button.grab_focus()
 
-
 func _on_wyjscie_pressed() -> void:
 	get_tree().quit()
-
 
 func _on_back_pressed() -> void:
 	_settings_overlay.visible = false
 	_ustawienia_button.grab_focus()
 
-
 func _on_fullscreen_toggled(enabled: bool) -> void:
 	_settings_set("fullscreen", enabled)
-
 
 func _sync_settings_ui() -> void:
 	var sm := get_node_or_null("/root/SettingsManager")
@@ -195,7 +168,6 @@ func _sync_settings_ui() -> void:
 		_fullscreen_check.set_pressed_no_signal(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	_fullscreen_check.set_pressed_no_signal(bool(sm.get("fullscreen")))
-
 
 func _settings_set(key: String, value: Variant) -> void:
 	var sm := get_node_or_null("/root/SettingsManager")
@@ -210,10 +182,7 @@ func _settings_set(key: String, value: Variant) -> void:
 				DisplayServer.WINDOW_MODE_FULLSCREEN if bool(value) else DisplayServer.WINDOW_MODE_WINDOWED
 			)
 
-
 func _build_accessibility_rows() -> void:
-	# VBox bierzemy z żywego rodzica BackButton (nie z zahardkodowanej
-	# ścieżki), żeby przetrwać reorganizacje sceny (np. MenuLayer).
 	var vbox := _back_button.get_parent() as VBoxContainer
 	if vbox == null:
 		return
@@ -226,13 +195,10 @@ func _build_accessibility_rows() -> void:
 		vbox.add_child(back)
 	_sync_settings_ui()
 
-
 func _apply_accessible_names() -> void:
-	# Obrazkowe przyciski nie mają tekstu — nadaj nazwy dla czytników / tooltipy.
 	_graj_button.tooltip_text = "Graj — rozpocznij grę"
 	_ustawienia_button.tooltip_text = "Ustawienia dostępności"
 	_wyjscie_button.tooltip_text = "Wyjście z gry"
-
 
 func _add_continue_button() -> void:
 	var sv := get_node_or_null("/root/SaveManager")
@@ -242,7 +208,6 @@ func _add_continue_button() -> void:
 	btn.text = "Kontynuuj — wczytaj zapis"
 	btn.add_theme_font_size_override("font_size", 22)
 	btn.pressed.connect(_on_continue_pressed)
-	# Rodzic z żywego node'a (Background pod MenuLayer) — nie ścieżka na sztywno.
 	var bg := _graj_button.get_parent()
 	if bg != null:
 		bg.add_child(btn)
@@ -253,12 +218,10 @@ func _add_continue_button() -> void:
 		btn.offset_bottom = -20.0
 	_update_continue_tooltip(btn)
 
-
 func _update_continue_tooltip(btn: Button) -> void:
 	var sv := get_node_or_null("/root/SaveManager")
 	if sv != null and sv.has_method("save_summary"):
 		btn.tooltip_text = str(sv.call("save_summary"))
-
 
 func _on_continue_pressed() -> void:
 	var sv := get_node_or_null("/root/SaveManager")
@@ -266,9 +229,6 @@ func _on_continue_pressed() -> void:
 		if not bool(sv.call("load_game")):
 			_graj_button.grab_focus()
 
-
-## Świeża gra = czyste statyki dzienne (sklepy), zadania, ekwipunek i kampania.
-## Bez tego static `visited_shop_today` / `claimed_items` przeżywa powrót do menu.
 func _reset_run_state() -> void:
 	const ShopScript := preload("res://assets/scripts/shop_manager.gd")
 	ShopScript.visited_shop_today = ""
@@ -289,7 +249,6 @@ func _reset_run_state() -> void:
 	if dm != null and dm.has_method("reset"):
 		dm.call("reset")
 
-
 func _setup_hover_button(button: TextureButton) -> void:
 	_base_scales[button] = button.scale
 	button.pivot_offset = button.size * 0.5
@@ -301,26 +260,20 @@ func _setup_hover_button(button: TextureButton) -> void:
 	button.button_down.connect(_on_menu_button_press.bind(button, true))
 	button.button_up.connect(_on_menu_button_press.bind(button, false))
 
-
 func _center_pivots() -> void:
 	for button in [_graj_button, _ustawienia_button, _wyjscie_button]:
 		if is_instance_valid(button):
 			button.pivot_offset = button.size * 0.5
 
-
 func _on_menu_button_resized(button: TextureButton) -> void:
-	# Keep scaling centered when layout changes; don't fight an active hover tween.
 	if not button.is_hovered() and not button.has_focus():
 		button.pivot_offset = button.size * 0.5
-
 
 func _on_menu_button_hover(button: TextureButton, hovering: bool) -> void:
 	_play_hover_tween(button, hovering, button.is_pressed())
 
-
 func _on_menu_button_press(button: TextureButton, pressed: bool) -> void:
 	_play_hover_tween(button, button.is_hovered() or button.has_focus(), pressed)
-
 
 func _play_hover_tween(button: TextureButton, hovering: bool, pressed: bool) -> void:
 	if not _base_scales.has(button):

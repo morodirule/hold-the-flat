@@ -1,6 +1,4 @@
 extends Node
-## Po wejściu do piwnicy: inwentaryzacja oznaczana jako ukończona,
-## a pojawiają się osobne zadania "Łom" i "Agregat".
 
 func _ready() -> void:
 	var tm := get_node_or_null("/root/TaskManager")

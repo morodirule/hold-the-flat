@@ -1,7 +1,4 @@
 shader_type spatial;
-// Prosty shader wieżowca: siatka okien liczona w przestrzeni świata.
-// Używany przez proceduralne miasto wokół dachu (ENDING 1), więc nie
-// potrzebuje UV ani tekstur — liczy się tylko sylwetka i kilka świateł.
 
 uniform vec3 base_color : source_color = vec3(0.055, 0.065, 0.085);
 uniform vec3 window_color : source_color = vec3(1.0, 0.68, 0.32);

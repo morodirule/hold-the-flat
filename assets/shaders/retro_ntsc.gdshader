@@ -1,11 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// Full-screen retro / NTSC composite post-process.
-// Samples the screen, pixelates to a virtual resolution, applies composite
-// chroma bleed + dot crawl, ordered dithering to a limited palette and a few
-// CRT niceties. All of it is optional via uniforms.
-
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
 
 group_uniforms Pixelation;
@@ -19,10 +14,10 @@ uniform float dot_crawl = 0.35;
 uniform float ringing = 0.35;
 
 group_uniforms Dither;
-uniform int dither_mode = 1;      // 0 none, 1 bayer4, 2 bayer8, 3 blue noise
+uniform int dither_mode = 1;
 uniform float dither_strength = 0.8;
-uniform int color_levels = 8;     // per-channel levels when palette_mode == 0
-uniform int palette_mode = 0;     // 0 per channel, 1 one-bit luma, 2 RGB332
+uniform int color_levels = 8;
+uniform int palette_mode = 0;
 
 group_uniforms CRT;
 uniform bool scanlines = true;
@@ -37,10 +32,6 @@ uniform float saturation = 1.05;
 uniform float contrast = 1.03;
 uniform float brightness = 1.02;
 
-// ---------------------------------------------------------------------------
-// Color space helpers. Probing showed the canvas/screen texture is display
-// referred (sRGB) in this project, so processing happens directly in it.
-// ---------------------------------------------------------------------------
 vec3 to_work(vec3 c) {
 	return c;
 }
@@ -49,9 +40,6 @@ vec3 from_work(vec3 c) {
 	return c;
 }
 
-// ---------------------------------------------------------------------------
-// NTSC helpers (SMPTE-ish RGB <-> YIQ)
-// ---------------------------------------------------------------------------
 vec3 rgb_to_yiq(vec3 c) {
 	return vec3(
 		dot(c, vec3(0.299, 0.587, 0.114)),
@@ -68,9 +56,6 @@ vec3 yiq_to_rgb(vec3 c) {
 	);
 }
 
-// ---------------------------------------------------------------------------
-// Ordered dither helpers (thresholds in [0, 1))
-// ---------------------------------------------------------------------------
 float bayer2(vec2 a) {
 	a = floor(a);
 	return fract(a.x * 0.5 + a.y * a.y * 0.75);
@@ -84,21 +69,16 @@ float bayer8(vec2 a) {
 	return bayer4(a * 0.5) * 0.25 + bayer2(a);
 }
 
-// Cheap blue-noise-ish threshold.
 float ign(vec2 p) {
 	return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
 
-// Sample one cell of the (low-res) composite signal grid.
 vec3 sample_cell(vec2 cell, vec2 grid) {
 	vec2 uv = clamp((cell + 0.5) / grid, vec2(0.0), vec2(1.0));
 	return texture(screen_texture, uv).rgb;
 }
 
 void fragment() {
-	// -----------------------------------------------------------------------
-	// Screen / virtual resolution setup
-	// -----------------------------------------------------------------------
 	vec2 res = 1.0 / SCREEN_PIXEL_SIZE;
 	float aspect = res.x / res.y;
 
@@ -110,9 +90,6 @@ void fragment() {
 	float signal_h = pixelate ? min(vres.y, 240.0) : 240.0;
 	vec2 signal_res = vec2(max(1.0, round(signal_h * aspect)), signal_h);
 
-	// -----------------------------------------------------------------------
-	// Curvature
-	// -----------------------------------------------------------------------
 	vec2 uv = SCREEN_UV;
 	if (curvature > 0.0) {
 		vec2 cc = uv * 2.0 - 1.0;
@@ -122,15 +99,9 @@ void fragment() {
 	}
 	float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 
-	// -----------------------------------------------------------------------
-	// Pixelate
-	// -----------------------------------------------------------------------
 	vec2 cell = floor(uv * vres);
 	vec2 puv = clamp((cell + 0.5) / vres, vec2(0.0), vec2(1.0));
 
-	// -----------------------------------------------------------------------
-	// Base sample (with optional chromatic aberration / downsample box)
-	// -----------------------------------------------------------------------
 	vec3 col;
 	float downscale = res.y / vres.y;
 	if (aberration > 0.0) {
@@ -152,9 +123,6 @@ void fragment() {
 	col = clamp(col, 0.0, 1.0);
 	col = to_work(col);
 
-	// -----------------------------------------------------------------------
-	// NTSC composite: band-limited chroma, dot crawl, luma ringing
-	// -----------------------------------------------------------------------
 	if (ntsc) {
 		vec2 sig_cell = floor(uv * signal_res);
 
@@ -172,28 +140,20 @@ void fragment() {
 		vec3 yiq_blur = yiq_sum / max(wsum, 0.0001);
 		yiq.yz = mix(yiq.yz, yiq_blur.yz, clamp(chroma_bleed, 0.0, 1.0));
 
-		// Dot crawl: chroma shimmer locked to the signal grid.
 		float crawl = sin((sig_cell.x + sig_cell.y * 0.35) * 1.9 + TIME * 8.0);
 		yiq.yz *= 1.0 + dot_crawl * 0.35 * crawl;
 
-		// Composite luma overshoot (ringing).
 		yiq.x += ringing * (yiq.x - yiq_blur.x) * 1.3;
 
 		col = clamp(yiq_to_rgb(yiq), 0.0, 1.0);
 	}
 
-	// -----------------------------------------------------------------------
-	// Grade (before quantization so the palette stays clean)
-	// -----------------------------------------------------------------------
 	col = (col - 0.5) * contrast + 0.5;
 	float luma = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(luma), col, saturation);
 	col *= brightness;
 	col = clamp(col, 0.0, 1.0);
 
-	// -----------------------------------------------------------------------
-	// Dither + quantize
-	// -----------------------------------------------------------------------
 	vec2 dither_res = pixelate ? vres : signal_res;
 	vec2 dcell = floor(uv * dither_res);
 
@@ -215,9 +175,6 @@ void fragment() {
 		col = clamp(floor(col * levels + 0.5 + d) / levels, 0.0, 1.0);
 	}
 
-	// -----------------------------------------------------------------------
-	// CRT: scanlines + vignette
-	// -----------------------------------------------------------------------
 	if (scanlines && scanline_strength > 0.0) {
 		float field = floor(TIME * 60.0) * interlace;
 		float row = floor(uv.y * signal_res.y + field);

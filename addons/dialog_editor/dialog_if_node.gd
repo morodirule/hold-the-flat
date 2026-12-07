@@ -1,19 +1,6 @@
 @tool
 class_name DialogIfNode
 extends DialogGraphNode
-## Węzeł warunku. Sprawdza warunek (flagę/porównanie) i idzie gałęzią
-## "Prawda ✓" albo "Fałsz ✗". Sam w sobie nic nie wyświetla w grze.
-##
-## Format w JSON:
-##   "if_1": {"type": "if", "condition": "ma_klucze",
-##            "next_true": "linia_a", "next_false": "linia_b"}
-##
-## Obsługiwane warunki (patrz DialogManager.eval_condition):
-##   ma_klucze            -> flaga prawdziwa
-##   !ma_klucze           -> flaga fałszywa
-##   liczba >= 3
-##   imie == Ala
-##   Puste pole = zawsze Prawda.
 
 const KIND := "if"
 
@@ -24,7 +11,6 @@ var false_target: String = ""
 var _condition_edit: LineEdit
 var _summary: Label
 var _updating := false
-
 
 func setup(id: String, data: Dictionary, pos: Vector2) -> void:
 	line_id = id
@@ -37,10 +23,8 @@ func setup(id: String, data: Dictionary, pos: Vector2) -> void:
 	_build_ui()
 	apply_data(data)
 
-
 func output_count() -> int:
 	return 2
-
 
 func get_output_target(port: int) -> String:
 	if port == 0:
@@ -49,17 +33,14 @@ func get_output_target(port: int) -> String:
 		return false_target
 	return ""
 
-
 func set_output_target(port: int, target: String) -> void:
 	if port == 0:
 		true_target = target
 	elif port == 1:
 		false_target = target
 
-
 func output_label(port: int) -> String:
 	return "Prawda ✓" if port == 0 else "Fałsz ✗"
-
 
 func get_data() -> Dictionary:
 	var cond := condition
@@ -72,7 +53,6 @@ func get_data() -> Dictionary:
 		"next_false": false_target,
 	}
 
-
 func apply_data(data: Dictionary) -> void:
 	_updating = true
 	condition = str(data.get("condition", ""))
@@ -84,13 +64,11 @@ func apply_data(data: Dictionary) -> void:
 	update_slots()
 	set_summary("")
 
-
 func update_slots() -> void:
 	for i in get_child_count():
 		var child := get_child(i)
 		match str(child.get_meta("slot_kind", "")):
 			"cond":
-				# Wejście (lewa strona) na wierszu warunku.
 				set_slot(i, true, 0, Color(0.65, 0.8, 1.0), false, 0, Color.TRANSPARENT)
 			"true":
 				set_slot(i, false, 0, Color.TRANSPARENT, true, 0, Color(0.45, 1.0, 0.55))
@@ -99,13 +77,11 @@ func update_slots() -> void:
 			_:
 				set_slot(i, false, 0, Color.TRANSPARENT, false, 0, Color.TRANSPARENT)
 
-
 func set_summary(text: String) -> void:
 	if _summary == null:
 		return
 	_summary.text = text
 	_summary.visible = text != ""
-
 
 func _build_ui() -> void:
 	var cond_row := HBoxContainer.new()
@@ -155,7 +131,6 @@ func _build_ui() -> void:
 	_summary.add_theme_color_override("font_color", Color(0.65, 0.75, 0.7))
 	_summary.visible = false
 	add_child(_summary)
-
 
 func _on_condition_changed(new_text: String) -> void:
 	if _updating:
