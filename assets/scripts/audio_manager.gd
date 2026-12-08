@@ -5,6 +5,7 @@ const SOUND_DOOR_CLOSE := "res://assets/sounds/drzwi zamk.wav"
 const SOUND_PAPER := "res://assets/sounds/kartka.wav"
 const SOUND_FOOTSTEP := "res://assets/sounds/kroki.wav"
 const SOUND_KNOCK := "res://assets/sounds/pukanie.wav"
+const SOUND_AMBIENT_NOISE := "res://assets/sounds/szum.wav"
 
 const POOL_SIZE := 8
 
@@ -13,6 +14,9 @@ var _pool: Array[AudioStreamPlayer] = []
 var _pool_idx := 0
 var _cache: Dictionary = {}
 var _step_player: AudioStreamPlayer = null
+var _ambient_player: AudioStreamPlayer = null
+var _ambient_should_play := false
+var _ambient_last_scene_path := "__unset__"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,8 +32,32 @@ func _ready() -> void:
 	_cache["paper"] = _load_stream(SOUND_PAPER)
 	_cache["footstep"] = _load_stream(SOUND_FOOTSTEP)
 	_cache["knock"] = _load_stream(SOUND_KNOCK)
+	_cache["ambient_noise"] = _load_stream(SOUND_AMBIENT_NOISE)
 	_setup_step_loop()
+	_setup_ambient_loop()
 	_connect_dialog_signals()
+	_connect_settings_signals()
+	var tree := get_tree()
+	if tree.has_signal("scene_changed"):
+		var cb := Callable(self, "_on_scene_changed")
+		if not tree.is_connected("scene_changed", cb):
+			tree.connect("scene_changed", cb)
+	call_deferred("_update_ambient_for_current_scene")
+	_update_ambient_for_current_scene()
+
+func _process(_delta: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var path := String(scene.scene_file_path)
+	if path == "":
+		return
+	if path != _ambient_last_scene_path:
+		_ambient_last_scene_path = path
+		_ambient_should_play = _scene_allows_ambient(path)
+		_apply_ambient_state()
+	elif _ambient_should_play and not _muted() and _ambient_player != null and _ambient_player.stream != null and not _ambient_player.playing:
+		_ambient_player.play()
 
 func _load_stream(path: String) -> AudioStream:
 	if not ResourceLoader.exists(path):
@@ -141,6 +169,71 @@ func _setup_step_loop() -> void:
 		_step_player.stream = looped
 	elif src != null:
 		_step_player.stream = src
+
+func _setup_ambient_loop() -> void:
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.name = "AmbientNoisePlayer"
+	_ambient_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	_ambient_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_ambient_player.volume_db = -10.0
+	add_child(_ambient_player)
+	var src: AudioStream = _cache.get("ambient_noise")
+	if src is AudioStreamWAV:
+		var looped := (src as AudioStreamWAV).duplicate() as AudioStreamWAV
+		looped.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		looped.loop_begin = 0
+		looped.loop_end = int(looped.get_length() * looped.mix_rate)
+		_ambient_player.stream = looped
+	elif src != null:
+		_ambient_player.stream = src
+
+func _connect_settings_signals() -> void:
+	var sm := get_node_or_null("/root/SettingsManager")
+	if sm != null and sm.has_signal("settings_changed"):
+		if not sm.is_connected("settings_changed", _on_settings_changed):
+			sm.connect("settings_changed", _on_settings_changed)
+
+func _on_settings_changed(key: String) -> void:
+	if key == "sfx_volume":
+		_apply_ambient_state()
+
+func _on_scene_changed(scene: Node) -> void:
+	var scene_path := ""
+	if scene != null:
+		scene_path = String(scene.scene_file_path)
+	_ambient_should_play = _scene_allows_ambient(scene_path)
+	_apply_ambient_state()
+
+func _update_ambient_for_current_scene() -> void:
+	var scene := get_tree().current_scene
+	var scene_path := ""
+	if scene != null:
+		scene_path = String(scene.scene_file_path)
+	_ambient_should_play = _scene_allows_ambient(scene_path)
+	_apply_ambient_state()
+
+func _scene_allows_ambient(scene_path: String) -> bool:
+	match scene_path:
+		"res://assets/scenes/menus/main_menu.tscn":
+			return false
+		"res://assets/scenes/levels/dwor.tscn":
+			return false
+		"res://assets/scenes/levels/dach.tscn":
+			return false
+		"":
+			return false
+		_:
+			return true
+
+func _apply_ambient_state() -> void:
+	if _ambient_player == null:
+		return
+	var should_play := _ambient_should_play and not _muted() and _ambient_player.stream != null
+	if should_play:
+		if not _ambient_player.playing:
+			_ambient_player.play()
+	elif _ambient_player.playing:
+		_ambient_player.stop()
 
 func play_ui_click() -> void:
 	_play_tone(880.0, 0.06, 0.35)
