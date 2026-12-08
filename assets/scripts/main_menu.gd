@@ -17,6 +17,7 @@ extends Control
 var _credits_overlay: Control
 var _credits_button: Button
 var _credits_back: Button
+var _music: AudioStreamPlayer = null
 
 var _base_scales: Dictionary = {}
 var _hover_tweens: Dictionary = {}
@@ -29,6 +30,14 @@ func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_apply_accessible_names()
+	_apply_menu_language()
+	var loc := get_node_or_null("/root/Localization")
+	if loc != null and loc.has_signal("language_changed"):
+		loc.language_changed.connect(func(_locale: String) -> void:
+			_apply_accessible_names()
+			_apply_menu_language()
+			_sync_credits_visibility()
+		)
 
 	for button in [_graj_button, _ustawienia_button, _wyjscie_button]:
 		_setup_hover_button(button)
@@ -42,6 +51,7 @@ func _ready() -> void:
 	_sync_credits_visibility()
 
 	_settings_overlay.visible = false
+	_play_music()
 	_graj_button.grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -85,8 +95,8 @@ func _add_credits_button() -> void:
 		return
 	var btn := Button.new()
 	btn.name = "NapisyButton"
-	btn.text = "NAPISY"
-	btn.tooltip_text = "Napisy — autorzy i podziękowania"
+	btn.text = Localization.t("NAPISY")
+	btn.tooltip_text = Localization.t("Napisy — autorzy i podziękowania")
 	btn.add_theme_font_size_override("font_size", 22)
 	btn.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
 	btn.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
@@ -155,6 +165,25 @@ func _close_credits() -> void:
 func _on_wyjscie_pressed() -> void:
 	get_tree().quit()
 
+
+func _play_music() -> void:
+	var stream := load("res://assets/sounds/Ost.wav") as AudioStream
+	if stream == null:
+		return
+	_music = AudioStreamPlayer.new()
+	_music.stream = stream
+	_music.autoplay = true
+	_music.bus = "Master"
+	_music.finished.connect(_on_music_finished)
+	add_child(_music)
+	_music.play()
+
+
+func _on_music_finished() -> void:
+	if is_instance_valid(_music):
+		_music.play()
+
+
 func _on_back_pressed() -> void:
 	_settings_overlay.visible = false
 	_ustawienia_button.grab_focus()
@@ -196,16 +225,35 @@ func _build_accessibility_rows() -> void:
 	_sync_settings_ui()
 
 func _apply_accessible_names() -> void:
-	_graj_button.tooltip_text = "Graj — rozpocznij grę"
-	_ustawienia_button.tooltip_text = "Ustawienia dostępności"
-	_wyjscie_button.tooltip_text = "Wyjście z gry"
+	_graj_button.tooltip_text = Localization.t("Graj — rozpocznij grę")
+	_ustawienia_button.tooltip_text = Localization.t("Ustawienia dostępności")
+	_wyjscie_button.tooltip_text = Localization.t("Wyjście z gry")
+	if is_instance_valid(_credits_button):
+		_credits_button.tooltip_text = Localization.t("Napisy — autorzy i podziękowania")
+
+
+func _apply_menu_language() -> void:
+	var en := str(SettingsManager.get("language")) == "en"
+	_set_menu_texture(_graj_button, "res://assets/ui/graj_en.png" if en else "res://assets/ui/graj.png")
+	_set_menu_texture(_ustawienia_button, "res://assets/ui/ustawienia_en.png" if en else "res://assets/ui/ustawienia.png")
+	_set_menu_texture(_wyjscie_button, "res://assets/ui/wyjscie_en.png" if en else "res://assets/ui/wyjscie.png")
+
+
+func _set_menu_texture(button: TextureButton, path: String) -> void:
+	if button == null or not ResourceLoader.exists(path):
+		return
+	var texture: Texture2D = load(path)
+	button.texture_normal = texture
+	button.texture_pressed = texture
+	button.texture_hover = texture
+	button.texture_focused = texture
 
 func _add_continue_button() -> void:
 	var sv := get_node_or_null("/root/SaveManager")
 	if sv == null or not bool(sv.call("has_save")):
 		return
 	var btn := Button.new()
-	btn.text = "Kontynuuj — wczytaj zapis"
+	btn.text = Localization.t("Kontynuuj — wczytaj zapis")
 	btn.add_theme_font_size_override("font_size", 22)
 	btn.pressed.connect(_on_continue_pressed)
 	var bg := _graj_button.get_parent()

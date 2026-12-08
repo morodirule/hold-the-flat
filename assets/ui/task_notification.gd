@@ -83,7 +83,7 @@ func _build_ui() -> void:
 
 	_header = Label.new()
 	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_header.text = "NOWE ZADANIE"
+	_header.text = Localization.t("NOWE ZADANIE")
 	_header.add_theme_color_override("font_color", HEADER_INK)
 	_content.add_child(_header)
 
@@ -185,9 +185,9 @@ func _fill_card(task: Dictionary) -> void:
 	var header := str(task.get("header", "")).strip_edges()
 	var title := str(task.get("title", "")).strip_edges()
 	var description := str(task.get("description", "")).strip_edges()
-	_header.text = header if header != "" else "NOWE ZADANIE"
-	_title.text = title if title != "" else "Nowe zadanie"
-	_desc.text = description
+	_header.text = Localization.t(header) if header != "" else Localization.t("NOWE ZADANIE")
+	_title.text = Localization.t(title) if title != "" else Localization.t("Nowe zadanie")
+	_desc.text = Localization.t(description)
 	_desc.visible = description != ""
 
 func _play_ping() -> void:

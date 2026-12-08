@@ -76,6 +76,8 @@ func _resolve_definition() -> void:
 		_resolved_title = item_id
 	if _resolved_description == "":
 		_resolved_description = ""
+	_resolved_title = Localization.t(_resolved_title)
+	_resolved_description = Localization.t(_resolved_description)
 
 	tooltip_text = _resolved_title if _resolved_description == "" else "%s — %s" % [_resolved_title, _resolved_description]
 
@@ -235,7 +237,7 @@ func _mark_taken() -> void:
 		visible = false
 		return
 	if is_instance_valid(_state_label):
-		_state_label.text = "✓ wzięto"
+		_state_label.text = Localization.t("✓ wzięto")
 		_state_label.add_theme_color_override("font_color", Color(0.62, 0.78, 0.55))
 	if is_instance_valid(_icon_rect):
 		_icon_rect.modulate = Color(0.60, 0.58, 0.53)

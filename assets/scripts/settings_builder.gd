@@ -16,8 +16,11 @@ static func build_into(vbox: VBoxContainer) -> void:
 	sections.add_theme_constant_override("separation", 6)
 	scroll.add_child(sections)
 
+	var lang := _add_section(sections, _label("Język", "Language"), true)
+	_add_language_option(lang)
+
 	var snd := _add_section(sections, _label("Dźwięk", "Audio"), true)
-	_add_slider(snd, "Głośność", "volume", 0.0, 1.0, 0.01)
+	_add_slider(snd, _label("Głośność", "Volume"), "volume", 0.0, 1.0, 0.01)
 	_add_slider(snd, _label("Głośność efektów (SFX)", "Effects volume (SFX)"), "sfx_volume", 0.0, 1.0, 0.01)
 
 	var img := _add_section(sections, _label("Obraz", "Video"))
@@ -39,11 +42,20 @@ static func build_into(vbox: VBoxContainer) -> void:
 	_add_slider(dlg, _label("Auto-dalej: opóźnienie w sek.", "Auto-advance delay, sec."), "auto_advance_delay", 1.0, 8.0, 0.5)
 	_add_check(dlg, _label("Przytrzymaj E zamiast klikać", "Hold E instead of clicking"), "hold_to_skip")
 
+	var root := Engine.get_main_loop()
+	if root is SceneTree:
+		var loc := (root as SceneTree).root.get_node_or_null("/root/Localization")
+		if loc != null and loc.has_method("refresh_ui"):
+			loc.call("refresh_ui", vbox)
+
+
 static func _add_section(parent: VBoxContainer, title: String, expanded: bool = false) -> VBoxContainer:
 	var header := Button.new()
 	header.toggle_mode = true
 	header.button_pressed = expanded
-	header.text = ("v  " if expanded else ">  ") + title
+	header.set_meta("loc_section_title", title)
+	header.set_meta("loc_section_expanded", expanded)
+	header.text = ("v  " if expanded else ">  ") + _tr(title)
 	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	header.add_theme_font_size_override("font_size", 22)
 	header.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
@@ -51,6 +63,10 @@ static func _add_section(parent: VBoxContainer, title: String, expanded: bool = 
 	header.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
 	header.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
 	_apply_menu_button_style(header)
+	header.toggled.connect(func(on: bool) -> void:
+		header.set_meta("loc_section_expanded", on)
+		header.text = ("v  " if on else ">  ") + _tr(str(header.get_meta("loc_section_title", title)))
+	)
 	parent.add_child(header)
 	var body := VBoxContainer.new()
 	body.visible = expanded
@@ -95,6 +111,16 @@ static func _settings() -> Node:
 	if root is SceneTree:
 		return (root as SceneTree).root.get_node_or_null("/root/SettingsManager")
 	return null
+
+
+static func _tr(text: String) -> String:
+	var root := Engine.get_main_loop()
+	if root is SceneTree:
+		var loc := (root as SceneTree).root.get_node_or_null("/root/Localization")
+		if loc != null and loc.has_method("t"):
+			return str(loc.call("t", text))
+	return text
+
 
 static func _label(pl: String, _en: String) -> String:
 	return pl
@@ -201,6 +227,35 @@ static func _add_check(vbox: VBoxContainer, title: String, key: String) -> void:
 	check.set_pressed_no_signal(bool(sm.get(key)))
 	check.toggled.connect(func(on: bool) -> void: sm.call("set_value", key, on))
 	vbox.add_child(check)
+
+
+static func _add_language_option(vbox: VBoxContainer) -> void:
+	var sm := _settings()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var lab := Label.new()
+	lab.text = _label("Język", "Language")
+	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lab.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	lab.add_theme_font_size_override("font_size", 20)
+	row.add_child(lab)
+	var opt := OptionButton.new()
+	opt.add_item("Polski", 0)
+	opt.add_item("English", 1)
+	opt.add_theme_font_size_override("font_size", 20)
+	opt.add_theme_color_override("font_color", Color(0.13, 0.1, 0.06))
+	opt.add_theme_color_override("font_hover_color", Color(0.04, 0.03, 0.02))
+	opt.add_theme_color_override("font_pressed_color", Color(0.02, 0.01, 0.0))
+	opt.add_theme_color_override("font_focus_color", Color(0.13, 0.1, 0.06))
+	_apply_menu_button_style(opt)
+	opt.selected = 1 if sm != null and str(sm.get("language")) == "en" else 0
+	opt.item_selected.connect(func(idx: int) -> void:
+		if sm != null:
+			sm.call("set_value", "language", "en" if opt.get_item_id(idx) == 1 else "pl")
+	)
+	row.add_child(opt)
+	vbox.add_child(row)
+
 
 static func _add_speed_option(vbox: VBoxContainer) -> void:
 	var sm := _settings()

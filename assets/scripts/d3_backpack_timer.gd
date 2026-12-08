@@ -23,6 +23,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = load("res://assets/fonts/Video.otf")
 	_build_ui()
+	var loc := get_node_or_null("/root/Localization")
+	if loc != null and loc.has_signal("language_changed"):
+		loc.language_changed.connect(_on_language_changed)
+
+
+func _on_language_changed(_locale: String) -> void:
+	_last_packed_count = -1
 	var cm := get_node_or_null("/root/CampaignManager")
 	if cm != null and cm.has_signal("day_started"):
 		if not cm.is_connected("day_started", _on_day_started):
@@ -200,7 +207,7 @@ func _build_ui() -> void:
 
 	_count_label = Label.new()
 	_count_label.name = "Count"
-	_count_label.text = "0/3 rzeczy zabranych"
+	_count_label.text = Localization.t("0/3 rzeczy zabranych")
 	_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count_label.anchor_left = 0.5
@@ -262,7 +269,7 @@ func _update_ui() -> void:
 	var packed := _packed_count(flags)
 	if packed != _last_packed_count:
 		_last_packed_count = packed
-		_count_label.text = "%d/3 rzeczy zabranych" % packed
+		_count_label.text = Localization.t("%d/3 rzeczy zabranych") % packed
 	_maybe_mark_ready(flags, packed)
 
 func _trigger_late_ending() -> void:

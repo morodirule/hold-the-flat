@@ -96,13 +96,13 @@ func _on_dialog_finished(_dialog_id: String) -> void:
 
 func _display_prompt() -> String:
 	if _is_dead_npc() or _is_day3_gone():
-		return dead_prompt
+		return Localization.t(dead_prompt)
 	var block := _block_reason()
 	if block != "":
 		if locked_prompt.strip_edges() != "":
-			return locked_prompt.strip_edges()
+			return Localization.t(locked_prompt.strip_edges())
 		return block
-	return _quest_marker() + prompt_text
+	return _quest_marker() + Localization.t(prompt_text)
 
 func _is_dead_npc() -> bool:
 	var raw := dead_npc_id.strip_edges()
@@ -133,7 +133,7 @@ func _is_day3_gone() -> bool:
 
 func _block_reason() -> String:
 	if _is_dead_npc() or _is_day3_gone():
-		return dead_prompt
+		return Localization.t(dead_prompt)
 	if requires_task_completed.strip_edges() == "":
 		return ""
 	var tm := get_node_or_null("/root/TaskManager")
@@ -142,8 +142,8 @@ func _block_reason() -> String:
 		if ok:
 			return ""
 	if locked_prompt.strip_edges() != "":
-		return locked_prompt.strip_edges()
-	return "Najpierw wywieś regulamin."
+		return Localization.t(locked_prompt.strip_edges())
+	return Localization.t("Najpierw wywieś regulamin.")
 
 func _quest_marker() -> String:
 	var tm := get_node_or_null("/root/TaskManager")

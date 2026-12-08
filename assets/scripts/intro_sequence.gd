@@ -102,8 +102,8 @@ func _has_incoming_reply(messages: Array, index: int) -> bool:
 func _reply_prompt(messages: Array, index: int) -> String:
 	var sender := _reply_sender(messages, index)
 	if sender != "":
-		return "[%s pisze…]  [E] Pomiń" % sender
-	return "[E] Dalej"
+		return Localization.t("[%s pisze…]  [E] Pomiń") % sender
+	return Localization.t("[E] Dalej")
 
 func _reply_sender(messages: Array, index: int) -> String:
 	for j in range(index + 1, messages.size()):

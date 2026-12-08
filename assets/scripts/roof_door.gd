@@ -40,10 +40,10 @@ func _locked_text() -> String:
 	if cm != null and dm != null and int(cm.get("day")) >= required_day:
 		var flags: Dictionary = dm.get("flags")
 		if not bool(flags.get("d3_residents_notified", false)):
-			return "Zanim wejdę na dach, muszę powiadomić wszystkich o gotowej ewakuacji."
+			return Localization.t("Zanim wejdę na dach, muszę powiadomić wszystkich o gotowej ewakuacji.")
 		if not bool(flags.get("backpack_packed", false)):
-			return "Jeszcze sam muszę się spakować."
+			return Localization.t("Jeszcze sam muszę się spakować.")
 	var text := locked_prompt.strip_edges()
 	if text == "":
-		text = "Dach jest zamknięty do czasu ewakuacji."
+		text = Localization.t("Dach jest zamknięty do czasu ewakuacji.")
 	return text

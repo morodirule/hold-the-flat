@@ -96,7 +96,7 @@ func _animate_typing(delta: float) -> void:
 	_typing_timer = 0.0
 	_typing_dots = (_typing_dots + 1) % 4
 	if is_instance_valid(_typing_label):
-		_typing_label.text = "%s pisze%s" % [_typing_from, "...".substr(0, _typing_dots)]
+		_typing_label.text = Localization.t("%s pisze%s") % [_typing_from, "...".substr(0, _typing_dots)]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
@@ -509,10 +509,10 @@ func _rebuild_chat() -> void:
 		child.queue_free()
 	for message in _thread_with(_chat_with):
 		var outgoing := bool(message.get("outgoing", false))
-		var who := "TY" if outgoing else _chat_with
+		var who := Localization.t("TY") if outgoing else _chat_with
 		var when := str(message.get("time", ""))
 		var head := who if when == "" else "%s · %s" % [who, when]
-		var body := str(message.get("text", ""))
+		var body := Localization.t(str(message.get("text", "")))
 		var full := body if head == "" else "%s\n%s" % [head, body]
 		_chat_box.add_child(_sms_bubble(full, outgoing))
 	if _typing_from != "" and _typing_from == _chat_with:
@@ -605,7 +605,7 @@ func _sms_bubble(text: String, outgoing: bool = false) -> Control:
 	return bubble
 
 func _typing_card(sender: String) -> Control:
-	var card := _sms_bubble("%s pisze" % sender, false)
+	var card := _sms_bubble(Localization.t("%s pisze") % sender, false)
 	card.name = "TypingCard"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_typing_label = card.get_node_or_null("TextMargin/Text") as Label
@@ -718,13 +718,13 @@ func _rebuild_tasks() -> void:
 		child.queue_free()
 	_tasks_box.add_child(_tasks_header())
 	if _is_evacuation_day():
-		for card in _note_cards(D3_EVAC_OBJECTIVE):
+		for card in _note_cards(Localization.t(D3_EVAC_OBJECTIVE)):
 			_tasks_box.add_child(card)
 		_snap_top(_tasks_list)
 		return
 	var manager := get_node_or_null("/root/TaskManager")
 	if manager == null or not manager.has_method("get_tasks"):
-		_tasks_box.add_child(_plain_label("BRAK ZADAŃ"))
+		_tasks_box.add_child(_plain_label(Localization.t("BRAK ZADAŃ")))
 		_snap_top(_tasks_list)
 		return
 	var tasks: Array = manager.call("get_tasks")
@@ -738,7 +738,7 @@ func _rebuild_tasks() -> void:
 			seen[tid] = true
 		unique.append(task)
 	if unique.is_empty():
-		_tasks_box.add_child(_plain_label("BRAK ZADAŃ\nPogdaj z sąsiadem.\n[J otwiera dziennik]"))
+		_tasks_box.add_child(_plain_label(Localization.t("BRAK ZADAŃ\nPogdaj z sąsiadem.\n[J otwiera dziennik]")))
 		_snap_top(_tasks_list)
 		return
 	for task in unique:
@@ -788,7 +788,7 @@ func _task_cards(task: Dictionary, state: String = "active") -> Array[Control]:
 		var om := "[X]" if done else "[ ]"
 		lines.append("%s %s %d/%d" % [om, str(o.get("text", "")), int(o.get("current", 0)), int(o.get("amount", 1))])
 	if is_failed:
-		lines.append("(nieudane)")
+		lines.append(Localization.t("(nieudane)"))
 	var out: Array[Control] = []
 	var text := "\n".join(lines)
 	var visual := 0

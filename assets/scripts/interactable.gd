@@ -294,7 +294,7 @@ func _try_activate() -> void:
 	if block_reason != "":
 		activation_blocked.emit(block_reason)
 		if _manager != null and _manager.has_method("set_prompt"):
-			var text := locked_prompt.strip_edges()
+			var text := Localization.t(locked_prompt.strip_edges())
 			if text == "":
 				text = block_reason
 			_manager.call("set_prompt", text, self)
@@ -376,8 +376,8 @@ func _block_reason() -> String:
 					continue
 				if not bool(tm.call("has_completed", rid)):
 					if locked_prompt.strip_edges() != "":
-						return locked_prompt.strip_edges()
-					return "Najpierw ukończ inne zadanie."
+						return Localization.t(locked_prompt.strip_edges())
+					return Localization.t("Najpierw ukończ inne zadanie.")
 		elif tm == null:
 			return "Brak TaskManagera."
 	if requires_flag.strip_edges() != "":
@@ -390,25 +390,25 @@ func _block_reason() -> String:
 					continue
 				if not bool(flags.get(rf, false)):
 					if locked_prompt.strip_edges() != "":
-						return locked_prompt.strip_edges()
-					return "Jeszcze nie teraz."
+						return Localization.t(locked_prompt.strip_edges())
+					return Localization.t("Jeszcze nie teraz.")
 	if require_item.strip_edges() != "" and not consume_on_use:
 		var inv := get_node_or_null("/root/InventoryManager")
 		if inv != null and inv.has_method("has_item"):
 			if not bool(inv.call("has_item", require_item.strip_edges(), maxi(require_count, 1))):
 				if locked_prompt.strip_edges() != "":
-					return locked_prompt.strip_edges()
-				return "Brakuje przedmiotu: %s." % require_item.strip_edges()
+					return Localization.t(locked_prompt.strip_edges())
+				return Localization.t("Brakuje przedmiotu: %s.") % require_item.strip_edges()
 	return ""
 
 func _display_prompt() -> String:
 	if tired_prompt.strip_edges() != "" and _block_reason() == "" and _is_tired():
-		return tired_prompt
+		return Localization.t(tired_prompt)
 	var tm := get_node_or_null("/root/TaskManager")
 	if tm != null and objective_task.strip_edges() != "":
 		if tm.has_method("has_completed") and bool(tm.call("has_completed", objective_task.strip_edges())):
-			return prompt_text
-	return _quest_marker() + prompt_text
+			return Localization.t(prompt_text)
+	return _quest_marker() + Localization.t(prompt_text)
 
 func _is_tired() -> bool:
 	var cm := get_node_or_null("/root/CampaignManager")

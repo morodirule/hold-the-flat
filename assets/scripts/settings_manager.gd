@@ -55,7 +55,7 @@ func set_value(key: String, value: Variant) -> void:
 		value = true
 	elif key == "reduce_motion":
 		value = false
-	elif key == "language":
+	elif key == "language" and str(value) not in ["pl", "en"]:
 		value = "pl"
 	_data[key] = value
 	save_settings()
@@ -109,7 +109,6 @@ func _normalize() -> void:
 		_data["language"] = "pl"
 	_data["post_process"] = true
 	_data["reduce_motion"] = false
-	_data["language"] = "pl"
 
 func apply_all() -> void:
 	_apply_key("volume")
@@ -117,6 +116,7 @@ func apply_all() -> void:
 	_apply_key("ui_scale")
 	_apply_key("post_process")
 	_apply_key("brightness")
+	_apply_key("language")
 
 func _apply_key(key: String) -> void:
 	match key:
@@ -135,6 +135,10 @@ func _apply_key(key: String) -> void:
 			_apply_ui_scale()
 		"post_process", "reduce_motion", "brightness":
 			_apply_post_process()
+		"language":
+			var localization := get_node_or_null("/root/Localization")
+			if localization != null and localization.has_method("set_language"):
+				localization.call("set_language", str(_data.get("language", "pl")))
 		"text_scale", "high_contrast", "plain_font", "dialog_speed":
 			pass
 

@@ -125,8 +125,8 @@ func get_item_list() -> Array[Dictionary]:
 		var definition: Dictionary = _definitions.get(id, {})
 		out.append({
 			"id": str(id),
-			"name": str(definition.get("name", id)),
-			"description": str(definition.get("description", "")),
+			"name": _t(str(definition.get("name", id))),
+			"description": _t(str(definition.get("description", ""))),
 			"count": amount,
 		})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -138,7 +138,17 @@ func get_definition(item_id: String) -> Dictionary:
 	var definition: Variant = _definitions.get(item_id.strip_edges())
 	if typeof(definition) != TYPE_DICTIONARY:
 		return {}
-	return definition.duplicate(true)
+	var out: Dictionary = definition.duplicate(true)
+	out["name"] = _t(str(out.get("name", item_id)))
+	out["description"] = _t(str(out.get("description", "")))
+	return out
+
+
+func _t(text: String) -> String:
+	var localization := get_node_or_null("/root/Localization")
+	if localization != null and localization.has_method("t"):
+		return str(localization.call("t", text))
+	return text
 
 func is_known(item_id: String) -> bool:
 	return _definitions.has(item_id.strip_edges())

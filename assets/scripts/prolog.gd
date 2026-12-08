@@ -95,8 +95,8 @@ func _advance() -> void:
 
 func _show_paragraph(index: int) -> void:
 	_index = clampi(index, 0, maxi(_active_paragraphs.size() - 1, 0))
-	_text.text = _active_paragraphs[_index].replace("\\n", "\n")
-	_prompt.text = "[E] Dalej"
+	_text.text = Localization.t(_active_paragraphs[_index]).replace("\\n", "\n")
+	_prompt.text = Localization.t("[E] Dalej")
 	_prompt.modulate.a = 0.0
 	_fade_in_text()
 

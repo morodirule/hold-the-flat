@@ -35,9 +35,10 @@ func begin_cutscene() -> void:
 	_fade.color.a = 0.0
 	_subtitle.text = ""
 	_subtitle.modulate.a = 1.0
-	_chapter.text = "DACH · EWAKUACJA"
+	_chapter.text = Localization.t("DACH · EWAKUACJA")
 
 func set_cutscene_text(text: String) -> void:
+	text = Localization.t(text)
 	if _subtitle.text == text:
 		return
 	if _subtitle_tween != null and _subtitle_tween.is_valid():
@@ -57,25 +58,25 @@ func show_result(stats: Dictionary) -> void:
 	_result.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	_body.text = str(stats.get("summary", "Ewakuacja przebiegła pomyślnie.\nUdało się uciec."))
+	_body.text = Localization.t(str(stats.get("summary", "Ewakuacja przebiegła pomyślnie.\nUdało się uciec.")))
 
 	var stars := int(stats.get("stars", 0))
 	var stars_max := int(stats.get("stars_max", 0))
 	if stars_max > 0:
-		_stars_label.text = "Gwiazdki: %d / %d" % [stars, stars_max]
+		_stars_label.text = Localization.t("Gwiazdki: %d / %d") % [stars, stars_max]
 	else:
-		_stars_label.text = "Gwiazdki: %d" % stars
+		_stars_label.text = Localization.t("Gwiazdki: %d") % stars
 
-	_alive_label.text = "Ocaleli mieszkańcy: %d / %d" % [
+	_alive_label.text = Localization.t("Ocaleli mieszkańcy: %d / %d") % [
 		int(stats.get("alive", 0)), int(stats.get("total", 0))
 	]
-	_trust_label.text = "Zaufanie mieszkańców: %d%%" % int(stats.get("trust", 0))
-	_completed_label.text = "Ukończone zadania: %d" % int(stats.get("completed", 0))
+	_trust_label.text = Localization.t("Zaufanie mieszkańców: %d%%") % int(stats.get("trust", 0))
+	_completed_label.text = Localization.t("Ukończone zadania: %d") % int(stats.get("completed", 0))
 
 	var dead_names: Array = stats.get("dead_names", [])
 	_dead_label.visible = not dead_names.is_empty()
 	if not dead_names.is_empty():
-		_dead_label.text = "Nie przeżyli: %s" % ", ".join(PackedStringArray(dead_names))
+		_dead_label.text = Localization.t("Nie przeżyli: %s") % ", ".join(PackedStringArray(dead_names))
 
 	_credits_button.visible = _credits_enabled()
 	if _credits_enabled():
@@ -128,7 +129,7 @@ func _build_cutscene(root: Control) -> void:
 
 	_chapter = Label.new()
 	_chapter.name = "Chapter"
-	_chapter.text = "DACH · EWAKUACJA"
+	_chapter.text = Localization.t("DACH · EWAKUACJA")
 	_chapter.add_theme_font_override("font", FONT)
 	_chapter.add_theme_font_size_override("font_size", _font_size(18))
 	_chapter.add_theme_color_override("font_color", LIGHT)
@@ -187,7 +188,7 @@ func _build_result(root: Control) -> void:
 	panel.add_child(vbox)
 
 	var kicker := Label.new()
-	kicker.text = "ZAKOŃCZENIE 1"
+	kicker.text = Localization.t("ZAKOŃCZENIE 1")
 	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kicker.add_theme_font_override("font", FONT)
 	kicker.add_theme_font_size_override("font_size", _font_size(20))
@@ -195,7 +196,7 @@ func _build_result(root: Control) -> void:
 	vbox.add_child(kicker)
 
 	var title := Label.new()
-	title.text = "EWAKUACJA"
+	title.text = Localization.t("EWAKUACJA")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font", FONT)
 	title.add_theme_font_size_override("font_size", _font_size(48))
@@ -208,7 +209,7 @@ func _build_result(root: Control) -> void:
 
 	_body = Label.new()
 	_body.name = "Body"
-	_body.text = "Ewakuacja przebiegła pomyślnie.\nUdało się uciec."
+	_body.text = Localization.t("Ewakuacja przebiegła pomyślnie.\nUdało się uciec.")
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_theme_font_override("font", FONT)
@@ -221,10 +222,10 @@ func _build_result(root: Control) -> void:
 	stats.add_theme_constant_override("separation", _font_size(4))
 	vbox.add_child(stats)
 
-	_stars_label = _stat_label(stats, "Gwiazdki: 0")
-	_alive_label = _stat_label(stats, "Ocaleli mieszkańcy: 0 / 0")
-	_trust_label = _stat_label(stats, "Zaufanie mieszkańców: 0%")
-	_completed_label = _stat_label(stats, "Ukończone zadania: 0")
+	_stars_label = _stat_label(stats, Localization.t("Gwiazdki: 0"))
+	_alive_label = _stat_label(stats, Localization.t("Ocaleli mieszkańcy: 0 / 0"))
+	_trust_label = _stat_label(stats, Localization.t("Zaufanie mieszkańców: 0%"))
+	_completed_label = _stat_label(stats, Localization.t("Ukończone zadania: 0"))
 
 	_dead_label = _stat_label(stats, "")
 	_dead_label.add_theme_color_override("font_color", Color(0.48, 0.09, 0.06, 1))
@@ -240,16 +241,16 @@ func _build_result(root: Control) -> void:
 	buttons.add_theme_constant_override("separation", _font_size(18))
 	vbox.add_child(buttons)
 
-	_credits_button = _button("NAPISY")
+	_credits_button = _button(Localization.t("NAPISY"))
 	_credits_button.pressed.connect(_on_credits_pressed)
 	buttons.add_child(_credits_button)
 
-	_menu_button = _button("MENU GŁÓWNE")
+	_menu_button = _button(Localization.t("MENU GŁÓWNE"))
 	_menu_button.pressed.connect(_on_menu_pressed)
 	buttons.add_child(_menu_button)
 
 	var thanks := Label.new()
-	thanks.text = "Dziękujemy za grę."
+	thanks.text = Localization.t("Dziękujemy za grę.")
 	thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	thanks.add_theme_font_override("font", FONT)
 	thanks.add_theme_font_size_override("font_size", _font_size(16))

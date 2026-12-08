@@ -51,13 +51,13 @@ func get_block_reason(shop_id: String) -> String:
 func enter_shop(shop_id: String) -> bool:
 	if not SHOPS.has(shop_id):
 		shop_blocked.emit(shop_id, "unknown_shop")
-		_prompt("Nieznany sklep: %s." % shop_id)
+		_prompt(Localization.t("Nieznany sklep: %s.") % shop_id)
 		_play_blocked()
 		return false
 	if not can_enter(shop_id):
 		shop_blocked.emit(shop_id, "one_shop_per_day")
 		var prev_name: String = str(SHOPS.get(visited_shop_today, {}).get("display_name", visited_shop_today))
-		_prompt("Dziś byłeś już w sklepie: %s. Wróć jutro." % prev_name)
+		_prompt(Localization.t("Dziś byłeś już w sklepie: %s. Wróć jutro.") % prev_name)
 		_play_blocked()
 		return false
 	visited_shop_today = shop_id
@@ -83,7 +83,7 @@ func enter_shop(shop_id: String) -> bool:
 		else:
 			get_tree().change_scene_to_file(scene_path)
 	else:
-		_prompt("Sklep w budowie: %s — otwarcie wkrótce." % SHOPS[shop_id].get("display_name", shop_id))
+		_prompt(Localization.t("Sklep w budowie: %s — otwarcie wkrótce.") % SHOPS[shop_id].get("display_name", shop_id))
 	return true
 
 func reset_day_stub() -> void:

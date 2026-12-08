@@ -134,9 +134,9 @@ func _refresh_phone_hint() -> void:
 	if _phone_hint == null:
 		return
 	if _phone_visible:
-		_phone_hint.text = "F — schowaj · G — zmień apkę · Q — latarka"
+		_phone_hint.text = Localization.t("F — schowaj · G — zmień apkę · Q — latarka")
 	else:
-		_phone_hint.text = "F — telefon"
+		_phone_hint.text = Localization.t("F — telefon")
 	_phone_hint.visible = true
 
 func _is_dialog_active() -> bool:

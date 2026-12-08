@@ -35,7 +35,7 @@ static func make_overlay() -> Control:
 
 	var title := Label.new()
 	title.name = "TitleLabel"
-	title.text = str(Data.TITLE)
+	title.text = Localization.t(str(Data.TITLE))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", DARK)
 	title.add_theme_font_size_override("font_size", int(36 * text_scale))
@@ -57,14 +57,14 @@ static func make_overlay() -> Control:
 
 	for section in Data.SECTIONS:
 		var stitle := Label.new()
-		stitle.text = str(section.get("title", ""))
+		stitle.text = Localization.t(str(section.get("title", "")))
 		stitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stitle.add_theme_color_override("font_color", DARK)
 		stitle.add_theme_font_size_override("font_size", int(24 * text_scale))
 		sections.add_child(stitle)
 		for line in section.get("lines", []):
 			var lab := Label.new()
-			lab.text = str(line)
+			lab.text = Localization.t(str(line))
 			lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lab.add_theme_color_override("font_color", DARK)
@@ -73,7 +73,7 @@ static func make_overlay() -> Control:
 
 	var back := Button.new()
 	back.name = "BackButton"
-	back.text = "WRÓĆ"
+	back.text = Localization.t("WRÓĆ")
 	back.add_theme_font_size_override("font_size", int(22 * text_scale))
 	back.add_theme_color_override("font_color", DARK)
 	back.add_theme_color_override("font_focus_color", DARK)

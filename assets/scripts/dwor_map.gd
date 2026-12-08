@@ -100,7 +100,12 @@ func _on_shop_entered(_shop_id: String) -> void:
 func _refresh_shop_visuals() -> void:
 	if _shop_manager == null:
 		return
-	var names := {"sklep": "1. Sklep", "apteka": "2. Apteka", "stonka": "3. Stonka", "galeria": "4. Galeria"}
+	var names := {
+		"sklep": Localization.t("1. Sklep"),
+		"apteka": Localization.t("2. Apteka"),
+		"stonka": Localization.t("3. Stonka"),
+		"galeria": Localization.t("4. Galeria"),
+	}
 	for shop_id in SHOP_IDS:
 		var btn: TextureButton = _buttons[shop_id]
 		var can_enter := true
@@ -114,9 +119,13 @@ func _refresh_shop_visuals() -> void:
 		var reason := ""
 		if _shop_manager.has_method("get_block_reason"):
 			reason = str(_shop_manager.call("get_block_reason", shop_id))
+		if reason == "one_shop_per_day":
+			reason = Localization.t("1 sklep / dzień")
+		elif reason == "unknown_shop":
+			reason = Localization.t("Nieznany sklep: %s.") % shop_id
 		btn.tooltip_text = "%s [Enter/Space/pad A]%s" % [base, (" — " + reason) if reason != "" else ""]
 	if is_instance_valid(_hint):
-		_hint.text = "Kliknij sklep albo naciśnij 1 / 2 / 3 / 4"
+		_hint.text = Localization.t("Kliknij sklep albo naciśnij 1 / 2 / 3 / 4")
 
 func _shop_modulate(shop_id: String) -> Color:
 	if _shop_manager != null and _shop_manager.has_method("can_enter"):

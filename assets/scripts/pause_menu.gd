@@ -26,6 +26,13 @@ func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_apply_accessible_names()
+	_apply_menu_language()
+	var loc := get_node_or_null("/root/Localization")
+	if loc != null and loc.has_signal("language_changed"):
+		loc.language_changed.connect(func(_locale: String) -> void:
+			_apply_accessible_names()
+			_apply_menu_language()
+		)
 
 	for button in [_resume_button, _settings_button, _exit_button]:
 		_setup_hover_button(button)
@@ -141,9 +148,26 @@ func _build_accessibility_rows() -> void:
 		vbox.add_child(back)
 
 func _apply_accessible_names() -> void:
-	_resume_button.tooltip_text = "Wróć — wznów grę"
-	_settings_button.tooltip_text = "Ustawienia dostępności"
-	_exit_button.tooltip_text = "Zamknij grę"
+	_resume_button.tooltip_text = Localization.t("Wróć — wznów grę")
+	_settings_button.tooltip_text = Localization.t("Ustawienia dostępności")
+	_exit_button.tooltip_text = Localization.t("Zamknij grę")
+
+
+func _apply_menu_language() -> void:
+	var en := str(SettingsManager.get("language")) == "en"
+	_set_menu_texture(_resume_button, "res://assets/ui/graj_en.png" if en else "res://assets/ui/graj.png")
+	_set_menu_texture(_settings_button, "res://assets/ui/ustawienia_en.png" if en else "res://assets/ui/ustawienia.png")
+	_set_menu_texture(_exit_button, "res://assets/ui/wyjscie_en.png" if en else "res://assets/ui/wyjscie.png")
+
+
+func _set_menu_texture(button: TextureButton, path: String) -> void:
+	if button == null or not ResourceLoader.exists(path):
+		return
+	var texture: Texture2D = load(path)
+	button.texture_normal = texture
+	button.texture_pressed = texture
+	button.texture_hover = texture
+	button.texture_focused = texture
 
 func _is_dialog_active() -> bool:
 	var dm := get_node_or_null("/root/DialogManager")

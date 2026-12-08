@@ -118,9 +118,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	if _is_shelf_locked() and is_instance_valid(_feedback):
-		_feedback.text = "Potrzebujesz łomu, żeby przeszukać gratownię."
+		_feedback.text = Localization.t("Potrzebujesz łomu, żeby przeszukać gratownię.")
 	elif _is_shop_emptied_today() and is_instance_valid(_feedback):
-		_feedback.text = "Półka pusta — dziś już tu byłeś. Wróć jutro."
+		_feedback.text = Localization.t("Półka pusta — dziś już tu byłeś. Wróć jutro.")
 	_refresh_counter()
 	_connect_inventory()
 	await get_tree().process_frame
@@ -228,7 +228,7 @@ func _build_chrome() -> void:
 	add_child(_feedback)
 
 	var hint := Label.new()
-	hint.text = "Klik / Enter — weź towar"
+	hint.text = Localization.t("Klik / Enter — weź towar")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 18)
@@ -240,7 +240,7 @@ func _build_chrome() -> void:
 	add_child(hint)
 
 	var back := Button.new()
-	back.text = "Wróć"
+	back.text = Localization.t("Wróć")
 	back.add_theme_font_size_override("font_size", 28)
 	_place_rect(back, Rect2(32, 24, 180, 64))
 	back.pressed.connect(_on_back_pressed)
@@ -374,7 +374,7 @@ func _on_item_picked(item_id: String, count: int) -> void:
 		if inventory_undo != null and inventory_undo.has_method("remove_item"):
 			inventory_undo.call("remove_item", item_id, count)
 		if is_instance_valid(_feedback):
-			_feedback.text = "Już dziś zabrano ten towar. Wróć jutro."
+			_feedback.text = Localization.t("Już dziś zabrano ten towar. Wróć jutro.")
 		return
 	var display_name := item_id
 	var inventory := get_node_or_null("/root/InventoryManager")
@@ -382,7 +382,7 @@ func _on_item_picked(item_id: String, count: int) -> void:
 		var definition: Dictionary = inventory.call("get_definition", item_id)
 		display_name = str(definition.get("name", item_id))
 	if is_instance_valid(_feedback):
-		_feedback.text = "Wzięto: %s +%d" % [display_name, count]
+		_feedback.text = Localization.t("Wzięto: %s +%d") % [display_name, count]
 	_try_complete_supply_tasks()
 	_refresh_counter()
 

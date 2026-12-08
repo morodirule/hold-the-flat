@@ -13,6 +13,7 @@ extends Control
 
 var _manager: Node = null
 var _settings: Node = null
+var _localization: Node = null
 var _current_speaker: String = ""
 var _full_text: String = ""
 var _typing: bool = false
@@ -21,6 +22,10 @@ var _can_continue: bool = false
 var _blink_time: float = 0.0
 var _auto_time: float = 0.0
 var _hold_time: float = 0.0
+var _last_speaker_source: String = ""
+var _last_text_source: String = ""
+var _last_choices_source: Array = []
+var _last_prompt_source: String = ""
 const HOLD_THRESHOLD := 0.45
 
 func _ready() -> void:
@@ -32,6 +37,9 @@ func _ready() -> void:
 	_settings = get_node_or_null("/root/SettingsManager")
 	if _settings != null and _settings.has_signal("settings_changed"):
 		_settings.settings_changed.connect(_on_settings_changed)
+	_localization = get_node_or_null("/root/Localization")
+	if _localization != null and _localization.has_signal("language_changed"):
+		_localization.language_changed.connect(_on_language_changed)
 	_box.visible = false
 	_prompt.visible = false
 	_holdbar.visible = false
@@ -91,7 +99,8 @@ func complete_line() -> void:
 	_play_blip()
 
 func show_prompt(text: String) -> void:
-	_prompt.text = "> " + text
+	_last_prompt_source = text
+	_prompt.text = "> " + _t(text)
 	_prompt.visible = true
 
 func hide_prompt() -> void:
@@ -117,42 +126,49 @@ func show_line(speaker: String, text: String, choices: Array) -> void:
 	_box.visible = true
 	_auto_time = 0.0
 	_hold_time = 0.0
+	_last_speaker_source = speaker
+	_last_text_source = text
+	_last_choices_source = choices.duplicate(true)
+	_render_line()
+
+
+func _render_line() -> void:
 	for child in _choices.get_children():
 		child.queue_free()
 
-	if speaker.strip_edges() == "":
+	if _last_speaker_source.strip_edges() == "":
 		_speaker.visible = false
 	else:
 		_speaker.visible = true
-		_speaker.text = speaker
-	_current_speaker = speaker
+		_speaker.text = _t(_last_speaker_source)
+	_current_speaker = _last_speaker_source
 
 	_apply_text_settings()
-	_full_text = text
+	_full_text = _t(_last_text_source)
 	_visible_chars = 0.0
-	_text.text = text
-	if text.length() > 0 and not _is_instant():
+	_text.text = _full_text
+	if _full_text.length() > 0 and not _is_instant():
 		_typing = true
 		_text.visible_characters = 0
 	else:
 		_typing = false
 		_text.visible_characters = -1
 
-	_can_continue = choices.is_empty()
+	_can_continue = _last_choices_source.is_empty()
 	_update_arrow()
 
-	if choices.is_empty():
+	if _last_choices_source.is_empty():
 		_choices.visible = false
 		_hint.visible = true
 		_hint.text = _continue_hint()
 	else:
 		_choices.visible = true
 		_hint.visible = true
-		_hint.text = _choice_hint(choices.size())
-		for i in choices.size():
-			var c: Dictionary = choices[i]
+		_hint.text = _choice_hint(_last_choices_source.size())
+		for i in _last_choices_source.size():
+			var c: Dictionary = _last_choices_source[i]
 			var btn := Button.new()
-			btn.text = "%d. %s" % [i + 1, str(c.get("text", "..."))]
+			btn.text = "%d. %s" % [i + 1, _t(str(c.get("text", "...")))]
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.focus_mode = FOCUS_ALL
 			btn.mouse_filter = MOUSE_FILTER_STOP
@@ -165,6 +181,20 @@ func show_line(speaker: String, text: String, choices: Array) -> void:
 			(_choices.get_child(0) as Control).grab_focus()
 	if not _typing:
 		_play_blip()
+
+
+func _t(text: String) -> String:
+	if _localization != null and _localization.has_method("t"):
+		return str(_localization.call("t", text))
+	return text
+
+
+func _on_language_changed(_locale: String) -> void:
+	if _prompt.visible and _last_prompt_source != "":
+		_prompt.text = "> " + _t(_last_prompt_source)
+	if _box.visible:
+		_render_line()
+
 
 func hide_dialog() -> void:
 	_box.visible = false

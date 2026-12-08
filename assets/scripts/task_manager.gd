@@ -560,12 +560,20 @@ func _find_definition_index_by_dialog(dialog_id: String) -> int:
 			return i
 	return -1
 
+
+func _t(text: String) -> String:
+	var localization := get_node_or_null("/root/Localization")
+	if localization != null and localization.has_method("t"):
+		return str(localization.call("t", text))
+	return text
+
+
 func _build_task_view(definition: Dictionary, entry: Dictionary) -> Dictionary:
 	return {
 		"id": str(definition["id"]),
 		"dialog_id": str(definition["dialog_id"]),
-		"title": str(definition.get("title", definition["description"])),
-		"description": str(definition["description"]),
+		"title": _t(str(definition.get("title", definition["description"]))),
+		"description": _t(str(definition["description"])),
 		"priority": int(entry.get("priority", definition.get("priority", DEFAULT_PRIORITY))),
 		"order": int(definition.get("order", 0)),
 		"count": int(entry.get("active", 0)),
@@ -587,7 +595,7 @@ func _build_objective_views(definition: Dictionary, entry: Dictionary) -> Array[
 		var current := clampi(int(progress.get(oid, 0)), 0, amount)
 		out.append({
 			"id": oid,
-			"text": str(objective.get("text", oid)),
+			"text": _t(str(objective.get("text", oid))),
 			"type": str(objective.get("type", "auto")),
 			"target": str(objective.get("target", "")),
 			"amount": amount,
